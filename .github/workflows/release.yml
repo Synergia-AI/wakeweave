@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: 发行版 / Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+  docker:
+    uses: ./.github/workflows/docker.yml
+  release:
+    needs: [verify, docker]
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+      - name: 打包标签源码和安装器
+        shell: bash
+        run: bash apps/scripts/release/package-tag.sh "$GITHUB_REF" "$RUNNER_TEMP/release-assets"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            ${{ runner.temp }}/release-assets/install.sh
+            ${{ runner.temp }}/release-assets/source.tar.gz
+            ${{ runner.temp }}/release-assets/SHA256SUMS
+      - name: 发布到 GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref=$(node -p 'encodeURIComponent(process.env.GITHUB_REF)')
+          remote=$(gh api "repos/$GITHUB_REPOSITORY/commits/$ref" --jq .sha)
+          if [ "$remote" != "$(git rev-parse HEAD)" ]; then
+            echo '远端标签已偏离验证提交，终止发布。' >&2
+            exit 1
+          fi
+          for notes in docs/release-notes.en.md docs/release-notes.md; do
+            if ! head -n 3 "$notes" | grep -qF " $GITHUB_REF_NAME"; then
+              echo "$notes 的标题不是本次版本，终止发布。" >&2
+              exit 1
+            fi
+            sed -e '/^<!--/d' -e '/^\[English\](/d' -e '/^\[中文\](/d' "$notes"
+          done > "$RUNNER_TEMP/release-notes.md"
+          assets="$RUNNER_TEMP/release-assets"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md" \
+            "$assets/install.sh" "$assets/source.tar.gz" "$assets/SHA256SUMS"

@@ -1,0 +1,40 @@
+{
+  "_comment": [
+    "所有编号均为合成夹具。"
+  ],
+  "version": 1,
+  "updatedAt": "2026-01-01T00:00:00+08:00",
+  "owner": {
+    "id": 9000000001,
+    "label": "林禾",
+    "telegramFirstName": "林禾",
+    "marker": "★",
+    "_comment": "虚构成员"
+  },
+  "categories": {
+    "home": "内部群",
+    "lounge": "访客群",
+    "external": "外群"
+  },
+  "chats": {
+    "-1009000000001": {
+      "title": "松间小组",
+      "category": "home"
+    },
+    "-1009000000002": {
+      "title": "顾野的访客群",
+      "category": "lounge"
+    },
+    "-1009000000003": {
+      "title": "程溪的工作组",
+      "category": "external"
+    },
+    "-1009000000004": {
+      "title": "松间小组分会场",
+      "category": "home"
+    }
+  },
+  "aliases": {
+    "-9000000004": "-1009000000001"
+  }
+}

@@ -1,0 +1,622 @@
+{
+  "path": "/api/operator-state/watch",
+  "clock": "2026-12-02T18:00:00Z",
+  "group_context": "group:telegram:-81002",
+  "projection": {
+    "current": {
+      "watch": {
+        "summary": "Synthetic projection"
+      }
+    },
+    "trend": {
+      "points": [
+        {
+          "date": "2026-11-24",
+          "steps": 0
+        },
+        {
+          "date": "2026-12-02",
+          "steps": 1
+        },
+        {
+          "date": "2026-12-03",
+          "steps": 2
+        },
+        {
+          "date": "2026-12-04",
+          "steps": 3
+        }
+      ]
+    },
+    "day": {
+      "records": [
+        {
+          "date": "2026-11-24",
+          "steps": 0
+        },
+        {
+          "date": "2026-12-02",
+          "steps": 1
+        },
+        {
+          "date": "2026-12-03",
+          "steps": 2
+        },
+        {
+          "date": "2026-12-04",
+          "steps": 3
+        }
+      ]
+    },
+    "nights": {
+      "records": [
+        {
+          "date": "2026-11-24",
+          "sleep_minutes": 0
+        },
+        {
+          "date": "2026-12-02",
+          "sleep_minutes": 1
+        },
+        {
+          "date": "2026-12-03",
+          "sleep_minutes": 2
+        },
+        {
+          "date": "2026-12-04",
+          "sleep_minutes": 3
+        }
+      ]
+    },
+    "samples": {
+      "samples": [
+        {
+          "ts": "2026-12-02T17:30:00Z",
+          "metric": "heart_rate",
+          "value": 65
+        },
+        {
+          "ts": "2026-12-02T15:59:59Z",
+          "metric": "heart_rate",
+          "value": 66
+        },
+        {
+          "ts": "2026-12-03T01:00:00+08:00",
+          "metric": "heart_rate",
+          "value": 61
+        },
+        {
+          "ts": "2026-12-02T16:00:00Z",
+          "metric": "heart_rate",
+          "value": 62
+        },
+        {
+          "ts": "2026-12-02T17:59:00Z",
+          "metric": "blood_oxygen_saturation",
+          "value": 97
+        },
+        {
+          "ts": "2026-12-02T18:00:01Z",
+          "metric": "heart_rate",
+          "value": 99
+        }
+      ]
+    },
+    "metrics": {
+      "metrics": [
+        {
+          "metric": "heart_rate",
+          "count": 5
+        }
+      ]
+    },
+    "events": {
+      "events": [
+        {
+          "ts": "2026-12-02T16:05:00Z",
+          "kind": "woke"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "trend-default",
+      "query": {
+        "kind": "trend",
+        "days": "7"
+      },
+      "context": "dm",
+      "projection": "present",
+      "tool_args": {},
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "76"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "dm"
+          ]
+        ],
+        "body": "{\"points\":[{\"date\":\"2026-12-02\",\"steps\":1},{\"date\":\"2026-12-03\",\"steps\":2}]}"
+      }
+    },
+    {
+      "name": "trend-utc8",
+      "query": {
+        "kind": "trend",
+        "days": "1"
+      },
+      "context": "group:telegram:-81002",
+      "projection": "present",
+      "tool_args": {
+        "days": 1
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "44"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "group:telegram:-81002"
+          ]
+        ],
+        "body": "{\"points\":[{\"date\":\"2026-12-03\",\"steps\":2}]}"
+      }
+    },
+    {
+      "name": "nights-window",
+      "query": {
+        "kind": "nights",
+        "days": "2"
+      },
+      "context": "group:telegram:-81002",
+      "projection": "present",
+      "tool_args": {
+        "kind": "nights",
+        "days": 2
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "93"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "group:telegram:-81002"
+          ]
+        ],
+        "body": "{\"records\":[{\"date\":\"2026-12-02\",\"sleep_minutes\":1},{\"date\":\"2026-12-03\",\"sleep_minutes\":2}]}"
+      }
+    },
+    {
+      "name": "day-date",
+      "query": {
+        "kind": "day",
+        "date": "2026-12-02"
+      },
+      "context": "dm",
+      "projection": "present",
+      "tool_args": {
+        "kind": "day",
+        "date": "2026-12-02"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "45"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "dm"
+          ]
+        ],
+        "body": "{\"records\":[{\"date\":\"2026-12-02\",\"steps\":1}]}"
+      }
+    },
+    {
+      "name": "day-today",
+      "query": {
+        "kind": "day"
+      },
+      "context": "dm",
+      "projection": "present",
+      "tool_args": {
+        "kind": "day"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "45"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "dm"
+          ]
+        ],
+        "body": "{\"records\":[{\"date\":\"2026-12-03\",\"steps\":2}]}"
+      }
+    },
+    {
+      "name": "day-empty",
+      "query": {
+        "kind": "day",
+        "date": "2026-12-01"
+      },
+      "context": "group:telegram:-81002",
+      "projection": "present",
+      "tool_args": {
+        "kind": "day",
+        "date": "2026-12-01"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "14"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "group:telegram:-81002"
+          ]
+        ],
+        "body": "{\"records\":[]}"
+      }
+    },
+    {
+      "name": "samples-window",
+      "query": {
+        "kind": "samples",
+        "metric": "heart_rate",
+        "hours": "2",
+        "limit": "1500"
+      },
+      "context": "group:telegram:-81002",
+      "projection": "present",
+      "tool_args": {
+        "kind": "samples",
+        "metric": "heart_rate",
+        "hours": 2
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "207"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "group:telegram:-81002"
+          ]
+        ],
+        "body": "{\"samples\":[{\"ts\":\"2026-12-02T16:00:00Z\",\"metric\":\"heart_rate\",\"value\":62},{\"ts\":\"2026-12-03T01:00:00+08:00\",\"metric\":\"heart_rate\",\"value\":61},{\"ts\":\"2026-12-02T17:30:00Z\",\"metric\":\"heart_rate\",\"value\":65}]}"
+      }
+    },
+    {
+      "name": "samples-last",
+      "query": {
+        "kind": "samples",
+        "metric": "heart_rate",
+        "hours": "2",
+        "limit": "1"
+      },
+      "context": "dm",
+      "projection": "present",
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "76"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "dm"
+          ]
+        ],
+        "body": "{\"samples\":[{\"ts\":\"2026-12-02T17:30:00Z\",\"metric\":\"heart_rate\",\"value\":65}]}"
+      }
+    },
+    {
+      "name": "metrics",
+      "query": {
+        "kind": "metrics"
+      },
+      "context": "dm",
+      "projection": "present",
+      "tool_args": {
+        "kind": "metrics"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "47"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "dm"
+          ]
+        ],
+        "body": "{\"metrics\":[{\"metric\":\"heart_rate\",\"count\":5}]}"
+      }
+    },
+    {
+      "name": "events",
+      "query": {
+        "kind": "events"
+      },
+      "context": "group:telegram:-81002",
+      "projection": "present",
+      "tool_args": {
+        "kind": "events"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "56"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "group:telegram:-81002"
+          ]
+        ],
+        "body": "{\"events\":[{\"ts\":\"2026-12-02T16:05:00Z\",\"kind\":\"woke\"}]}"
+      }
+    },
+    {
+      "name": "missing-projection",
+      "query": {
+        "kind": "trend",
+        "days": "7"
+      },
+      "context": "group:telegram:-81002",
+      "projection": "missing",
+      "tool_args": {},
+      "response": {
+        "status": 503,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "137"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "group:telegram:-81002"
+          ]
+        ],
+        "body": "{\"error\":{\"code\":\"watch_projection_unavailable\",\"message\":\"Watch data is unavailable. Check the instance's state projection and retry.\"}}"
+      }
+    },
+    {
+      "name": "invalid-projection",
+      "query": {
+        "kind": "metrics"
+      },
+      "context": "dm",
+      "projection": "invalid",
+      "tool_args": {
+        "kind": "metrics"
+      },
+      "response": {
+        "status": 503,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "137"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "dm"
+          ]
+        ],
+        "body": "{\"error\":{\"code\":\"watch_projection_unavailable\",\"message\":\"Watch data is unavailable. Check the instance's state projection and retry.\"}}"
+      }
+    },
+    {
+      "name": "invalid-date",
+      "query": {
+        "kind": "day",
+        "date": "2026-02-30"
+      },
+      "context": "group:telegram:-81002",
+      "projection": "present",
+      "tool_args": {
+        "kind": "day",
+        "date": "2026-02-30"
+      },
+      "response": {
+        "status": 400,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "77"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "group:telegram:-81002"
+          ]
+        ],
+        "body": "{\"error\":{\"code\":\"invalid_watch_query\",\"message\":\"date must use YYYY-MM-DD\"}}"
+      }
+    },
+    {
+      "name": "invalid-hours",
+      "query": {
+        "kind": "samples",
+        "metric": "heart_rate",
+        "hours": "inf"
+      },
+      "context": "dm",
+      "projection": "present",
+      "response": {
+        "status": 400,
+        "headers": [
+          [
+            "cache-control",
+            "no-store"
+          ],
+          [
+            "content-length",
+            "91"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-hub-effective-context",
+            "dm"
+          ]
+        ],
+        "body": "{\"error\":{\"code\":\"invalid_watch_query\",\"message\":\"hours must be a positive finite number\"}}"
+      }
+    },
+    {
+      "name": "unregistered-group",
+      "query": {
+        "kind": "events"
+      },
+      "context": "group:telegram:-81003",
+      "projection": "present",
+      "tool_args": {
+        "kind": "events"
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          [
+            "content-length",
+            "115"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"error\":{\"code\":\"invalid_identity\",\"message\":\"The authenticated identity or context is not enabled\",\"details\":{}}}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "cooldownMs": { "dm": 300000, "group": 600000 },
+  "hourlyCap": 0.1,
+  "keywords": [],
+  "structural": [],
+  "foregroundSettles": []
+}

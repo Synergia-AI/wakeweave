@@ -1,0 +1,15 @@
+{ "spdx": "SPDX-License-Identifier: AGPL-3.0-only",
+  "productName": "WakeWeave",
+  "repositorySlug": "wakeweave",
+  "organizationName": "WakeWeave Project",
+  "repositories": {
+    "agent": "https://github.com/synergia-ai/wakeweave"
+  },
+  "homepageUrl": "https://synergia-ai.github.io/wakeweave/",
+  "installScriptUrl": "https://github.com/synergia-ai/wakeweave/releases/latest/download/install.sh",
+  "releaseArchiveUrl": "https://github.com/synergia-ai/wakeweave/releases/latest/download/source.tar.gz",
+  "releaseSignatureUrl": "",
+  "releaseSigningPublicKey": "",
+  "dockerImage": "wakeweave:local",
+  "composeProject": "wakeweave"
+}

@@ -1,0 +1,117 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<html lang="{{copy.language}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{copy.description}}">
+  <meta name="color-scheme" content="light dark">
+  <title>{{productName}} — {{copy.headline}}</title>
+  <link rel="stylesheet" href="{{copy.stylesheet}}">
+</head>
+<body>
+  <a class="skip" href="#main">{{copy.skip}}</a>
+  <header class="wrap topbar">
+    <span class="wordmark">{{productName}}</span>
+    <nav aria-label="{{copy.navigation}}">
+      <a href="#day">{{copy.day}}</a>
+      <a href="#features">{{copy.features}}</a>
+      <a href="#repositories">{{copy.repositories}}</a>
+      <a class="language" href="{{copy.otherLanguageUrl}}" lang="{{copy.otherLanguage}}" hreflang="{{copy.otherLanguage}}">{{copy.otherLanguageLabel}}</a>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <div class="overview">
+      <section id="intro" aria-labelledby="intro-title">
+        <h1 id="intro-title">{{copy.headline}}</h1>
+        <p class="intro">{{copy.intro}}</p>
+        <a class="action" href="#install">{{copy.install}}</a>
+      </section>
+
+      <section id="day" class="day" aria-labelledby="day-title">
+        <h2 id="day-title">{{copy.day}}</h2>
+        <ol class="timeline" role="list">
+          <li>
+            <time datetime="08:30">08:30</time>
+            <div><h3>{{copy.firstEvent}}</h3><p>{{copy.firstScene}}</p></div>
+          </li>
+          <li>
+            <time datetime="12:00">12:00</time>
+            <div><h3>{{copy.secondEvent}}</h3><p>{{copy.secondScene}}</p></div>
+          </li>
+          <li>
+            <time datetime="16:45">16:45</time>
+            <div><h3>{{copy.thirdEvent}}</h3><p>{{copy.thirdScene}}</p></div>
+          </li>
+          <li>
+            <time datetime="21:10">21:10</time>
+            <div><h3>{{copy.fourthEvent}}</h3><p>{{copy.fourthScene}}</p></div>
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <section id="features" class="band" aria-labelledby="features-title">
+      <h2 id="features-title">{{copy.features}}</h2>
+      <ul class="features" role="list">
+        <li><h3>{{copy.memory}}</h3><p>{{copy.memoryDetail}} <a href="{{memoryContractUrl}}">{{copy.memoryContract}}</a></p></li>
+        <li><h3>{{copy.heartbeat}}</h3><p>{{copy.heartbeatDetail}}</p></li>
+        <li><h3>{{copy.routing}}</h3><p>{{copy.routingDetail}}</p></li>
+        <li><h3>{{copy.retry}}</h3><p>{{copy.retryDetail}}</p></li>
+        <li><h3>{{copy.console}}</h3><p>{{copy.consoleDetail}}</p></li>
+        <li><h3>{{copy.agy}}</h3><p>{{copy.agyDetail}}</p></li>
+      </ul>
+    </section>
+
+    <section id="naming" class="band naming" aria-labelledby="naming-title">
+      <h2 id="naming-title">{{copy.namingTitle}}</h2>
+      <p>{{copy.namingIntro}}</p>
+      <div class="table-scroll">
+        <table class="name-table">
+          <thead>
+            <tr><th scope="col">{{copy.layer}}</th><th scope="col">{{copy.formalName}}</th><th scope="col">{{copy.chineseName}}</th><th scope="col">{{copy.role}}</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">{{copy.projectLayer}}</th><td>{{productName}}</td><td>{{copy.projectName}}</td><td>{{copy.projectRole}}</td></tr>
+            <tr><th scope="row">{{copy.runtimeLayer}}</th><td>WakeWarp</td><td>{{copy.runtimeName}}</td><td>{{copy.runtimeRole}}</td></tr>
+            <tr><th scope="row">{{copy.memoryLayer}}</th><td>WakeWeft</td><td>{{copy.memoryName}}</td><td>{{copy.memoryRole}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="migration">
+        <h3>{{copy.migrationTitle}}</h3>
+        <p>{{copy.migrationBody}}</p>
+        <h4>{{copy.dedicationTitle}}</h4>
+        <blockquote><p>{{copy.dedicationOne}}</p><p>{{copy.dedicationTwo}}</p></blockquote>
+      </div>
+    </section>
+
+    <section id="install" class="band install" aria-labelledby="install-title">
+      <h2 id="install-title">{{copy.install}}</h2>
+      <div>
+        <p>{{copy.candidate}}</p>
+        <details>
+          <summary>{{copy.verify}}</summary>
+          <p>{{copy.steps}}</p>
+          <pre><code>{{verifyCommand}}</code></pre>
+        </details>
+        <p>{{copy.beforeInstall}}</p>
+        <pre><code>{{installCommand}}</code></pre>
+      </div>
+    </section>
+
+    <section id="repositories" class="band" aria-labelledby="repositories-title">
+      <h2 id="repositories-title">{{copy.repositories}}</h2>
+      <ul class="repo-list" role="list">
+        <li><h3><a href="{{repositories.agent.url}}">{{repositories.agent.name}}</a></h3><p>{{copy.agentRepo}}</p></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer id="license" class="wrap footer">
+    <span>{{organizationName}}</span>
+    <p>{{copy.license}} <code>AGPL-3.0-only</code></p>
+  </footer>
+</body>
+</html>

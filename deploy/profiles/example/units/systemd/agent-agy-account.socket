@@ -1,0 +1,14 @@
+[Unit]
+Description=Agent 的 agy 换号小帮手入口（只有引擎连得上；每条连接跑一次换号或查询）
+
+[Socket]
+ListenStream=/run/agent-agy-account/account.sock
+SocketUser=agent
+SocketGroup=agent
+SocketMode=0600
+DirectoryMode=0755
+Accept=yes
+MaxConnections=4
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "ownerUserId": "9000000001",
+  "windowMinutes": 30,
+  "familyChatIds": [
+    "-1009000000001"
+  ],
+  "hurt": [
+    "今天需要一点安慰"
+  ],
+  "heat": [
+    "这件事让我很烦"
+  ],
+  "wrapperHead": "〔示例提示〕",
+  "wrapperTail": "〔示例提示结束〕",
+  "followupLine": "留一点时间给当前话题。"
+}

@@ -1,0 +1,27 @@
+[Unit]
+Description=Agent event-card worker (separate from folding and day/week/month cards)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agent
+Group=agent
+WorkingDirectory=/srv/example/current
+ExecStart=/usr/bin/node /srv/example/agent-event-worker.js
+Environment=NODE_OPTIONS=--max-old-space-size=1536
+Restart=always
+RestartSec=30
+TimeoutStopSec=60
+MemoryMax=2G
+Nice=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=agent-event-worker
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/srv/example/agent
+
+[Install]
+WantedBy=multi-user.target

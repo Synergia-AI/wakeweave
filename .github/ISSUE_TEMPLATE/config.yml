@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+blank_issues_enabled: false
+contact_links:
+  - name: 私下报告漏洞 / Private vulnerability report
+    url: https://github.com/synergia-ai/wakeweave/security/advisories/new
+    about: 请私下报告安全漏洞 / Report security vulnerabilities privately

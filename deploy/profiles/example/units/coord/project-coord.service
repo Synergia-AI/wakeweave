@@ -1,0 +1,29 @@
+[Unit]
+# 协调服务负责跨桥群配置、回执去重、群限速、迁群记录和停机控制。
+# 服务仅听回环。异机客户端经既有隧道访问，部署镜像同步后重启服务才加载新代码。
+Description=Project cross-host coordination service (SQLite, loopback only)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=coord
+Group=coord
+WorkingDirectory=/srv/example/coord
+Environment=COORD_DB=/srv/example/coord.db
+Environment=COORD_TOKEN_FILE=/srv/example/token
+Environment=COORD_PORT=8430
+Environment=NODE_OPTIONS=--no-warnings=ExperimentalWarning
+ExecStart=/usr/bin/node /srv/example/server.cjs
+Restart=always
+RestartSec=3
+MemoryMax=512M
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=project-coord
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/example/coord
+ReadOnlyPaths=/srv/example/shared /srv/example/project-coord
+[Install]
+WantedBy=multi-user.target

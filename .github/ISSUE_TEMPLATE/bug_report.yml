@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: 错误报告 / Bug report
+description: 报告可复现的问题 / Report a reproducible problem
+title: "[错误 / Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **请勿粘贴 API key、token、聊天编号、聊天内容或未脱敏的日志。安全问题请私下报告，不要发在这里。**
+        **Do not paste API keys, tokens, chat IDs, chat content, or unredacted logs. Report security problems privately, not here.**
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / Version
+      description: 发行版本或 Git 提交号 / Release version or Git commit
+    validations:
+      required: true
+  - type: dropdown
+    id: installation
+    attributes:
+      label: 安装方式 / Installation method
+      options:
+        - Docker
+        - 本机 / Native
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: 操作系统 / Operating system
+      description: 系统版本及架构 / OS version and architecture
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 卡在哪一步 / Where it happens
+      options:
+        - 下载或验真 / Download or verification
+        - 构建或启动 / Build or startup
+        - 安装向导或控制台 / Setup wizard or console
+        - 收发消息 / Sending or receiving messages
+        - 模型线路 / Model routes
+        - 记忆、卡片或自备记忆服务 / Memory, cards or your own memory service
+        - 心跳或闹钟 / Heartbeats or alarms
+        - AGY 号池 / AGY account pool
+        - 升级、恢复或卸载 / Upgrade, restore or uninstall
+        - 说明文档 / Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果 / Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果 / Actual result
+      description: 请先脱敏错误消息和日志 / Redact error messages and logs before sharing
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志 / Relevant logs
+      description: Docker 可用 `docker compose logs --since 10m app`。只贴出错前后的几行，先脱敏 / With Docker use `docker compose logs --since 10m app`. Paste only the lines around the error, redacted
+      render: text

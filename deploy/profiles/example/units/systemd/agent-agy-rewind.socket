@@ -1,0 +1,14 @@
+[Unit]
+Description=Agent 的 agy 撤回小帮手入口（只有引擎连得上；每条连接跑一次撤回）
+
+[Socket]
+ListenStream=/run/agent-agy-rewind/rewind.sock
+SocketUser=agent
+SocketGroup=agent
+SocketMode=0600
+DirectoryMode=0755
+Accept=yes
+MaxConnections=1
+
+[Install]
+WantedBy=sockets.target

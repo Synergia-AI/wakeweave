@@ -1,0 +1,87 @@
+{
+  "enabled": true,
+  "switching": false,
+  "active": "acct1",
+  "pool": [
+    {
+      "id": "acct1",
+      "label": "acct1",
+      "state": "active",
+      "cooldowns": {},
+      "usage": {
+        "at": 1893455999000,
+        "error": "synthetic-read-failed",
+        "errorAt": 1893456000000,
+        "groups": [
+          {
+            "key": "gemini",
+            "name": "示例模型组",
+            "buckets": [
+              { "id": "gemini_primary", "window": "5h", "remaining": 0, "resetAt": 1893474000000 },
+              { "id": "gemini_secondary", "window": "weekly", "remaining": null, "resetAt": null }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "acct2",
+      "label": "acct2",
+      "state": "cooling",
+      "cooldowns": { "gemini": 1893456060000 },
+      "usage": null
+    }
+  ],
+  "accounts": [
+    {
+      "id": "acct1",
+      "label": "acct1",
+      "active": true,
+      "cooldownUntil": null,
+      "cooldownBasis": null,
+      "cooldownReason": null,
+      "needsLogin": false,
+      "modelFit": true,
+      "models": ["gemini-4-carbon-medium"],
+      "modelsAt": "2029-12-31T23:59:59.000Z"
+    },
+    {
+      "id": "acct2",
+      "label": "acct2",
+      "active": false,
+      "cooldownUntil": "2030-01-01T00:01:00.000Z",
+      "cooldownBasis": "retry-after",
+      "cooldownReason": "synthetic-quota",
+      "needsLogin": false,
+      "modelFit": "unknown",
+      "models": null,
+      "modelsAt": null
+    }
+  ],
+  "lastSwitch": {
+    "at": 1893455998000,
+    "from": "acct2",
+    "to": "acct1",
+    "reason": "manual",
+    "ok": true,
+    "detail": null,
+    "ms": 12
+  },
+  "busyUntil": 1893456002000,
+  "usage": {
+    "enabled": true,
+    "account": "acct1",
+    "at": 1893455999000,
+    "error": "synthetic-read-failed",
+    "groups": [
+      {
+        "key": "gemini",
+        "name": "示例模型组",
+        "buckets": [
+          { "id": "gemini_primary", "window": "5h", "remaining": 0, "resetAt": 1893474000000 },
+          { "id": "gemini_secondary", "window": "weekly", "remaining": null, "resetAt": null }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "set": "QiaobaiGardenDemo",
+  "title": "乔白的示例贴纸",
+  "link": "https://example.invalid/stickers/QiaobaiGardenDemo",
+  "author": "乔白",
+  "note": "合成菜单，条目编号不能用于发送。",
+  "stickers": [
+    {
+      "key": "leaf",
+      "emoji": "🍃",
+      "uid": "demo-leaf-001",
+      "name": "一片叶子",
+      "look": "手绘的一片叶子",
+      "use": "打招呼",
+      "added": "2026-01-01"
+    }
+  ]
+}

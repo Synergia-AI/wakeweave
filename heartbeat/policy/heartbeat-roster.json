@@ -1,0 +1,28 @@
+{
+  "kind": "approved_heartbeat_roster",
+  "policyRevision": "example",
+  "rosterRevision": "example",
+  "groupGateMode": "A",
+  "messageMode": "any_owner_message",
+  "heartbeatTargets": [
+    "group8"
+  ],
+  "foregroundTargets": [
+    "group8"
+  ],
+  "activityGroups": [
+    "group8"
+  ],
+  "targetCatalog": [
+    {
+      "chatRef": "group8",
+      "displayName": "示例讨论组",
+      "memberNames": [
+        "林禾",
+        "松岚"
+      ],
+      "purpose": "演示心跳对话"
+    }
+  ],
+  "personToChats": {}
+}

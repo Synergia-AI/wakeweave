@@ -1,0 +1,125 @@
+{
+  "schema": "project.downtime-bridge-profiles/1",
+  "_comment": [
+    "角色键、显示名和目录均为示例。"
+  ],
+  "universalRules": [
+    "确认停机记录与守卫状态一致"
+  ],
+  "bridges": {
+    "peera": {
+      "displayName": "乔白",
+      "panelId": "demo-peera",
+      "dir": "bridges/peera",
+      "guardFile": "paused.md",
+      "units": [],
+      "tmuxSession": "demo-peera",
+      "layers": "示例接收与处理",
+      "doNot": [
+        "不要重放已确认的事件"
+      ],
+      "wakeOrder": [
+        "确认接收端状态",
+        "恢复处理"
+      ],
+      "notes": "虚构示例",
+      "controlDir": "control/peera",
+      "commandTarget": true
+    },
+    "peerb": {
+      "displayName": "顾野",
+      "panelId": "demo-peerb",
+      "dir": "bridges/peerb",
+      "guardFile": "paused.md",
+      "units": [],
+      "tmuxSession": "demo-peerb",
+      "layers": "示例接收与处理",
+      "doNot": [
+        "不要重放已确认的事件"
+      ],
+      "wakeOrder": [
+        "确认接收端状态",
+        "恢复处理"
+      ],
+      "notes": "虚构示例",
+      "controlDir": "control/peerb",
+      "commandTarget": true
+    },
+    "peerc": {
+      "displayName": "闻舟",
+      "panelId": "demo-peerc",
+      "dir": "bridges/peerc",
+      "guardFile": "paused.md",
+      "units": [],
+      "tmuxSession": "demo-peerc",
+      "layers": "示例接收与处理",
+      "doNot": [
+        "不要重放已确认的事件"
+      ],
+      "wakeOrder": [
+        "确认接收端状态",
+        "恢复处理"
+      ],
+      "notes": "虚构示例",
+      "controlDir": "control/peerc",
+      "commandTarget": true
+    },
+    "agent": {
+      "displayName": "松岚",
+      "panelId": "demo-agent",
+      "dir": "bridges/agent",
+      "guardFile": "paused.md",
+      "units": [],
+      "tmuxSession": "demo-agent",
+      "layers": "示例接收与处理",
+      "doNot": [
+        "不要重放已确认的事件"
+      ],
+      "wakeOrder": [
+        "确认接收端状态",
+        "恢复处理"
+      ],
+      "notes": "虚构示例",
+      "controlDir": "control/agent",
+      "commandTarget": false
+    },
+    "peerd": {
+      "displayName": "程溪",
+      "panelId": "demo-peerd",
+      "dir": "bridges/peerd",
+      "guardFile": "paused.md",
+      "units": [],
+      "tmuxSession": "demo-peerd",
+      "layers": "示例接收与处理",
+      "doNot": [
+        "不要重放已确认的事件"
+      ],
+      "wakeOrder": [
+        "确认接收端状态",
+        "恢复处理"
+      ],
+      "notes": "虚构示例",
+      "controlDir": "control/peerd",
+      "commandTarget": false
+    },
+    "peere": {
+      "displayName": "周芽",
+      "panelId": "demo-peere",
+      "dir": "bridges/peere",
+      "guardFile": "paused.md",
+      "units": [],
+      "tmuxSession": "demo-peere",
+      "layers": "示例接收与处理",
+      "doNot": [
+        "不要重放已确认的事件"
+      ],
+      "wakeOrder": [
+        "确认接收端状态",
+        "恢复处理"
+      ],
+      "notes": "虚构示例",
+      "controlDir": "control/peere",
+      "commandTarget": false
+    }
+  }
+}

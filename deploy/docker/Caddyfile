@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+{$DOMAIN} {
+    reverse_proxy app:8787
+}

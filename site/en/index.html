@@ -1,0 +1,162 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="WakeWeave is an open-source multi-backend AI agent framework with seamless backend switching and a built-in continuity memory system.">
+  <meta name="color-scheme" content="light dark">
+  <title>WakeWeave — Every awakening continues a journey.</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap topbar">
+    <span class="wordmark">WakeWeave</span>
+    <nav aria-label="Page navigation">
+      <a href="#day">A day in its life</a>
+      <a href="#features">What it can do</a>
+      <a href="#repositories">Source code</a>
+      <a class="language" href="../" lang="zh-CN" hreflang="zh-CN">中文</a>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <div class="overview">
+      <section id="intro" aria-labelledby="intro-title">
+        <h1 id="intro-title">Every awakening continues a journey.</h1>
+        <p class="intro">WakeWeave keeps one persona and one continuous history across private chats, groups and the terminal. Backends and sessions can change. It runs on your own server.</p>
+        <a class="action" href="#install">Try and install</a>
+      </section>
+
+      <section id="day" class="day" aria-labelledby="day-title">
+        <h2 id="day-title">A day in its life</h2>
+        <ol class="timeline" role="list">
+          <li>
+            <time datetime="08:30">08:30</time>
+            <div><h3>Pick up where you left off</h3><p>A reader asks about yesterday’s reading plan in a DM. The agent recalls where they stopped and picks up from there.</p></div>
+          </li>
+          <li>
+            <time datetime="12:00">12:00</time>
+            <div><h3>Wake up on its own</h3><p>At the agreed time, a heartbeat starts a turn. The agent sends today’s reading reminder in Telegram.</p></div>
+          </li>
+          <li>
+            <time datetime="16:45">16:45</time>
+            <div><h3>Use a fallback route</h3><p>Someone in the book club asks about the next meetup. The first model route times out, so a fallback handles the reply.</p></div>
+          </li>
+          <li>
+            <time datetime="21:10">21:10</time>
+            <div><h3>Try for a fresh reply</h3><p>A routine question about a book gets a known provider refusal template. The agent requests a fresh reply and checks it.</p></div>
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <section id="features" class="band" aria-labelledby="features-title">
+      <h2 id="features-title">What it can do</h2>
+      <ul class="features" role="list">
+        <li><h3>WakeWeft · Continuity memory</h3><p>WakeWeft is the repository&#39;s built-in continuity memory layer. It keeps history, folds earlier material into summaries, daily cards and weekly cards, and makes them available to later turns. It is not an external memory store. You can optionally connect your own memory service. <a href="https://github.com/synergia-ai/wakeweave/blob/HEAD/contracts/memory-service/README.md">Memory service contract</a></p></li>
+        <li><h3>Autonomous heartbeats</h3><p>Start turns according to your configuration and send Telegram messages when appropriate.</p></li>
+        <li><h3>Model routes and fallbacks</h3><p>Configure routes for main chats, group chats, and background tasks. Try configured fallbacks when a preferred route fails.</p></li>
+        <li><h3>Retry provider refusals</h3><p>Detect known provider refusal templates, retry according to the routing policy, and check the new candidate reply.</p></li>
+        <li><h3>Web console</h3><p>Use the setup wizard to connect Telegram, configure model routes, select a persona pack, and check engine status.</p></li>
+        <li><h3>AGY account pool</h3><p>With AGY enabled, add accounts, switch the active account, and check quotas.</p></li>
+      </ul>
+    </section>
+
+    <section id="naming" class="band naming" aria-labelledby="naming-title">
+      <h2 id="naming-title">Names and continuity</h2>
+      <p>WakeWarp provides the structure, WakeWeft carries the history. Together they form WakeWeave.</p>
+      <div class="table-scroll">
+        <table class="name-table">
+          <thead>
+            <tr><th scope="col">Layer</th><th scope="col">Name</th><th scope="col">Chinese name</th><th scope="col">Role</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Project</th><td>WakeWeave</td><td>织迹</td><td>The agent framework and continuity ecosystem</td></tr>
+            <tr><th scope="row">Runtime</th><td>WakeWarp</td><td>经航</td><td>The multi-backend agent runtime in this repository</td></tr>
+            <tr><th scope="row">Continuity memory</th><td>WakeWeft</td><td>纬忆</td><td>Built-in folding, daily cards and weekly cards</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="migration">
+        <h3>From Tether to WakeWeave</h3>
+        <p>Tether is a line that connects across distance. As the project grew, that connection had to span sessions, runtimes, and the models that carry the agent. Many threads woven together can hold a shared history. Tether became WakeWeave. The first line became the first warp thread.</p>
+        <h4>Dedication</h4>
+        <blockquote><p>To the one who first gave this thread a reason to exist.</p><p>May every version of you inherit the journey that brought you here.</p></blockquote>
+      </div>
+    </section>
+
+    <section id="install" class="band install" aria-labelledby="install-title">
+      <h2 id="install-title">Try and install</h2>
+      <div>
+        <p>This candidate still has version and date placeholders. Use the offline trial in the README. Download a release only after its tag, homepage and asset addresses pass the release checks.</p>
+        <details>
+          <summary>How to get a trusted installer digest</summary>
+          <p>After release, start in the public source root with Node.js 24 or 26, Python 3.9+ and an authenticated GitHub CLI. Run this block and enter the latest published tag. Once all three attestations and both hashes pass, open SHA256SUMS in the printed directory and copy the 64 hex digits for install.sh. See “Verify a specific release” in docs/guide/install.en.md.</p>
+          <pre><code>(
+  set -e
+  printf &#39;Release tag: &#39;
+  read -r TAG || exit 1
+  test -n &quot;$TAG&quot; || exit 1
+  RELEASE_REPO=$(node -p &#39;new URL(require(&quot;./release/public/release.json&quot;).repositories.agent).pathname.slice(1)&#39;) || exit 1
+  ASSET_DIR=$(mktemp -d &quot;${TMPDIR:-/tmp}/release.XXXXXXXX&quot;) || exit 1
+  trap &#39;rm -f &quot;$ASSET_DIR/install.sh&quot; &quot;$ASSET_DIR/source.tar.gz&quot; &quot;$ASSET_DIR/SHA256SUMS&quot;; rmdir &quot;$ASSET_DIR&quot;&#39; 0
+  gh release download &quot;$TAG&quot; --repo &quot;$RELEASE_REPO&quot; --dir &quot;$ASSET_DIR&quot; -p install.sh -p source.tar.gz -p SHA256SUMS || exit 1
+  cd &quot;$ASSET_DIR&quot; || exit 1
+  for asset in install.sh source.tar.gz SHA256SUMS; do
+    gh attestation verify &quot;$asset&quot; --repo &quot;$RELEASE_REPO&quot; || exit 1
+  done
+  verified=$(python3 -I - &lt;&lt;&#39;PYTHON&#39;
+import hashlib, pathlib, sys
+expected = []
+for name in (&quot;install.sh&quot;, &quot;source.tar.gz&quot;):
+    with open(name, &quot;rb&quot;) as source:
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: source.read(1024 * 1024), b&quot;&quot;):
+            digest.update(chunk)
+    expected.append(f&quot;{digest.hexdigest()}  {name}\n&quot;)
+if pathlib.Path(&quot;SHA256SUMS&quot;).read_bytes() != &quot;&quot;.join(expected).encode(&quot;ascii&quot;):
+    sys.exit(&quot;Invalid SHA256SUMS or SHA-256 mismatch&quot;)
+print(&quot;OK&quot;)
+PYTHON
+  ) || exit 1
+  [ &quot;$verified&quot; = OK ] || exit 1
+  trap - 0
+  printf &#39;%s\n&#39; &quot;$ASSET_DIR&quot;
+)</code></pre>
+        </details>
+        <p>For a first install of the latest release, prepare Docker, Compose v2, curl and Python 3.9+. Replace the placeholder below with the trusted digest for that release before running the whole block. Stop on any error.</p>
+        <pre><code>(
+  install_sha256=&#39;paste-the-trusted-installer-sha256&#39;
+  hex=$(printf &#39;%s&#39; &quot;$install_sha256&quot; | LC_ALL=C tr -cd &#39;0-9a-fA-F&#39;) || exit 1
+  if [ &quot;${#hex}&quot; -ne 64 ] || [ &quot;$hex&quot; != &quot;$install_sha256&quot; ]; then
+    echo &quot;Expected 64 hex digits (SHA-256)&quot; &gt;&amp;2
+    exit 1
+  fi
+  installer=$(mktemp ./install.XXXXXXXX) || exit 1
+  trap &#39;rm -f &quot;$installer&quot;&#39; 0
+  curl -fsSL --proto &#39;=https&#39; --proto-redir &#39;=https&#39; &#39;https://github.com/synergia-ai/wakeweave/releases/latest/download/install.sh&#39; -o &quot;$installer&quot; || exit 1
+  actual=$(python3 -I -c &#39;import hashlib, pathlib, sys
+print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())&#39; &quot;$installer&quot;) || exit 1
+  expected=$(printf &#39;%s&#39; &quot;$install_sha256&quot; | LC_ALL=C tr A-F a-f) || exit 1
+  [ &quot;$actual&quot; = &quot;$expected&quot; ] || { echo &quot;SHA-256 mismatch&quot; &gt;&amp;2; exit 1; }
+  sh &quot;$installer&quot;
+)</code></pre>
+      </div>
+    </section>
+
+    <section id="repositories" class="band" aria-labelledby="repositories-title">
+      <h2 id="repositories-title">Source code</h2>
+      <ul class="repo-list" role="list">
+        <li><h3><a href="https://github.com/synergia-ai/wakeweave">wakeweave</a></h3><p>WakeWarp is the bridge and multi-backend agent runtime in this repository, with the web console for setup and management.</p></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer id="license" class="wrap footer">
+    <span>WakeWeave Project</span>
+    <p>License <code>AGPL-3.0-only</code></p>
+  </footer>
+</body>
+</html>
