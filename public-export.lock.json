@@ -5356,14 +5356,14 @@
     {
       "path": "site/en/index.html",
       "mode": "0644",
-      "size": 9977,
-      "sha256": "3e849876e3f0f5bb51087b274f576be1da84a77f26ca62078896389064c36777"
+      "size": 9993,
+      "sha256": "444fea4c185a5566f040639c962ae49fec24f710eeab4b7aa67749746118a930"
     },
     {
       "path": "site/index.html",
       "mode": "0644",
-      "size": 9656,
-      "sha256": "2cbb0774bbf2d359c4c97a1593e89790411393e9f2ec9e2f789c8afd14180589"
+      "size": 9665,
+      "sha256": "4adbbf15477cc3d78b7efa3af5569935c1ec2aefc08a60d084c9defe3bba1aef"
     },
     {
       "path": "site/site.json",
@@ -5380,14 +5380,14 @@
     {
       "path": "site/templates/copy.json",
       "mode": "0644",
-      "size": 9830,
-      "sha256": "f36f6d3b50803ac46cab5737229376fc9123f402f10cbdbaeef6ba73a4344612"
+      "size": 9859,
+      "sha256": "a601b6449c8fa5887c2a6a26ed8091bee7087a2cde9537164e25b6c8acfac9de"
     },
     {
       "path": "site/templates/index.html",
       "mode": "0644",
-      "size": 4906,
-      "sha256": "29bbafd1a15b2f2a182fd2c5eb18c580b0b2162524c0fc429832b3f864c37a69"
+      "size": 4908,
+      "sha256": "b4aa5446e2d774304e276b3e174262c5eebcf387ebba80b837e25f1317fec31c"
     },
     {
       "path": "test/contracts/chain-settings.contract.cjs",
