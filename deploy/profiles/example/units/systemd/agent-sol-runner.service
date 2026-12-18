@@ -1,0 +1,18 @@
+[Unit]
+Description=Agent Sol card writer runner (Sol via Peer-a subscription, jailed codex exec)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/node /usr/local/libexec/agent-sol-runner.js
+Restart=always
+RestartSec=10
+TimeoutStopSec=60
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=agent-sol-runner
+
+[Install]
+WantedBy=multi-user.target

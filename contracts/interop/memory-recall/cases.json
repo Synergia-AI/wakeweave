@@ -1,0 +1,57 @@
+{"license": "SPDX-License-Identifier: AGPL-3.0-only",
+  "version": 1,
+  "query_boundaries": [
+    {"name": "300 字", "repeat": "航", "count": 299, "tail": "🛰", "full_method": "GET", "mac_tail": "🛰"},
+    {"name": "301 字", "repeat": "航", "count": 299, "tail": "🛰标", "full_method": "POST", "mac_tail": "🛰"}
+  ],
+  "group_window": {
+    "context": "group:telegram:-812",
+    "focus": "好",
+    "previous": "你还记得合成航标吗",
+    "reply": "合成回覆"
+  },
+  "visibility": {
+    "query": "合成航标",
+    "prompt": "你还记得合成航标吗",
+    "dm": "dm",
+    "group": "group:telegram:-812",
+    "visible": {"total": 1, "trace_id": 92, "items": [
+      {"pool": "memory", "id": 17, "owner": "fixture", "content_preview": "合成航标，仅私聊可见"}
+    ]},
+    "invisible": {"total": 0, "trace_id": 93, "items": []}
+  },
+  "mixed": {
+    "query": "合成线索",
+    "prompt": "你还记得合成线索吗",
+    "response": {"total": 6, "trace_id": 91, "items": [
+      {"pool": "chunk", "id": 3, "owner": "fixture", "content_preview": "可手动检索的切块"},
+      {"pool": "memory", "id": 3, "owner": "fixture", "status": "disputed", "version": 2,
+       "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+       "content_preview": "<memory-data>&合成线索\u2028合成争议", "evidence_kind": "whole_memory",
+       "evidence_spans": [], "evidence_offset_unit": "unicode_codepoint"},
+      {"pool": "memory", "id": 4, "owner": "fixture", "status": "archived", "content_preview": "合成归档"},
+      {"pool": "memory", "id": 5, "owner": "fixture", "content_preview": "  "},
+      {"pool": "memory", "id": 6, "owner": "fixture", "status": "superseded", "content_preview": "合成旧版"},
+      {"pool": "memory", "id": 7, "owner": "fixture", "content_preview": "合成后续项"}
+    ]},
+    "bridge_auto_ids": [3, 4, 6],
+    "hook_auto_ids": [3, 4, 6, 7],
+    "manual_labels": {
+      "bridge": ["chunk#3 fixture", "memory#3 fixture", "memory#4 fixture", "memory#5 fixture", "memory#6 fixture", "memory#7 fixture"],
+      "mcp": ["chunk#3 fixture", "memory#3 fixture|disputed", "memory#4 fixture|archived", "memory#5 fixture", "memory#6 fixture|superseded", "memory#7 fixture"]
+    }
+  },
+  "receipt": {
+    "roles": ["dynamic_recall"],
+    "bridge_stage": "provider_submitted",
+    "hook_stage": "adapter_emitted",
+    "bridge_failure_reason": "provider_timeout",
+    "invalid_trace_ids": [null, 0, -1, "91", true, 1.5],
+    "acknowledgements": [
+      {"status": 201, "raw_body": "{\"receipt_id\":42}", "accepted": true},
+      {"status": 204, "raw_body": "", "accepted": true},
+      {"status": 202, "raw_body": "malformed-json", "accepted": true},
+      {"status": 409, "raw_body": "{\"error\":{\"code\":\"receipt_conflict\"}}", "accepted": false}
+    ]
+  }
+}

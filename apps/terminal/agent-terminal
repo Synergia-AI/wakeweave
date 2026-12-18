@@ -1,0 +1,53 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+# 打开部署主机上的角色对话终端。
+#
+# 经 SSH 连接，在引擎服务账号下运行。
+# 独立 tmux 会话已存在时直接恢复，
+# 因此断开 SSH 或合上电脑都不会中止远程进程。
+#
+# 规矩：
+#   - 用独立的 tmux 套接字，和机器上其他会话隔开。
+#   - 只管这一个会话，绝不 kill-server、不碰别的会话；
+#   - 在终端里 /quit（或 Ctrl+D）退出会同时结束这个 tmux 会话；只想暂时离开就按 Ctrl+B 再按 D。
+#
+# 用法：
+#   直接运行本脚本：创建或恢复对话终端。
+#   加 --print：只打印远程命令。
+#
+# 服务账号的登录壳可能禁止登录，因此显式指定 tmux 启动终端时使用的 shell。
+# 可通过环境设置部署主机和终端入口。
+
+terminal_script=$0
+while [ -L "$terminal_script" ]; do
+  terminal_target=$(readlink "$terminal_script") || exit 1
+  case "$terminal_target" in
+    /*) terminal_script=$terminal_target ;;
+    *) terminal_script="$(dirname "$terminal_script")/$terminal_target" ;;
+  esac
+done
+terminal_dir=$(CDPATH= cd -- "$(dirname -- "$terminal_script")" && pwd) || exit 1
+terminal_profile="$terminal_dir/deploy-profile.sh"
+if [ -r "$terminal_profile" ]; then
+  . "$terminal_profile"
+elif [ -z "${AGENT_SSH_HOST:-}" ] || [ -z "${AGENT_TERMINAL_JS:-}" ]; then
+  printf '%s\n' '终端入口缺少 deploy-profile.sh，请选择档案后运行 deploy/install-profile' >&2
+  exit 1
+fi
+HOST="${AGENT_SSH_HOST:-${TERMINAL_PROFILE_HOST_OVERRIDE:-${TERMINAL_PROFILE_SSH_HOST:?部署档案缺少终端主机}}}"
+TERMINAL_JS="${AGENT_TERMINAL_JS:-${TERMINAL_PROFILE_JS_OVERRIDE:-${TERMINAL_PROFILE_JS:?部署档案缺少终端入口}}}"
+TMUX_SOCKET="${TERMINAL_PROFILE_TMUX_SOCKET:-agent-term}"
+TMUX_SESSION="${TERMINAL_PROFILE_TMUX_SESSION:-agent-terminal}"
+TERMINAL_USER="${TERMINAL_PROFILE_USER:-agent}"
+
+INNER="env LANG=C.UTF-8 node $TERMINAL_JS"
+TMUX_CMD="tmux -L $TMUX_SOCKET new-session -A -s $TMUX_SESSION '$INNER' \; set-option -t $TMUX_SESSION status off"
+# 登录用户是服务账号时直接运行，否则仅允许 root 用 runuser 切换到该账号。
+REMOTE="if [ \"\$(id -un)\" = $TERMINAL_USER ]; then exec env LANG=C.UTF-8 SHELL=/bin/bash $TMUX_CMD; else exec runuser -u $TERMINAL_USER -- env LANG=C.UTF-8 SHELL=/bin/bash $TMUX_CMD; fi"
+
+if [ "${1:-}" = "--print" ]; then
+  printf 'ssh -t %s %s\n' "$HOST" "$REMOTE"
+  exit 0
+fi
+
+exec ssh -t -o ServerAliveInterval=30 -o ServerAliveCountMax=4 "$HOST" "$REMOTE"

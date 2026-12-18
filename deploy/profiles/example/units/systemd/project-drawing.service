@@ -1,0 +1,24 @@
+[Unit]
+Description=Project shared drawing ledger and image worker
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=drawing-svc
+Group=agent
+WorkingDirectory=/srv/example/drawing-service
+RuntimeDirectory=project-drawing
+RuntimeDirectoryMode=0750
+UMask=0077
+ExecStart=/usr/bin/flock --no-fork /srv/example/writer.lock /usr/bin/node /srv/example/main.cjs /srv/example/drawing-service
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/example/private /run/project-drawing /srv/example/gallery
+MemoryMax=512M
+Environment="NODE_OPTIONS=--dns-result-order=ipv4first --no-network-family-autoselection"
+[Install]
+WantedBy=multi-user.target

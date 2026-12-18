@@ -1,0 +1,394 @@
+[
+  {
+    "enrollmentId": "e-0000000000000001",
+    "state": "starting",
+    "stage": "pick-id",
+    "accountId": null,
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:15:00.000Z",
+    "error": null
+  },
+  {
+    "enrollmentId": "e-0000000000000002",
+    "state": "awaiting-code",
+    "stage": "login-url",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": "https://accounts.google.com/o/oauth2/v2/auth?state=fixture",
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:10:05.000Z",
+    "error": null
+  },
+  {
+    "enrollmentId": "e-0000000000000003",
+    "state": "verifying",
+    "stage": "code-sent",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:15:00.000Z",
+    "error": null
+  },
+  {
+    "enrollmentId": "e-0000000000000004",
+    "state": "done",
+    "stage": "done",
+    "accountId": "acct3",
+    "label": "acct3 · r***73@example.com",
+    "loginUrl": null,
+    "position": "排在 acct2 后面",
+    "resumed": true,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": null
+  },
+  {
+    "enrollmentId": "e-0000000000000005",
+    "state": "cancelled",
+    "stage": "login-url",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": null
+  },
+  {
+    "enrollmentId": "e-0000000000000006",
+    "state": "failed",
+    "stage": "pick-id",
+    "accountId": null,
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "pick-id",
+      "reason": "busy",
+      "message": "另一项加号操作正在进行。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account"
+    }
+  },
+  {
+    "enrollmentId": "e-0000000000000007",
+    "state": "failed",
+    "stage": "pick-id",
+    "accountId": null,
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "pick-id",
+      "reason": "helper-unreachable",
+      "message": "连不上登录小帮手，请检查部署。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account"
+    }
+  },
+  {
+    "enrollmentId": "e-0000000000000008",
+    "state": "failed",
+    "stage": "login-dir",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "login-dir",
+      "reason": "login-start-failed",
+      "message": "终端登录启动失败，请检查部署。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-0000000000000009",
+    "state": "failed",
+    "stage": "login-url",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "login-url",
+      "reason": "login-url-timeout",
+      "message": "等待登录网址超时。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-000000000000000a",
+    "state": "failed",
+    "stage": "login-url",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "login-url",
+      "reason": "screen-unrecognized",
+      "message": "终端界面未出现完整的登录和交码提示。",
+      "screenHint": [
+        "请打开 <网址>"
+      ],
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-000000000000000b",
+    "state": "failed",
+    "stage": "code-sent",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "code-sent",
+      "reason": "code-rejected",
+      "message": "终端未能用这次授权码换取凭据。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-000000000000000c",
+    "state": "failed",
+    "stage": "credentials",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "credentials",
+      "reason": "credentials-incomplete",
+      "message": "缺少凭据 .config/antigravity/credential-user-scope。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-000000000000000d",
+    "state": "failed",
+    "stage": "identity",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "identity",
+      "reason": "main-account",
+      "message": "登的是大号，大号永远不进池。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-000000000000000e",
+    "state": "failed",
+    "stage": "identity",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "identity",
+      "reason": "duplicate",
+      "message": "这个账号已经收录过。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-000000000000000f",
+    "state": "failed",
+    "stage": "enroll",
+    "accountId": "acct3",
+    "label": "acct3 · r***73@example.com",
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "enroll",
+      "reason": "enroll-failed",
+      "message": "凭据未能收进号仓库。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-0000000000000010",
+    "state": "failed",
+    "stage": "pool",
+    "accountId": "acct3",
+    "label": "acct3 · r***73@example.com",
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "pool",
+      "reason": "pool-write-failed",
+      "message": "已收号，但号池名单未能写入或读回。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-0000000000000011",
+    "state": "failed",
+    "stage": "pool",
+    "accountId": "acct3",
+    "label": "acct3 · r***73@example.com",
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "pool",
+      "reason": "pool-conflict",
+      "message": "号池配置在写入期间被改过，可以重试。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-0000000000000012",
+    "state": "failed",
+    "stage": "login-url",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "login-url",
+      "reason": "engine-restarted",
+      "message": "引擎已重启，请重新开始。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-0000000000000013",
+    "state": "expired",
+    "stage": "login-url",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:10:05.000Z",
+    "expiresAt": "2026-11-27T00:40:05.000Z",
+    "error": {
+      "step": "login-url",
+      "reason": "expired",
+      "message": "这次加号已超时。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-0000000000000014",
+    "state": "failed",
+    "stage": "login-url",
+    "accountId": "acct3",
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "login-url",
+      "reason": "cancelled",
+      "message": "登录连接已断开。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account acct3"
+    }
+  },
+  {
+    "enrollmentId": "e-0000000000000015",
+    "state": "failed",
+    "stage": "pick-id",
+    "accountId": null,
+    "label": null,
+    "loginUrl": null,
+    "position": null,
+    "resumed": false,
+    "startedAt": "2026-11-27T00:00:00.000Z",
+    "updatedAt": "2026-11-27T00:00:05.000Z",
+    "expiresAt": "2026-11-27T00:30:05.000Z",
+    "error": {
+      "step": "pick-id",
+      "reason": "internal",
+      "message": "加号出现内部错误。",
+      "screenHint": null,
+      "fallback": "agent-agy-add-account"
+    }
+  }
+]

@@ -1,0 +1,22 @@
+[Unit]
+Description=agy 撤回小帮手（连接 %i）：以隔离用户打开 agy 界面替引擎按 /rewind
+
+[Service]
+User=agent-agy
+Group=agent-agy
+WorkingDirectory=/srv/example/workspace
+Environment=HOME=/srv/example/agent-agy
+Environment=SHELL=/bin/bash
+Environment=TERM=xterm-256color
+Environment=LANG=C.UTF-8
+ExecStart=/usr/bin/python3 /srv/example/rewind_helper.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+KillMode=control-group
+TimeoutStopSec=10
+RuntimeMaxSec=70
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+MemoryMax=1G

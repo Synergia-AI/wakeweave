@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+services:
+  app:
+    networks:
+      - console
+      - memory
+
+networks:
+  memory:
+    external: true
+    name: ${WAKEWEAVE_MEMORY_NETWORK:?请填写自备记忆服务所在的外部网络名}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "familyDefault": 3,
+  "people": {
+    "songlan": {
+      "default": 2,
+      "groups": {
+        "-1009000000001": 1
+      }
+    }
+  }
+}

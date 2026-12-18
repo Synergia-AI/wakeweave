@@ -1,0 +1,29 @@
+[Unit]
+# 全体 TG 桥的跨机协调服务，管理流量、回执、迁群及停机控制。
+# 只听回环地址。其他机器经 SSH 转发访问。
+Description=Project cross-host coordination service (SQLite, loopback only)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=coord
+Group=coord
+WorkingDirectory=/srv/example/coord
+Environment=COORD_DB=/srv/example/coord.db
+Environment=COORD_TOKEN_FILE=/srv/example/token
+Environment=COORD_PORT=8430
+Environment=NODE_OPTIONS=--no-warnings=ExperimentalWarning
+ExecStart=/usr/bin/node /srv/example/server.cjs
+Restart=always
+RestartSec=3
+MemoryMax=512M
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=project-coord
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/example/coord
+ReadOnlyPaths=/srv/example/shared /srv/example/project-coord
+[Install]
+WantedBy=multi-user.target

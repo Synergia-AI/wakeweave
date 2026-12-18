@@ -1,0 +1,150 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# 管理员可用这条命令交互式登记一个子账号。
+# 用法：直接运行本脚本，或传入所需号名。
+#   不带参数：自己挑下一个空号名（acctN，N 取号仓库、登录目录、号池名单里已有的最大值加一）。
+#   带号名：用这个名字；如果它已经收进号仓库、只是没进号池名单（上次停在写配置那一步），就跳过登录和收号，直接补进配置。
+# 步骤：
+# 选好号名并检查配置后，创建隔离服务账号持有的 0700 登录目录。以该账号运行 CLI，把登录目录同时设为 HOME 和工作目录，
+#   人自己完成 OAuth 登录后 /exit   4 核对两个凭据文件齐了   5 核对不是池里已有的号、不是大号（只在内存里比邮箱）
+#   6 enroll_account.sh 收号   7 号池名单末尾加 {id, label}（临时文件加原子替换，属主和权限保持原样）
+# 引擎运行中会自己读到新号（agy-account-roster.js），不用重启。
+# 不用 -p、不用任何非交互方式给模型发东西；不直接调 Google 的接口；不打印邮箱和令牌；任何一步失败都不删登录目录。
+# 本地自测可用环境变量把路径指到临时目录：AGY_LOGIN_ROOT、AGY_ACCOUNTS_ROOT、AGY_OWNER（设成 - 表示不切身份、不改属主，也不要求 root）、
+# 可覆盖 CLI、配置、登记脚本、辅助模块、Python、终端要求及互斥锁。AGY_REQUIRE_TTY=0 用于离线验证。
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ ! -r "$HERE/deploy-profile.sh" ]]; then
+  echo 'AGY 入口缺少同目录的 deploy-profile.sh，请选择档案后运行 deploy/install-profile 并一并安装伴随文件' >&2
+  exit 1
+fi
+. "$HERE/deploy-profile.sh"
+LOGIN_ROOT="${AGY_LOGIN_ROOT:-${AGY_PROFILE_LOGIN_ROOT:?部署档案缺少字段}}"
+ACCOUNTS_ROOT="${AGY_ACCOUNTS_ROOT:-${AGY_PROFILE_ACCOUNTS_ROOT:?部署档案缺少字段}}"
+OWNER="${AGY_OWNER:-${AGY_PROFILE_OWNER:?部署档案缺少字段}}"
+AGY_BIN="${AGY_BIN:-${AGY_PROFILE_BIN:?部署档案缺少字段}}"
+CONFIG="${AGENT_CONFIG:-${AGY_PROFILE_CONFIG_OVERRIDE:-${AGY_PROFILE_CONFIG:?部署档案缺少字段}}}"
+ENROLL="${AGY_ENROLL:-$HERE/enroll_account.sh}"
+LIB="${AGY_ADD_LIB:-$HERE/add_account_lib.py}"
+PYTHON="${AGY_PYTHON:-python3}"
+REQUIRE_TTY="${AGY_REQUIRE_TTY:-1}"
+LOCK="${AGY_ADD_LOCK:-${AGY_PROFILE_LOCK:?部署档案缺少字段}}"
+TOKEN_REL=".gemini/antigravity-cli/antigravity-oauth-token"
+RELS=("$TOKEN_REL" ".config/antigravity/credential-user-scope")
+STEP_NAMES=("" "定号名、看配置" "建登录目录" "登录（agy 界面）" "核对凭据" "核对是不是重复号、大号" "收号" "写配置")
+
+ADD_LOG="${AGY_ADD_LOG:-${AGY_PROFILE_ADD_LOG:-/var/log/agent-agy-add-account.log}}"
+
+ID=""
+LOGIN_DIR=""
+HUPPED=0
+note() { # 结果另记一行进日志：终端看不见时（关了窗口、断了线）也能查到停在哪
+  [[ "$HUPPED" == "1" ]] && return 0
+  printf '[%s] %s\n' "$(date '+%F %T %z')" "$*" >>"$ADD_LOG" 2>/dev/null || true
+}
+fail() { # fail <步骤号> <原因>
+  local tail="" msg
+  if [[ -n "$LOGIN_DIR" && -d "$LOGIN_DIR" ]]; then tail="登录目录 ${LOGIN_DIR} 原样留着。"; fi
+  msg="${ID:-（还没定号名）} 没进池：停在第 $1 步（${STEP_NAMES[$1]}）：$2。${tail}"
+  note "$msg"
+  echo "$msg" >&2
+  exit 1
+}
+# 终端没了（关窗口、手机切走、网络掉线）：内核把 SIGHUP 发给前台整组，本脚本也在组里，不接住就跟着 agy 一起退出。
+# 接住以后，之后的输出改写进日志（终端已经不在，再往里写会出错），agy 退了照常收号。从起 agy 起一直接着，断线可能落在后几步。
+on_hup() {
+  trap '' HUP
+  HUPPED=1
+  exec </dev/null >>"$ADD_LOG" 2>&1 || exec </dev/null >/dev/null 2>&1
+  printf '[%s] %s：终端断开，agy 退出后接着核对凭据、收号\n' "$(date '+%F %T %z')" "${ID:-?}"
+}
+lib() { "$PYTHON" -I "$LIB" "$@"; }
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+fi
+[[ $# -le 1 ]] || fail 1 "只认一个参数（号名），收到 $# 个"
+if [[ "$OWNER" != "-" && "$(id -u)" != "0" ]]; then fail 1 "要用 root 跑"; fi
+if [[ "$REQUIRE_TTY" != "0" ]] && ! [[ -t 0 && -t 1 ]]; then fail 1 "要在终端里跑（中间要人自己登录）"; fi
+
+# 同一时刻只让一条在跑（两条同时挑号名会撞）；没有 flock 的机器（本地自测）就不锁
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$LOCK" || fail 1 "锁文件建不了：$LOCK"
+  flock -n 9 || fail 1 "另一条 ${AGY_PROFILE_ADD_COMMAND:-agent-agy-add-account} 正在跑"
+fi
+
+# ── 1 定号名、看配置 ──
+out="$(lib preflight --config "$CONFIG")" || fail 1 "$out"
+RESUME=0
+if [[ $# -eq 1 ]]; then
+  ID="$1"
+  out="$(lib preflight --config "$CONFIG" --id "$ID")" || fail 1 "$out"
+  if [[ -e "$ACCOUNTS_ROOT/$ID" ]]; then
+    RESUME=1
+    echo "${ID} 已经收进号仓库、但不在号池名单里：跳过登录和收号，直接核对后补进配置"
+  fi
+else
+  ID="$(lib next-id --login-root "$LOGIN_ROOT" --accounts-root "$ACCOUNTS_ROOT" --config "$CONFIG")" || { out="$ID"; ID=""; fail 1 "$out"; }
+  [[ ! -e "$ACCOUNTS_ROOT/$ID" ]] || fail 1 "挑出来的号名 ${ID} 在号仓库里已经有了"
+fi
+
+if [[ "$RESUME" == "0" ]]; then
+  # ── 2 建登录目录 ──
+  LOGIN_DIR="$LOGIN_ROOT/$ID"
+  OWN=()
+  if [[ "$OWNER" != "-" ]]; then OWN=(-o "$OWNER" -g "$OWNER"); fi
+  if [[ ! -d "$LOGIN_ROOT" ]]; then install -d -m 0711 "$LOGIN_ROOT" || fail 2 "登录根目录建不了：$LOGIN_ROOT"; fi
+  if [[ -L "$LOGIN_DIR" ]]; then fail 2 "登录目录是符号链接：$LOGIN_DIR"; fi
+  if [[ -e "$LOGIN_DIR" ]]; then
+    [[ -d "$LOGIN_DIR" ]] || fail 2 "登录目录的位置被一个文件占着：$LOGIN_DIR"
+    echo "登录目录 ${LOGIN_DIR} 已经有了，照用"
+  else
+    install -d -m 0700 ${OWN[@]+"${OWN[@]}"} "$LOGIN_DIR" || fail 2 "登录目录建不了：$LOGIN_DIR"
+  fi
+
+  # ── 3 登录：只起 agy 的交互界面，不带任何参数 ──
+  echo "下面是 agy 的界面（号名 ${ID}）：照提示完成 Google 登录，看到能正常对话的界面后输入 /exit 退出。不用在里面发消息。"
+  RUN=()
+  if [[ "$OWNER" != "-" ]]; then RUN=(runuser -u "$OWNER" --); fi
+  ENVV=(HOME="$LOGIN_DIR" TERM="${TERM:-xterm-256color}" LANG="${LANG:-C.UTF-8}" PATH="/usr/local/bin:/usr/bin:/bin")
+  if [[ "$OWNER" != "-" ]]; then ENVV+=(USER="$OWNER" LOGNAME="$OWNER"); fi
+  agy_rc=0
+  # 人常用 Ctrl+C 退出 agy：终端把 SIGINT 发给前台整组进程，本脚本也在组里，不接住就会跟着 agy 一起退出，
+  # 号停在登录目录里、后面几步都不跑、也没有任何提示。只在起 agy 的这一段接住它：用处理函数而不是忽略，
+  # 子进程照旧是默认处置，agy 仍能被 Ctrl+C 正常退出；agy 退了以后照常往下核对。
+  trap 'echo "（收到 Ctrl+C：agy 退出后继续核对凭据、收号）"' INT
+  trap on_hup HUP
+  ( cd "$LOGIN_DIR" && ${RUN[@]+"${RUN[@]}"} env -i "${ENVV[@]}" "$AGY_BIN" ) || agy_rc=$?
+  trap - INT
+
+  # ── 4 核对凭据 ──
+  for rel in "${RELS[@]}"; do
+    if ! [[ -f "$LOGIN_DIR/$rel" && ! -L "$LOGIN_DIR/$rel" ]]; then
+      fail 4 "登录目录里缺 ${rel}（agy 退出码 ${agy_rc}），像是没登成；可以重跑 ${AGY_PROFILE_ADD_COMMAND:-agent-agy-add-account} ${ID}"
+    fi
+  done
+  TOKEN="$LOGIN_DIR/$TOKEN_REL"
+else
+  TOKEN="$ACCOUNTS_ROOT/$ID/$TOKEN_REL"
+fi
+
+# ── 5 核对是不是重复号、大号（邮箱只在 Python 的内存里比，标签是打码的）──
+IDENTITY_ARGS=(--token "$TOKEN" --accounts-root "$ACCOUNTS_ROOT" --config "$CONFIG" --id "$ID")
+if [[ "${AGY_PROFILE_REQUIRE_MAIN:-1}" == "0" ]]; then IDENTITY_ARGS+=(--allow-no-main); fi
+LABEL="$(lib check-identity "${IDENTITY_ARGS[@]}")" || fail 5 "$LABEL"
+
+# ── 6 收号 ──
+if [[ "$RESUME" == "0" ]]; then
+  AGY_LOGIN_ROOT="$LOGIN_ROOT" AGY_ACCOUNTS_ROOT="$ACCOUNTS_ROOT" AGY_OWNER="$OWNER" "$ENROLL" "$ID" || fail 6 "enroll_account.sh 没收成（原因见上一行）"
+fi
+
+# ── 7 写配置 ──
+AFTER="$(lib append-pool --config "$CONFIG" --id "$ID" --label "$LABEL")" \
+  || fail 7 "${AFTER}。凭据已经收进 ${ACCOUNTS_ROOT}/${ID}；修好后重跑 ${AGY_PROFILE_ADD_COMMAND:-agent-agy-add-account} ${ID}，会跳过登录和收号直接补进配置"
+
+if [[ -n "$AFTER" ]]; then POS="排在 ${AFTER} 后面"; else POS="是池里第一个号"; fi
+DONE="${ID} 已进池，${POS}；${AGY_PROFILE_AGENT_LABEL:-角色} 不用重启，引擎下次挑号、列号或打开面板时自己读到"
+note "$DONE"
+echo "$DONE"

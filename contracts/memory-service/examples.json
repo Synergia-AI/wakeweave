@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "disabled": { "memoryService": { "type": "none" } },
+  "connection": { "memoryService": { "type": "http", "baseUrl": "https://memory.example.invalid/v1" } },
+  "cases": [
+    {
+      "request": { "method": "GET", "path": "/api/search?q=connectivity-probe&mode=fts&limit=1", "headers": { "X-Hub-Context": "dm" } },
+      "response": { "status": 200, "body": { "items": [], "total": 0 } }
+    },
+    {
+      "request": { "method": "GET", "path": "/api/status", "headers": { "X-Hub-Context": "dm" } },
+      "response": { "status": 200, "body": { "instance": { "mode": "configured", "writable": true } } }
+    },
+    {
+      "request": { "method": "POST", "path": "/api/memories", "headers": { "X-Hub-Context": "dm", "Content-Type": "application/json" }, "body": { "content": "Beacon", "category": "facts", "importance": 5 } },
+      "response": { "status": 201, "body": { "memory_id": 1 } },
+      "writeOutcome": "stored"
+    },
+    {
+      "request": { "method": "GET", "path": "/api/search?q=Beacon&mode=fts&limit=8&intent=manual_search", "headers": { "X-Hub-Context": "dm", "Content-Type": "application/json" } },
+      "response": { "status": 200, "body": { "items": [{ "pool": "memory", "id": 1, "content_preview": "Beacon" }], "total": 1, "trace_id": 7 } }
+    },
+    {
+      "request": { "method": "POST", "path": "/api/search", "headers": { "X-Hub-Context": "group:telegram:-812", "X-Hub-Recall-Adapter": "engine_bridge", "Content-Type": "application/json" }, "body": { "q": "Beacon", "mode": "fts", "limit": 5, "intent": "auto_recall", "context_lines": "[\"Hello\"]", "recall_gate": "signal", "recall_focus": "Beacon", "recall_signal": "history" } },
+      "response": { "status": 200, "headers": { "X-Hub-Effective-Context": "group:telegram:-812" }, "body": { "items": [], "total": 0, "trace_id": 7 } }
+    },
+    {
+      "request": { "method": "GET", "path": "/api/memories/1", "headers": { "X-Hub-Context": "dm", "Content-Type": "application/json" } },
+      "response": { "status": 200, "body": { "content": "Beacon" } }
+    },
+    {
+      "request": { "method": "POST", "path": "/api/recall-traces/7/receipts", "headers": { "Content-Type": "application/json" }, "body": { "adapter": "engine_bridge", "stage": "adapter_rendered", "refs": [{ "pool": "memory", "id": 1 }], "roles": ["dynamic_recall"] } },
+      "response": { "status": 201, "body": {} }
+    },
+    {
+      "request": { "method": "GET", "path": "/api/operator-state/watch?kind=trend&days=7", "headers": { "X-Hub-Context": "dm", "Content-Type": "application/json" } },
+      "response": { "status": 200, "body": { "points": [] } }
+    }
+  ],
+  "writeResponses": [
+    { "status": 200, "body": { "outcome": "recovered", "memory_id": 1 }, "writeOutcome": "stored" },
+    { "status": 409, "body": { "code": "duplicate_exact", "memory_id": 1 }, "writeOutcome": "rejected" },
+    { "status": 409, "body": { "code": "duplicate_or_similar_private" }, "writeOutcome": "manual_review" },
+    { "status": 202, "body": { "outcome": "pending_reconciliation", "manual_review": true }, "writeOutcome": "unknown" },
+    { "status": 503, "body": { "error": { "code": "unavailable" } }, "writeOutcome": "unknown" }
+  ]
+}

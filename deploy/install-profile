@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: AGPL-3.0-only
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+const { codeRoot } = require('../core/config/deploy-root.js');
+const { resolveDeploymentSelection } = require('../apps/shared/deployment-selection.js');
+
+function writeArtifact(target, contents) {
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  const temporary = `${target}.${randomUUID()}.tmp`;
+  try {
+    fs.writeFileSync(temporary, contents, { flag: 'wx', mode: 0o644 });
+    fs.renameSync(temporary, target);
+  } finally {
+    fs.rmSync(temporary, { force: true });
+  }
+}
+
+function installProfile({ root = codeRoot(), unitsDir } = {}) {
+  const profileDir = path.dirname(resolveDeploymentSelection('profile'));
+  const companions = JSON.parse(fs.readFileSync(path.join(profileDir, 'companions.json'), 'utf8'));
+  // 先读齐制品。选择不完整时，保留上一次生成的文件。
+  const writes = [];
+  for (const [companion, source] of Object.entries(companions)) {
+    const unit = source.startsWith('units/');
+    if (unit && !unitsDir) continue;
+    const target = unit ? path.resolve(unitsDir, source.slice('units/'.length)) : path.resolve(root, companion);
+    let contents;
+    try {
+      contents = fs.readFileSync(path.join(profileDir, source));
+    } catch {
+      throw new Error(`所选部署档案缺少可读制品 ${source}`);
+    }
+    writes.push({ target, contents, unit });
+  }
+  for (const { target, contents } of writes) writeArtifact(target, contents);
+  const units = writes.filter(({ unit }) => unit).length;
+  return { companions: writes.length - units, units };
+}
+
+function main(args) {
+  const options = {};
+  for (let i = 0; i < args.length; i += 2) {
+    const key = { '--root': 'root', '--units-dir': 'unitsDir' }[args[i]];
+    const value = args[i + 1];
+    if (!key || !value || value.startsWith('--') || Object.hasOwn(options, key)) {
+      throw new Error('用法：deploy/install-profile [--root 伴随文件根目录] [--units-dir 单元暂存目录]');
+    }
+    options[key] = value;
+  }
+  const { companions: files, units } = installProfile(options);
+  console.log(`已生成 ${files} 个伴随文件，复制 ${units} 个部署单元`);
+}
+
+module.exports = { installProfile };
+if (require.main === module) {
+  try {
+    main(process.argv.slice(2));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}

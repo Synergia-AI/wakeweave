@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key><string>org.example.peer-b-coord-agent</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/local/bin/node</string>
+		<string>/srv/example/bridge-agent.cjs</string>
+		<string>--target</string><string>peerb</string>
+		<string>--control-dir</string><string>/srv/example/control</string>
+		<string>--principal</string><string>peerb</string>
+		<string>--host</string><string>mac</string>
+	</array>
+	<key>EnvironmentVariables</key><dict><key>NODE_OPTIONS</key><string>--no-warnings=ExperimentalWarning</string><key>HOME</key><string>/srv/example/home</string></dict>
+	<key>RunAtLoad</key><true/>
+	<key>KeepAlive</key><true/>
+	<key>ThrottleInterval</key><integer>10</integer>
+	<key>ProcessType</key><string>Background</string>
+	<key>StandardOutPath</key><string>/srv/example/peer-b-coord-agent.log</string>
+	<key>StandardErrorPath</key><string>/srv/example/peer-b-coord-agent.err.log</string>
+</dict>
+</plist>

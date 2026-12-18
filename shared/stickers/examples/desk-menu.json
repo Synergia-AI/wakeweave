@@ -1,0 +1,17 @@
+{
+  "set": "SonglanDeskDemo",
+  "title": "松岚的示例贴纸",
+  "link": "https://example.invalid/stickers/SonglanDeskDemo",
+  "author": "松岚",
+  "note": "合成菜单，条目编号不能用于发送。",
+  "stickers": [
+    {
+      "key": "tea",
+      "emoji": "🍵",
+      "uid": "demo-tea-001",
+      "name": "一杯茶",
+      "look": "手绘的一杯茶",
+      "use": "打招呼"
+    }
+  ]
+}

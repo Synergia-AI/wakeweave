@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+services:
+  app:
+    environment:
+      AGENT_AGY_ENROLLMENT: "1"
+    volumes:
+      - type: bind
+        source: /run/agent-agy-enrollment
+        target: /run/agent-agy-enrollment
+        read_only: true
+        bind:
+          create_host_path: false

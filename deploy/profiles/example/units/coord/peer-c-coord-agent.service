@@ -1,0 +1,22 @@
+[Unit]
+# 目标桥未直接接协调服务，用本机代理应用停机命令并镜像群配置。
+Description=Peer-c coord agent (downtime control materializer + /flow mirror)
+After=network-online.target project-coord.service
+Wants=project-coord.service
+[Service]
+Type=simple
+User=peer-c
+Group=peer-c
+Environment=HOME=/srv/example/peer-c
+Environment=NODE_OPTIONS=--no-warnings=ExperimentalWarning
+ExecStart=/usr/bin/node /srv/example/bridge-agent.cjs --target peerc --control-dir /srv/example/control --flow-file /srv/example/group-flow.json --principal peer-c --host server
+Restart=always
+RestartSec=5
+MemoryMax=256M
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=peer-c-coord-agent
+NoNewPrivileges=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

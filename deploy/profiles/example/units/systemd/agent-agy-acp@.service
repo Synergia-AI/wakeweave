@@ -1,0 +1,18 @@
+[Unit]
+Description=agy acp（Agent 主回复试用，连接 %i）
+
+[Service]
+User=agent-agy
+Group=agent-agy
+WorkingDirectory=/srv/example/workspace
+Environment=HOME=/srv/example/agent-agy
+ExecStart=/srv/example/agy acp
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+KillMode=control-group
+TimeoutStopSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+MemoryMax=1G

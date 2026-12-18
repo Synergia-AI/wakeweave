@@ -1,0 +1,27 @@
+[Unit]
+Description=Agent memory organization worker (fold-triggered only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agent
+Group=agent
+WorkingDirectory=/srv/example/current
+ExecStart=/usr/bin/node /srv/example/agent-memory-worker.js
+EnvironmentFile=-/srv/example/providers.env
+EnvironmentFile=-/srv/example/engine.env
+Restart=always
+RestartSec=5
+TimeoutStopSec=120
+MemoryMax=4G
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=agent-memory-worker
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/srv/example/agent /srv/example/project
+
+[Install]
+WantedBy=multi-user.target

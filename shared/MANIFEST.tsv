@@ -1,0 +1,17 @@
+# 兼容键	仓库相对路径
+group-flow.cjs	shared/group-flow/group-flow.cjs
+group-flow-ack.cjs	shared/group-flow/group-flow-ack.cjs
+group-migration.cjs	shared/group-flow/group-migration.cjs
+telegram-group-rate-limit.cjs	shared/group-flow/telegram-group-rate-limit.cjs
+downtime-control.mjs	shared/downtime/downtime-control.mjs
+downtime-status.mjs	shared/downtime/downtime-status.mjs
+downtime-gate.mjs	shared/downtime/downtime-gate.mjs
+downtime-digest.mjs	shared/downtime/downtime-digest.mjs
+coord/client.cjs	services/coord/client.cjs
+coord/flow.cjs	services/coord/flow.cjs
+coord/migration.cjs	services/coord/migration.cjs
+coord/control.cjs	services/coord/control.cjs
+coord/rate-limit.cjs	services/coord/rate-limit.cjs
+telegram-stickers/sticker-marker.cjs	shared/stickers/sticker-marker.cjs
+owner-care/owner-care.cjs	shared/owner-care/owner-care.cjs
+bot-limits.cjs	shared/bot-limits/bot-limits.cjs

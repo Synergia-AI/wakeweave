@@ -1,0 +1,20 @@
+[Unit]
+Description=agy 换号小帮手（连接 %i）：以隔离用户把现役的两个登录凭据文件换成目标号的
+
+[Service]
+User=agent-agy
+Group=agent-agy
+WorkingDirectory=/srv/example/workspace
+Environment=HOME=/srv/example/agent-agy
+Environment=LANG=C.UTF-8
+ExecStart=/usr/bin/python3 /srv/example/account_switch_helper.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+KillMode=control-group
+TimeoutStopSec=10
+RuntimeMaxSec=40
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+MemoryMax=256M

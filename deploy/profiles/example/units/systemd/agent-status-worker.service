@@ -1,0 +1,27 @@
+# 用户状态卡判定进程
+# 设计约束：状态卡判定不占用聊天进程。本进程是 status.json 唯一写者；
+# 聊天进程只 append spool + 只读注入。刻意独立于 memory-worker（OOM 前科不连坐）。
+[Unit]
+Description=Agent status-card worker (sole status.json writer; spool consumer)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agent
+Group=agent
+WorkingDirectory=/srv/example/current
+ExecStart=/usr/bin/node /srv/example/agent-status-worker.js
+Restart=always
+RestartSec=5
+MemoryMax=512M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/srv/example/agent
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=agent-status-worker
+
+[Install]
+WantedBy=multi-user.target

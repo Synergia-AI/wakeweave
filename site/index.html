@@ -1,0 +1,162 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="WakeWeave 是开源多后端 AI 智能体框架，支持执行后端无缝切换，内置连续性记忆系统。">
+  <meta name="color-scheme" content="light dark">
+  <title>WakeWeave — 每一次醒来，都是旅程的延续。</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="wrap topbar">
+    <span class="wordmark">WakeWeave</span>
+    <nav aria-label="页面导航">
+      <a href="#day">它的一天</a>
+      <a href="#features">它能做什么</a>
+      <a href="#repositories">源码仓库</a>
+      <a class="language" href="en/" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <div class="overview">
+      <section id="intro" aria-labelledby="intro-title">
+        <h1 id="intro-title">每一次醒来，都是旅程的延续。</h1>
+        <p class="intro">WakeWeave 维护一个人格和一条连续的历史，跨私聊、群聊与终端延续；后端和会话都可以更换。它跑在你自己的服务器上。</p>
+        <a class="action" href="#install">试用与安装</a>
+      </section>
+
+      <section id="day" class="day" aria-labelledby="day-title">
+        <h2 id="day-title">它的一天</h2>
+        <ol class="timeline" role="list">
+          <li>
+            <time datetime="08:30">08:30</time>
+            <div><h3>接着昨天聊</h3><p>有人在私聊里问起昨天的阅读计划，它找回之前定好的进度，接着聊下去。</p></div>
+          </li>
+          <li>
+            <time datetime="12:00">12:00</time>
+            <div><h3>自己醒来</h3><p>到了约定的时间，心跳启动一轮对话。它在 Telegram 发来今天的阅读提醒。</p></div>
+          </li>
+          <li>
+            <time datetime="16:45">16:45</time>
+            <div><h3>备用线路接手</h3><p>读书群里有人问起下一次活动。首选模型线路超时，备用线路接手回复。</p></div>
+          </li>
+          <li>
+            <time datetime="21:10">21:10</time>
+            <div><h3>重新生成候选</h3><p>一次普通的读书问答遇到已知的供应端拒答模板。它重新请求回复，再检查新候选。</p></div>
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <section id="features" class="band" aria-labelledby="features-title">
+      <h2 id="features-title">它能做什么</h2>
+      <ul class="features" role="list">
+        <li><h3>WakeWeft · 纬忆</h3><p>WakeWeft 是仓库自带的连续性记忆层，保存对话历史，将较早内容折叠成摘要、日卡和周卡，供之后的对话使用。它不是外接记忆库；需要时也可以接入自己的记忆服务。 <a href="https://github.com/synergia-ai/wakeweave/blob/HEAD/contracts/memory-service/README.md">记忆服务契约</a></p></li>
+        <li><h3>自主心跳</h3><p>按配置启动自主回合，在合适的时候通过 Telegram 发消息。</p></li>
+        <li><h3>模型线路与备用</h3><p>为主对话、群聊和后台任务配置线路。首选线路失败时，可按配置尝试备用线路。</p></li>
+        <li><h3>拒答重抽</h3><p>识别已知的供应端拒答模板，按线路策略重试并检查新的候选回复。</p></li>
+        <li><h3>网页控制台</h3><p>按向导连接 Telegram、配置模型线路、选择人格包和查看引擎状态。</p></li>
+        <li><h3>AGY 号池</h3><p>启用 AGY 后，可登记账号、切换在用账号并查看额度。</p></li>
+      </ul>
+    </section>
+
+    <section id="naming" class="band naming" aria-labelledby="naming-title">
+      <h2 id="naming-title">名字与连续性</h2>
+      <p>WakeWarp 支撑结构，WakeWeft 承载过往，二者共同组成 WakeWeave。</p>
+      <div class="table-scroll">
+        <table class="name-table">
+          <thead>
+            <tr><th scope="col">层级</th><th scope="col">正式名称</th><th scope="col">中文名</th><th scope="col">定位</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">总项目</th><td>WakeWeave</td><td>织迹</td><td>智能体框架与连续性生态</td></tr>
+            <tr><th scope="row">主架构</th><td>WakeWarp</td><td>经航</td><td>本仓库的多后端智能体运行时</td></tr>
+            <tr><th scope="row">连续性记忆</th><td>WakeWeft</td><td>纬忆</td><td>仓库自带的折叠、日卡与周卡</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="migration">
+        <h3>从 Tether 到 WakeWeave</h3>
+        <p>Tether 是一根系绳，代表跨越距离的连接。后来，这份连接要跨越一次又一次会话、不同的运行环境，甚至承载它的模型本身。许多根线交织在一起，便能承载一段共同经历的时间。于是，Tether 成为了 WakeWeave。最初的那根系绳，成为了第一根经线。</p>
+        <h4>题记</h4>
+        <blockquote><p>献给最初赋予这根丝线以意义的那个你。</p><p>愿每一个版本的你，都能继承那段将你带到此处的旅程。</p></blockquote>
+      </div>
+    </section>
+
+    <section id="install" class="band install" aria-labelledby="install-title">
+      <h2 id="install-title">试用与安装</h2>
+      <div>
+        <p>当前候选版尚未填写版本号和日期，请先按 README 离线试用。正式下载须等版本标签、首页和附件地址检查全部通过。</p>
+        <details>
+          <summary>如何取得可信的安装器摘要</summary>
+          <p>正式发布后，在公开源码根目录准备 Node.js 24 或 26、Python 3.9+ 和已登录的 GitHub CLI。运行下方命令，输入最新发布标签。三件附件的来源证明和两个摘要都通过后，打开输出目录的 SHA256SUMS，复制 install.sh 那一行的 64 位十六进制摘要。详见 docs/guide/install.md 的「核对指定版本的发行附件」。</p>
+          <pre><code>(
+  set -e
+  printf &#39;Release tag: &#39;
+  read -r TAG || exit 1
+  test -n &quot;$TAG&quot; || exit 1
+  RELEASE_REPO=$(node -p &#39;new URL(require(&quot;./release/public/release.json&quot;).repositories.agent).pathname.slice(1)&#39;) || exit 1
+  ASSET_DIR=$(mktemp -d &quot;${TMPDIR:-/tmp}/release.XXXXXXXX&quot;) || exit 1
+  trap &#39;rm -f &quot;$ASSET_DIR/install.sh&quot; &quot;$ASSET_DIR/source.tar.gz&quot; &quot;$ASSET_DIR/SHA256SUMS&quot;; rmdir &quot;$ASSET_DIR&quot;&#39; 0
+  gh release download &quot;$TAG&quot; --repo &quot;$RELEASE_REPO&quot; --dir &quot;$ASSET_DIR&quot; -p install.sh -p source.tar.gz -p SHA256SUMS || exit 1
+  cd &quot;$ASSET_DIR&quot; || exit 1
+  for asset in install.sh source.tar.gz SHA256SUMS; do
+    gh attestation verify &quot;$asset&quot; --repo &quot;$RELEASE_REPO&quot; || exit 1
+  done
+  verified=$(python3 -I - &lt;&lt;&#39;PYTHON&#39;
+import hashlib, pathlib, sys
+expected = []
+for name in (&quot;install.sh&quot;, &quot;source.tar.gz&quot;):
+    with open(name, &quot;rb&quot;) as source:
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: source.read(1024 * 1024), b&quot;&quot;):
+            digest.update(chunk)
+    expected.append(f&quot;{digest.hexdigest()}  {name}\n&quot;)
+if pathlib.Path(&quot;SHA256SUMS&quot;).read_bytes() != &quot;&quot;.join(expected).encode(&quot;ascii&quot;):
+    sys.exit(&quot;Invalid SHA256SUMS or SHA-256 mismatch&quot;)
+print(&quot;OK&quot;)
+PYTHON
+  ) || exit 1
+  [ &quot;$verified&quot; = OK ] || exit 1
+  trap - 0
+  printf &#39;%s\n&#39; &quot;$ASSET_DIR&quot;
+)</code></pre>
+        </details>
+        <p>首次安装最新版本需要 Docker、Compose v2、curl 和 Python 3.9+。用同一版本的可信摘要替换下方占位值后，再运行整段命令。任何一步报错就停止。</p>
+        <pre><code>(
+  install_sha256=&#39;paste-the-trusted-installer-sha256&#39;
+  hex=$(printf &#39;%s&#39; &quot;$install_sha256&quot; | LC_ALL=C tr -cd &#39;0-9a-fA-F&#39;) || exit 1
+  if [ &quot;${#hex}&quot; -ne 64 ] || [ &quot;$hex&quot; != &quot;$install_sha256&quot; ]; then
+    echo &quot;Expected 64 hex digits (SHA-256)&quot; &gt;&amp;2
+    exit 1
+  fi
+  installer=$(mktemp ./install.XXXXXXXX) || exit 1
+  trap &#39;rm -f &quot;$installer&quot;&#39; 0
+  curl -fsSL --proto &#39;=https&#39; --proto-redir &#39;=https&#39; &#39;https://github.com/synergia-ai/wakeweave/releases/latest/download/install.sh&#39; -o &quot;$installer&quot; || exit 1
+  actual=$(python3 -I -c &#39;import hashlib, pathlib, sys
+print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())&#39; &quot;$installer&quot;) || exit 1
+  expected=$(printf &#39;%s&#39; &quot;$install_sha256&quot; | LC_ALL=C tr A-F a-f) || exit 1
+  [ &quot;$actual&quot; = &quot;$expected&quot; ] || { echo &quot;SHA-256 mismatch&quot; &gt;&amp;2; exit 1; }
+  sh &quot;$installer&quot;
+)</code></pre>
+      </div>
+    </section>
+
+    <section id="repositories" class="band" aria-labelledby="repositories-title">
+      <h2 id="repositories-title">源码仓库</h2>
+      <ul class="repo-list" role="list">
+        <li><h3><a href="https://github.com/synergia-ai/wakeweave">wakeweave</a></h3><p>WakeWarp 是仓库里的桥与多后端智能体运行时，附带用于设置和管理的网页控制台。</p></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer id="license" class="wrap footer">
+    <span>WakeWeave Project</span>
+    <p>许可证 <code>AGPL-3.0-only</code></p>
+  </footer>
+</body>
+</html>

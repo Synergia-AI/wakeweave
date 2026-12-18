@@ -1,0 +1,147 @@
+{
+ "agent-tool-guard": {
+  "enabled": true,
+  "PreToolUse": [
+   {
+    "matcher": "write_file",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "edit_file",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "run_command",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "manage_task",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "schedule",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "ask_question",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "send_message",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "invoke_subagent",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "define_subagent",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "manage_subagents",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "swarm",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "run_workflow",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "search_web",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   },
+   {
+    "matcher": "read_file",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python3 guard.py",
+      "timeout": 10
+     }
+    ]
+   }
+  ]
+ }
+}

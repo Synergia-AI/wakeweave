@@ -1,0 +1,126 @@
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.install-auth
+.install-gateway-token
+*.log
+offset.txt
+node_modules
+state.json
+.agent-session
+telegram-images/
+# agy 桥的运行状态和队列文件由部署生成，应在新增写入路径前排除。
+.agent-agy-conversation
+.agent-agy-conversation.previous
+.circuit-state
+.agy-version
+.bridge.lock
+.bridge.lock.kernel
+# 实例锁候选文件和各层回收锁包含进程身份。
+*.lock.reclaim
+*.lock.reclaim.[0-9]*
+*.lock.candidate-*
+.drop-pending-done
+telegram-live.jsonl
+telegram-files/
+*.tmp
+test/smoke/**/.tmp/
+.dynamic-groups.json
+.dynamic-groups.json.corrupt-*
+# 迁移涉及的运行状态不进版本库，新增历史写入前先登记。
+.agent-conversation-history.json
+.agent-conversation-history.json.tmp
+.agent-conversation-history.json.bak
+.agent-conversation-history.json.bak-*
+.agent-conversation-history.backup-*.json
+.agent-conversation-history.json.corrupt-*
+.agent-conversation-history.json.overflow.jsonl
+.agent-conversation-history.json.transcript.jsonl
+.agent-conversation-history.json.transcript-assets/
+.agent-conversation-history.json.tool-results/
+.agent-conversation-history.json.summary-archive.jsonl
+*.bak-*
+# --- 终端共享 session 新状态文件 ---
+.agent-engine.sock
+.agent-engine.lock
+.agent-engine.lock.kernel
+.agent-terminal-events.jsonl
+.agent-notification-checkpoint.json*
+.openrouter-usage.jsonl
+group-context-cursors.json
+group-context-cursors.json.tmp
+group-context-cursors.json.corrupt-*
+group-passive-history.json
+group-passive-history.json.*
+.delivery-review-snapshot.json*
+.coord-flow-cache.json*
+telegram-live.jsonl.compact-floor.json*
+# Local deployment configuration and persona overlay (public examples are allowlisted separately)
+config.json
+config.private.json
+persona-policy.private.md
+group-carry-state.json
+
+# 引擎每轮的换站账，里面有被拦下的安全模板原文
+.provider-timeline*.jsonl
+
+# 工具权限账本的缺省位置在部署根；跑测试和探针时会在仓库根生成
+.agent-tool-created.jsonl
+
+# 本地部署选择、制品暂存和安装生成的伴随文件。
+/deploy/local/
+/console/
+/apps/terminal/deploy-profile.sh
+/services/agy-helpers/accounts/deploy-profile.sh
+/services/agy-helpers/rewind/deploy-profile.sh
+/services/agy-helpers/workspace-guard/deploy-profile.json
+/services/agy-helpers/workspace-guard/hooks.json
+/services/coord/deploy-profile.cjs
+/services/coord/deploy/deploy-profile.sh
+/services/coord/deploy/units/
+/services/drawing-service/app/p5/deploy-profile.cjs
+/services/sol-runner/deploy-profile.cjs
+
+# 部署根线路库、密钥与原子写入的临时文件。
+/stations.json
+/stations.json.lock*
+/secrets/
+/config.json.lock*
+
+# 公开部署和切换示例的历史旁档、进程状态、队列及本地数据目录。
+/.agent-conversation-history.json.*
+/.agent-memory-sync.lock
+/.agent-switch-journal.jsonl*
+/.agent-tool-denials.jsonl*
+/.sample-conversation-history.json*
+/.sample-engine.sock
+/.sample-engine.lock
+/.sample-engine.lock.kernel
+/.sample-terminal-events.jsonl
+/.sample-session
+/.sample-agy-conversation*
+/.sample-memory-sync.lock
+/.agy-*.json*
+/.drawing-review/
+/.drawing-registration-pending.json*
+/.experience-notice-sent.json*
+/.group-held-offers.json*
+/.heartbeat/
+/.heartbeat-bridge/
+/.openrouter-usage.jsonl.*
+/helper-quota.sqlite3*
+/memory-cards/
+/fold-logs/
+/semantic-memory/
+/status-card/
+/sol-card/
+/opus-card/
+/rate-limit/
+/dump-400/
+/diary/
+
+# 随源码发布的示例与部署根里的同名状态文件分开跟踪。
+!/shared/owner-care/examples/config.json
+!/shared/owner-care/examples/state.json

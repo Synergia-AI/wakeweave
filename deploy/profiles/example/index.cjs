@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+'use strict';
+
+const { BOT_API_ORIGIN } = require('../../../channels/telegram/transport/bot-api-origin.cjs');
+const { deployPath } = require('../../../core/config/deploy-root.js');
+
+// 按主题列出本部署的默认值。
+const deployProfile = {
+  attachmentCache: { cleanup: true },
+  console: { botLimits: true },
+  stationLibrary: { background: true },
+  memoryService: { type: 'none' },
+  runtimeIdentity: { ownerWatchEndpoint: '/api/operator-state/watch' },
+  paths: {
+    toolDeploymentPresence: "/srv/example/installed",
+    acpWorkdir: "/srv/example/workspace",
+    worksDir: "/srv/example/worksDir",
+    trashDir: "/srv/example/trashDir",
+    backupDir: "/srv/example/backupDir",
+    imageCacheRoot1: "/srv/example/cache-1/telegram-images",
+    imageCacheRoot2: "/srv/example/cache-2/telegram-images",
+    imageCacheRoot3: "/srv/example/cache-3/telegram-images",
+    maintenanceRoot: "/srv/example/workspace",
+    telegramBotLimitsFile: deployPath('bot-limits.json'),
+    solCardDir: "/srv/example/sol-cards",
+    opusCardDir: "/srv/example/opus-cards",
+    ownerCareDir: "/srv/example/owner-care",
+    ownerCareHomeRelative: "example/owner-care",
+    agyRewindSocket: "/srv/example/agy-rewind.sock",
+    agyAccountSocket: "/srv/example/agy-account.sock",
+    drawingBridgeConfig: "/srv/example/drawing.json",
+    drawingHomeRelative: "example/drawing.json",
+    drawingConnectScript: "/srv/example/connect.cjs",
+    otherServiceHome: "/srv/example/other-home",
+    agyServiceData: "/srv/example/agy-data",
+    protectedServiceDir1: "/srv/example/protected-1",
+    protectedServiceDir2: "/srv/example/protected-2",
+    protectedServiceDir3: "/srv/example/protected-3",
+  },
+  telegram: {
+    heartOpeningSender: "10000002",
+    leafOpeningSender: "10000003",
+    ownerWorkExcludedGroup: "-1000000000001",
+    agentUserId: "10000004",
+    peerAUserId: "10000005",
+    peerBUserId: "10000006",
+    peerDUserId: "10000007",
+    peerEUserId: "10000008",
+  },
+  endpoints: {
+    agyToolDefaultHost: "127.0.0.1",
+    historyBackend: "https://example.invalid/history",
+    deepseekFold: "https://example.invalid/deepseek-fold",
+    eventCard: "https://example.invalid/event-card",
+    telegramApi: BOT_API_ORIGIN,
+    watchInbox: "https://example.invalid/watch-inbox",
+    openRouterChat: "https://example.invalid/openrouter-chat",
+    googleChat: "https://example.invalid/google-chat",
+    webSearchPrefix: "https://example.invalid/search?q=",
+  },
+  heartbeatGroups: {
+    group1: "-1000000000010",
+    group2: "-1000000000011",
+    group3: "-1000000000012",
+    group4: "-1000000000013",
+    family: "-1000000000014",
+    group6: "-1000000000015",
+    group7: "-1000000000016",
+    group8: "-1000000000017",
+    group9: "-1000000000018",
+    group10: "-1000000000019",
+    group11: "-1000000000020",
+  },
+};
+module.exports = { deployProfile };

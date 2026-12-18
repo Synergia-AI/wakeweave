@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+name: Offline verification
+
+on:
+  push:
+    branches:
+      - '**'
+    tags-ignore:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, macos-26]
+        node: [24, 26]
+    runs-on: ${{ matrix.os }}
+    env:
+      npm_config_offline: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: 记录 Node.js 版本
+        run: node --version
+      - name: 核对公开检出的发行锁
+        run: node apps/scripts/export/refresh-public-lock.cjs --check
+      - name: 写入示例选择
+        run: mkdir -p deploy/local && cp deploy/selection.example.json deploy/local/selection.json
+      - name: 核对 AGPL-3.0-only 许可证
+        run: |
+          node -e "require('node:assert/strict').equal(require('./package.json').license, 'AGPL-3.0-only')"
+          grep -q 'GNU AFFERO GENERAL PUBLIC LICENSE' LICENSE
+      - name: 安装示例档案
+        run: deploy/install-profile --units-dir deploy/local/units
+      - name: 验证公开快照
+        run: npm run verify:public
+      - name: 检查依赖方向和循环
+        run: npm run check:deps
+      - name: 检查源码行数
+        run: node apps/scripts/refactor/check-source-lines.cjs
+      - name: 验证真实回环连接及五分钟响应头期限
+        run: node --test --test-concurrency=1 test/offline/core/transport/http-loopback.cjs

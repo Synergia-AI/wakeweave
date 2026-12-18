@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+.git
+**/.git
+.env
+**/.env
+**/.env.*
+deploy/local/
+node_modules/
+**/.agy-live-screen.json
+**/.agy-live-screen.json.tmp
