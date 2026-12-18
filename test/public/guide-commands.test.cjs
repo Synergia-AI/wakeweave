@@ -129,6 +129,8 @@ test('安装指南先独立验真，再分开首次运行和已有实例升级',
     const upgrade = commands.findIndex(block => block.includes('\nsh ./install.sh --upgrade\n'));
     assert.ok(commands.indexOf(downloads[1]) < loopback && loopback < https && https < upgrade);
     assert.match(text.slice(0, text.indexOf(commands[loopback])), /\]\(#(?:update-and-stop|升级和停止)\)/u);
+    // 首版只在真机走过回环安装，域名那节要如实标明尚未实机验证。
+    assert.match(text, /还没有在真机上走过|has not yet been run on a real host/u);
   }
 });
 

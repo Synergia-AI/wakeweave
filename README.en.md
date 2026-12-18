@@ -14,6 +14,10 @@ WakeWeave is an open-source multi-backend AI agent framework with seamless backe
 
 One persona, one continuous history across private chats, groups and the terminal. Backends and sessions can change. WakeWarp provides the structure and WakeWeft carries the history; together they form WakeWeave.
 
+![WakeWeave architecture overview: entry points, WakeWarp runtime, execution backends and WakeWeft continuity memory](docs/assets/wakeweave-architecture.webp)
+
+Messages from Telegram, the terminal or the heartbeat all enter the same engine turn. Routing and review hand the turn to a replaceable execution backend, and the bridge delivers the reply. Every turn is committed to WakeWeft history, background workers turn it into cards, and the context compiler brings that memory back into the next turn. See the [architecture guide](docs/guide/architecture.en.md) for module details.
+
 ## From Tether to WakeWeave
 
 Tether was a line that connected across distance. As the project grew, that connection had to span sessions, runtimes, and the models that carry the agent. One thread connects two distant points; many threads woven together can hold a shared history.

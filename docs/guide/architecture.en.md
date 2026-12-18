@@ -3,6 +3,12 @@
 
 [中文](architecture.md) · [Guide index](README.en.md)
 
+## Overview
+
+![WakeWeave architecture overview](../assets/wakeweave-architecture.webp)
+
+WakeWarp is the runtime: the Telegram bridge persists each message in the inbox ledger, the engine runs the turn and gets a reply through routing and review, and the bridge sends it against the outbox ledger and reconciles receipts. WakeWeft is the continuity memory: each turn is committed to history, background workers fold it and write cards, and the context compiler feeds a memory section back to the engine every turn. Execution backends can change; the history stays. The diagrams below expand on modules, one message and the heartbeat.
+
 ## Modules
 
 The Telegram bridge handles incoming and outgoing messages. The engine runs a complete conversation turn, and the application entry points wire in model providers, memory, and tools. The terminal can submit a turn to the same engine.

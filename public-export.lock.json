@@ -82,20 +82,20 @@
     {
       "path": "NOTICE",
       "mode": "0644",
-      "size": 548,
-      "sha256": "da5d36cb41fd892e043ea05b7161b298c3c54fc4b195893644062bdda1d2d564"
+      "size": 570,
+      "sha256": "cc5fde9c090d20adf39e1d0b4ab3e7f533baa63612822ec102d5d815ed1ece81"
     },
     {
       "path": "README.en.md",
       "mode": "0644",
-      "size": 11986,
-      "sha256": "0dbff4153a8aeeac75b3b76796da0c1ca0a2b3f4a5d282f1e22fa047d16df557"
+      "size": 12570,
+      "sha256": "aa11d9f7089622781c366200fd08da9d1b4d13beec32909fa411613140d88492"
     },
     {
       "path": "README.md",
       "mode": "0644",
-      "size": 11039,
-      "sha256": "7a251e7dcff8c3d96b4d827718c217715e11f55539b3315ee83fc8fa7b64079a"
+      "size": 11485,
+      "sha256": "55390ac594a0a2bde2316d4c752316e063f2579e322abb242d8c408f4889e1da"
     },
     {
       "path": "SECURITY.md",
@@ -106,8 +106,8 @@
     {
       "path": "THIRD_PARTY_NOTICES.md",
       "mode": "0644",
-      "size": 5243,
-      "sha256": "2d5606627bf43a112caa8df11833ace6b5cb02ec4e7222641162a2e5af939401"
+      "size": 6160,
+      "sha256": "cebf91c39395fba50e8567ebcf2a20ed5f7d3e7250335cff18fe6705584bd089"
     },
     {
       "path": "agent-engine.js",
@@ -2150,6 +2150,12 @@
       "sha256": "ad5032f9c78f711f1974dab5486c5d98d60e7eef724fb2c60fa2a911a31cc7cf"
     },
     {
+      "path": "docs/assets/wakeweave-architecture.webp",
+      "mode": "0644",
+      "size": 432402,
+      "sha256": "7f9435b2d66695f03b374b5fc6129714baf062de7265e281a09deaf89b80fa28"
+    },
+    {
       "path": "docs/guide/README.en.md",
       "mode": "0644",
       "size": 3324,
@@ -2188,14 +2194,14 @@
     {
       "path": "docs/guide/architecture.en.md",
       "mode": "0644",
-      "size": 15841,
-      "sha256": "ee7e10cc2cc91f12364dcdeeda081ef53b2240c72ef74be8da23ebb629ba2b1e"
+      "size": 16475,
+      "sha256": "9502325d5e26d40e5e110909d1ebed779cbd3d5931b4fbb933f890c5bb5c9f34"
     },
     {
       "path": "docs/guide/architecture.md",
       "mode": "0644",
-      "size": 14046,
-      "sha256": "1ae433a4740ffb9d89db7a61417c37c0fdd8fdf414c611f5e771b15935d68b8d"
+      "size": 14560,
+      "sha256": "70759965d7819747264b2cfcc087693b8a5fb9d92299689113cd87be7a9594ce"
     },
     {
       "path": "docs/guide/connect-memory.en.md",
@@ -2236,14 +2242,14 @@
     {
       "path": "docs/guide/install.en.md",
       "mode": "0644",
-      "size": 26833,
-      "sha256": "3a7b66f2532e4be8b89cc4a46cf46a032b8359ebb801eb356514a97ff14f6ce2"
+      "size": 27032,
+      "sha256": "7b0774657dc7ac37c0ecf2cacf3f6134041e3173f9c8583c17014e146fac628e"
     },
     {
       "path": "docs/guide/install.md",
       "mode": "0644",
-      "size": 24561,
-      "sha256": "3d6feeb7adc8e4f0285aecd8b25812f3f1c462d2f7c231bc2b1929cebdb2fef4"
+      "size": 24743,
+      "sha256": "8468a176478270a8d05e5b8e48e3040f28ff66bdcd5436d6bf584abe7913133c"
     },
     {
       "path": "docs/guide/modules/apps.en.md",
@@ -5908,8 +5914,8 @@
     {
       "path": "test/public/guide-commands.test.cjs",
       "mode": "0644",
-      "size": 16656,
-      "sha256": "60328f8def02c8291c8fb02ecb7ff3846f68f04025aa41d10c0fb31807b261b4"
+      "size": 16843,
+      "sha256": "3563d2c98254dd1593dfc749221ce192b69c79df1c27e133027dae1aaf7bba43"
     },
     {
       "path": "test/public/installer-verification.test.cjs",

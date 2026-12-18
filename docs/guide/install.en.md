@@ -136,6 +136,8 @@ ssh -N -L 8787:127.0.0.1:8787 user@server
 
 ## First run with a domain and HTTPS
 
+> First-release note: this domain and HTTPS path is covered by offline tests but has not yet been run on a real host. Please open an issue if it fails. The default loopback install is not affected.
+
 Point the domain’s DNS record at the Docker host and allow inbound TCP 80 and 443. Download and verify the installer as above, then substitute your domain in the following command. It enables Caddy to obtain a certificate and serve the console over HTTPS.
 
 ```sh

@@ -2,7 +2,7 @@
 
 ## 源码快照
 
-桥与会话引擎共用一份公开源码快照。`public-export.lock.json` 按路径记录文件权限、大小和 SHA-256。两组移植均未记录上游版本号或提交号，可按锁中各文件的摘要定位本次分发的具体内容。
+桥与会话引擎共用一份公开源码快照。`public-export.lock.json` 按路径记录文件权限、大小和 SHA-256。两组移植的上游仓库和参照提交见下文「移植位置」；本次分发的具体内容可按锁中各文件的摘要定位。
 
 | 来源 | 版权行 | 随包证据与 AGPL-3.0-only 兼容性 |
 | --- | --- | --- |
@@ -18,11 +18,11 @@
 
 ## 移植位置
 
-事件召回的证据窗口、日期出处约束和选择约束来自 eggshell-memory（dankefox/eggshell-memory），作者为蛋壳与墨安，版权与 AGPL-3.0-only 声明见 [事件召回实现](memory/recall/recall-event.js)。[LICENSE](LICENSE) 随本快照提供许可证全文。
+事件召回的证据窗口、日期出处约束和选择约束来自 eggshell-memory（[dankefox/eggshell-memory](https://github.com/dankefox/eggshell-memory)，参照提交 `ea1aed1dea9d8e3b12367621ab84f504ede0e289`，2026-09-07，移植时上游的最新版本），作者为蛋壳与墨安，版权与 AGPL-3.0-only 声明见 [事件召回实现](memory/recall/recall-event.js)。[LICENSE](LICENSE) 随本快照提供许可证全文。
 
 [召回探针](test/smoke/memory/recall/probe-recall-event.cjs)也注明了这项移植的来源。[事件计划](memory/cards/event/memory-card-event-planning.js)、[状态裁决](memory/cards/status/status-card-adjudication.js)和[状态提案](memory/cards/status/status-card-proposals.js)沿用了同一做法，让模型只从给定编号里选，引文逐字核对。署名和许可同上。
 
-以下文件含有来自 Codex-tg-Bridge 的 MIT 许可代码。源码头保留原始署名和 `AGPL-3.0-only AND MIT` 标识。
+以下文件含有来自 Codex-tg-Bridge 的 MIT 许可代码。上游仓库为 [SsssssSynqa/Codex-tg-Bridge](https://github.com/SsssssSynqa/Codex-tg-Bridge)，与本项目出自同一维护者；参照提交 `8d7a61afd3858239a8c3f723846c07ab41c8793b`（2026-08-30），表中三份上游文件自 `0c10fa92fdba9e0b38271642c5e68f4a1fbf13a3`（2026-08-03）起未再改动。源码头保留原始署名和 `AGPL-3.0-only AND MIT` 标识。
 
 | 上游文件 | 随包源码 |
 | --- | --- |
@@ -30,7 +30,7 @@
 | `src/rate-limit.mjs` | [群发送限流](channels/telegram/group/group-rate-limit.cjs) |
 | `src/telegram-image-utils.mjs` | [图片入口](channels/telegram/media/image-utils.cjs)、[适配](channels/telegram/media/attachment-adapter.cjs)、[机器人接口](channels/telegram/media/attachment-bot-api.cjs)、[缓存](channels/telegram/media/attachment-cache.cjs)、[传输](channels/telegram/media/attachment-http.cjs)、[消息](channels/telegram/media/attachment-message.cjs)、[媒体类型](channels/telegram/media/attachment-mime.cjs) |
 
-The event recall implementation and its probe credit eggshell-memory (AGPL-3.0-only). Event planning, status adjudication and status proposals follow the same approach of choosing only from given IDs and checking quotes word for word. The same credit and license apply to them. The table maps the MIT-licensed Codex-tg-Bridge sources to the files that incorporate them. See each source header and the MIT terms below. The package declares no npm dependencies. The public export lock records file modes, sizes and digests.
+The event recall implementation and its probe credit eggshell-memory (AGPL-3.0-only). Event planning, status adjudication and status proposals follow the same approach of choosing only from given IDs and checking quotes word for word. The same credit and license apply to them. The upstream references are eggshell-memory at https://github.com/dankefox/eggshell-memory, commit ea1aed1dea9d8e3b12367621ab84f504ede0e289 (2026-09-07), and Codex-tg-Bridge at https://github.com/SsssssSynqa/Codex-tg-Bridge, commit 8d7a61afd3858239a8c3f723846c07ab41c8793b (2026-08-30), from the same maintainers as this project; the three Codex-tg-Bridge source files are unchanged since commit 0c10fa92fdba9e0b38271642c5e68f4a1fbf13a3. The table maps the MIT-licensed Codex-tg-Bridge sources to the files that incorporate them. See each source header and the MIT terms below. The package declares no npm dependencies. The public export lock records file modes, sizes and digests.
 
 MIT License
 

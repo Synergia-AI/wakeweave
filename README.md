@@ -14,6 +14,10 @@ WakeWeave（织迹）是开源多后端 AI 智能体框架，支持执行后端�
 
 一个人格，一条连续的历史：跨私聊、群聊和终端，后端与会话都可以更换。WakeWarp 负责运行与衔接，WakeWeft 承载历史，二者共同组成 WakeWeave。
 
+![WakeWeave 架构总览：入口、WakeWarp 经航、执行后端与 WakeWeft 纬忆](docs/assets/wakeweave-architecture.webp)
+
+消息从 Telegram、终端或心跳进入同一个引擎回合，经线路与检查交给可替换的执行后端，回复再经桥送回去。每一轮都提交进纬忆的历史，后台整理成卡片，下一轮由上下文编译送回引擎。各模块的细节见[架构说明](docs/guide/architecture.md)。
+
 ## 从 Tether 到 WakeWeave
 
 Tether 是一根系绳，代表跨越距离的连接。随着项目发展，这份连接要跨越一次又一次会话、不同的运行环境，甚至承载它的模型本身。一根线连接两个彼此遥远的存在，许多根线交织在一起，便能承载一段共同经历的时间。

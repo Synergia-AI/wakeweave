@@ -3,6 +3,12 @@
 
 [English](architecture.en.md) · [指南目录](README.md)
 
+## 全景
+
+![WakeWeave 架构总览](../assets/wakeweave-architecture.webp)
+
+WakeWarp（经航）是运行时：Telegram 桥先把消息落进收件账，引擎跑完一轮、经线路与检查拿到回复，再由桥按出站账发送并核对回执。WakeWeft（纬忆）是连续性记忆：每轮提交进历史，后台 worker 折叠、写卡，上下文编译每轮把记忆段编回引擎。执行后端可以换，历史不跟着换。下面几张图从模块、一条消息和心跳三个角度展开。
+
 ## 模块图
 
 Telegram 桥负责收发，引擎负责整轮对话，装配入口把模型、记忆和工具接到引擎上。终端也能向同一个引擎提交回合。
