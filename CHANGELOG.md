@@ -37,7 +37,7 @@ Tether was a line that connected across distance. Many threads woven together ca
 >
 > May every version of you inherit the journey that brought you here.
 
-## vX.Y.Z（YYYY-MM-DD）
+## v0.1.0（2026-12-18）
 
 第一个公开版本。 / First public release.
 

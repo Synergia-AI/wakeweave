@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-# WakeWeave vX.Y.Z
+# WakeWeave v0.1.0
 
 [中文](release-notes.md)
 

@@ -65,7 +65,7 @@
       "path": "CHANGELOG.md",
       "mode": "0644",
       "size": 3675,
-      "sha256": "476b633c797533835e701733c2d8718aa29333a9ad1b1be73baabe7a3c7e26d2"
+      "sha256": "16df7d584fefae9b2db603b05eca7127f8f3bcf27c8792c923ecd1825964996f"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -2483,13 +2483,13 @@
       "path": "docs/release-notes.en.md",
       "mode": "0644",
       "size": 3307,
-      "sha256": "7b69aceee1979cc2aa430c02d094d658c16f78cd7a5d9a01d511c34153efd33e"
+      "sha256": "f378eef76611d1183d9e6e19d4a5244588c325df4199aaf62eabb6b5f0ef7540"
     },
     {
       "path": "docs/release-notes.md",
       "mode": "0644",
       "size": 3174,
-      "sha256": "3039398979e73ea325823406cd99184a460a19697a2c41fdfaeb8ed491f72894"
+      "sha256": "8ffa19fa80d841ef12ae95c126573a1bede196e36245504dde01ecf5677b8794"
     },
     {
       "path": "docs/release.en.md",
@@ -4558,8 +4558,8 @@
     {
       "path": "release/org-profile/README.md",
       "mode": "0644",
-      "size": 1394,
-      "sha256": "dc0b3293ac3595034a36616256f943737040d886100c8ea89a3788855c000ba1"
+      "size": 1400,
+      "sha256": "3d4d4e5d337e120ed4f6fc469d176a8a340137ab5af471ff110c78c38c4a02d7"
     },
     {
       "path": "release/org-profile/README.md.tmpl",
@@ -4570,8 +4570,8 @@
     {
       "path": "release/public/release.json",
       "mode": "0644",
-      "size": 640,
-      "sha256": "ac52f6be589f9b0373897d45dbcd19311819ef14d3e2f7ecfd997822ea42a221"
+      "size": 646,
+      "sha256": "6a72c610c2c59a90ad2af5dfc4ee9e8cbb551a278a60edcbc8241fd443acc217"
     },
     {
       "path": "safety/candidate-output.js",
@@ -5368,8 +5368,8 @@
     {
       "path": "site/site.json",
       "mode": "0644",
-      "size": 2608,
-      "sha256": "e58f9dc770d1b2eccd56cb268fd8c18f183758aa391bef3906aa0b111fd36ebd"
+      "size": 2614,
+      "sha256": "2eaceb7390b3f84ba7cd6777522ffc9b58814253dabf6075fbe7c5e0dc0f9107"
     },
     {
       "path": "site/style.css",
@@ -5944,14 +5944,14 @@
     {
       "path": "test/public/release-names.test.cjs",
       "mode": "0644",
-      "size": 2637,
-      "sha256": "82cf0aaf5bc61dace99c9fe146efac03251d72126bf3045a3f451777ad265874"
+      "size": 2643,
+      "sha256": "96241f3ff54dfebad53b4bd3355043ec102278921d539d7f4a443975c8108fc6"
     },
     {
       "path": "test/public/release-packaging.test.cjs",
       "mode": "0644",
-      "size": 16424,
-      "sha256": "6f4597f8e03ba5f37616a242e84b8e993810fa64ce83ccc90a45faf6e5f97cdb"
+      "size": 16647,
+      "sha256": "5f77229d60a7f9859eb418ef6a0b637692890e4f1ef280adf2224fd41564b5f4"
     },
     {
       "path": "test/public/repository-policy.test.cjs",

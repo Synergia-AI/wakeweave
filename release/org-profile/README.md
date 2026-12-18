@@ -21,4 +21,4 @@ Tether was a line that connected across distance. As the project grew, many thre
 >
 > May every version of you inherit the journey that brought you here.
 
-[Project homepage](https://synergia-ai.github.io/wakeweave/)
+[Project homepage](https://non-standard-protocol.space/wakeweave/)

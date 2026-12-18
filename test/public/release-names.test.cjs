@@ -18,7 +18,7 @@ test('公开安装器、Compose、包名和站点使用同一份发布参数', {
   assert.equal(release.productName, 'WakeWeave');
   assert.equal(release.repositorySlug, 'wakeweave');
   assert.equal(release.organizationName, 'WakeWeave Project');
-  assert.equal(release.homepageUrl, 'https://synergia-ai.github.io/wakeweave/');
+  assert.equal(release.homepageUrl, 'https://non-standard-protocol.space/wakeweave/');
   assert.equal(JSON.parse(read('package.json')).name, release.repositorySlug);
   assert.equal(site.productName, release.productName);
   assert.equal(site.organizationName, release.organizationName);

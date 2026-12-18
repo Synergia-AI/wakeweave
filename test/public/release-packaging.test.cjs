@@ -261,9 +261,11 @@ test('发行工作流用双语版本说明作正文，标题不是本次版本�
   const workflow = read('.github/workflows/release.yml');
   const script = /^ {10}for notes in [^]*?^ {10}done > .*$/mu.exec(workflow)[0].replace(/^ {10}/gmu, '');
   const render = tag => f.run('bash', ['-eo', 'pipefail', '-c', script], { GITHUB_REF_NAME: tag, RUNNER_TEMP: f.temp });
-  passed(render('v1.2.3'));
+  // 夹具只替换占位；版本说明已填正式版本号时，按标题里的版本号渲染。
+  const tag = /^# \S+ (v\d+\.\d+\.\d+)$/mu.exec(f.local('docs/release-notes.en.md'))[1];
+  passed(render(tag));
   const notes = fs.readFileSync(path.join(f.temp, 'release-notes.md'), 'utf8');
-  assert.equal(notes.match(/^# .* v1\.2\.3$/gmu).length, 2);
+  assert.equal(notes.match(new RegExp(`^# .* ${tag.replaceAll('.', '\\.')}$`, 'gmu')).length, 2);
   assert.doesNotMatch(notes, /<!--|\]\((?!https:\/\/)/u, '正文里的链接须能从发行页直接打开');
   const wrong = render('v9.9.9');
   assert.equal(wrong.status, 1);

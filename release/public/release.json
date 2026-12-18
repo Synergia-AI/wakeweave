@@ -5,7 +5,7 @@
   "repositories": {
     "agent": "https://github.com/synergia-ai/wakeweave"
   },
-  "homepageUrl": "https://synergia-ai.github.io/wakeweave/",
+  "homepageUrl": "https://non-standard-protocol.space/wakeweave/",
   "installScriptUrl": "https://github.com/synergia-ai/wakeweave/releases/latest/download/install.sh",
   "releaseArchiveUrl": "https://github.com/synergia-ai/wakeweave/releases/latest/download/source.tar.gz",
   "releaseSignatureUrl": "",
