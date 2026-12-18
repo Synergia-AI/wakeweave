@@ -8,8 +8,8 @@
   "homepageUrl": "https://non-standard-protocol.space/wakeweave/",
   "installScriptUrl": "https://github.com/synergia-ai/wakeweave/releases/latest/download/install.sh",
   "releaseArchiveUrl": "https://github.com/synergia-ai/wakeweave/releases/latest/download/source.tar.gz",
-  "releaseSignatureUrl": "",
-  "releaseSigningPublicKey": "",
+  "releaseSignatureUrl": "https://github.com/synergia-ai/wakeweave/releases/latest/download/source.tar.gz.sig",
+  "releaseSigningPublicKey": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEF1WePd2HOOHi8l7GCoxBCXoS/GN1\nB4i6o0DCMlg3abgEf63uj3FdNx3XpGuvac5obH0O2v9Mafs6OSGjwFdksg==\n-----END PUBLIC KEY-----\n",
   "dockerImage": "wakeweave:local",
   "composeProject": "wakeweave"
 }

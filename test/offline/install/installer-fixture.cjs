@@ -13,7 +13,10 @@ const root = codeRoot();
 const system = name => process.env.PATH.split(path.delimiter).map(dir => path.join(dir, name))
   .find(file => fs.existsSync(file));
 const claim = '15'.padStart(48, '0');
-const installer = fs.readFileSync(path.join(root, 'deploy/install/install.sh'), 'utf8');
+// 公开包的安装器带着正式发布公钥和签名地址。用例从未签名的安装器出发，验签分支由专门的用例注入合成钥匙。
+const installer = fs.readFileSync(path.join(root, 'deploy/install/install.sh'), 'utf8')
+  .replace(/^ {4}release_signature_url='[^'\n]*'$/mu, "    release_signature_url=''")
+  .replace(/^ {4}release_signing_public_key='[^']*'$/mu, "    release_signing_public_key=''");
 
 function fixture(t) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-install-'));
@@ -36,7 +39,13 @@ function fixture(t) {
       const executable = system(name);
       if (executable) fs.symlinkSync(executable, file);
     }
-    const shellArgs = [...(trace ? ['-x'] : []), ...(piped ? ['-s', '--'] : [path.join(root, 'deploy/install/install.sh')]), ...args];
+    // 不走管道时按文件执行；脚本和磁盘上的安装器不同（例如去掉了正式公钥），就执行测试目录里的副本。
+    let file = path.join(root, 'deploy/install/install.sh');
+    if (!piped && script !== fs.readFileSync(file, 'utf8')) {
+      file = path.join(directory, 'install.sh');
+      fs.writeFileSync(file, script, { mode: 0o700 });
+    }
+    const shellArgs = [...(trace ? ['-x'] : []), ...(piped ? ['-s', '--'] : [file]), ...args];
     const env = { PATH: bin, HOME: directory, OPENSSL_CONF: '/dev/null', FIXTURE_LOG: logFile,
       WAKEWEAVE_RELEASE_URL: 'https://releases.example.invalid/publish.tar.gz', ...extra };
     if (tty) return spawnSync(system('python3'), ['-I', '-c', `

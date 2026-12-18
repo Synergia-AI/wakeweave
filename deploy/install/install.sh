@@ -51,8 +51,11 @@ main() {
     release_sha256=${RELEASE_SHA256:-}
     git_commit=${GIT_COMMIT:-}
     packaged_sha256=''
-    release_signature_url=''
-    release_signing_public_key=''
+    release_signature_url='https://github.com/synergia-ai/wakeweave/releases/latest/download/source.tar.gz.sig'
+    release_signing_public_key='-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEF1WePd2HOOHi8l7GCoxBCXoS/GN1
+B4i6o0DCMlg3abgEf63uj3FdNx3XpGuvac5obH0O2v9Mafs6OSGjwFdksg==
+-----END PUBLIC KEY-----'
     release_repository='https://github.com/synergia-ai/wakeweave'
     project=
     previous_source=

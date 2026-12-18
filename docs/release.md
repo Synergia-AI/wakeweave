@@ -96,7 +96,7 @@ git push origin "refs/tags/$TAG"
 
 在公开检出按[核对指定版本的发行附件](guide/install.md#核对指定版本的发行附件)输入刚发布的标签，三项来源证明和两个 SHA-256 全部通过后，进入打印出的目录。运行 `sh ./install.sh --dry-run` 查看默认源码 URL，确认路径是 `/releases/download/<本次标签>/source.tar.gz`。在装好 Python 3.9、Docker 和 Compose v2 的干净机器上按 README 下载并校验安装器后执行，确认最新发行版下载成功、本机构建与 Compose 健康检查通过，并能打开控制台。记录被验证的标签和提交。
 
-签名材料到位后，在 `release/public/release.json` 配对填写 `releaseSignatureUrl` 和 PEM 格式的 `releaseSigningPublicKey`。对最终 `source.tar.gz` 生成与 `openssl dgst -sha256 -verify` 兼容的分离签名并发布到该地址，再用正式制品重跑验签。两项都留空时，安装器仍核对归档摘要和文件清单，并提示分离签名未验证。只填其中一项时，导出器会报错，安装器也会拒绝安装。
+签名材料到位后，在 `release/public/release.json` 配对填写 `releaseSignatureUrl` 和 PEM 格式的 `releaseSigningPublicKey`。签名地址写成 `/releases/latest/download/source.tar.gz.sig`，打包时会固定到本次标签。发行 workflow 完成、附件核对通过后，维护者在保存私钥的机器上对下载的 `source.tar.gz` 运行 `openssl dgst -sha256 -sign <私钥> -out source.tar.gz.sig source.tar.gz`，用 `gh release upload <本次标签> source.tar.gz.sig` 上传，再用公钥和正式制品重跑验签。上传签名之前，这一版的安装器会因为取不到签名而停止，所以发布后尽快上传。两项都留空时，安装器仍核对归档摘要和文件清单，并提示分离签名未验证。只填其中一项时，导出器会报错，安装器也会拒绝安装。
 
 ## 6. 撤下有问题的版本
 

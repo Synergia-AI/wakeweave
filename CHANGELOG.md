@@ -37,6 +37,20 @@ Tether was a line that connected across distance. Many threads woven together ca
 >
 > May every version of you inherit the journey that brought you here.
 
+## v0.1.1（2026-12-18）
+
+发布签名上线。 / Release signing is live.
+
+### 变更 / Changed
+
+- 安装器用项目发布公钥核对源码包的分离签名，签名缺失或对不上就停止安装。 / The installer checks the detached signature of the source archive with the project release key and stops if the signature is missing or does not match.
+- 打包时把签名地址固定到本次标签，之后发布新版本不影响旧安装器验签。 / Packaging pins the signature URL to the release tag, so later releases do not break signature checks in older installers.
+- 项目主页移到 https://non-standard-protocol.space/wakeweave/ ，安装段改为正式版说明。 / The project homepage moved to https://non-standard-protocol.space/wakeweave/ and its install section now describes published releases.
+
+### 升级须知 / Upgrade notes
+
+- v0.1.1 起安装和升级都需要 OpenSSL。 / From v0.1.1, installing and upgrading require OpenSSL.
+
 ## v0.1.0（2026-12-18）
 
 第一个公开版本。 / First public release.

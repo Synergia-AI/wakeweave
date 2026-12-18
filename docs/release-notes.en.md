@@ -1,11 +1,17 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-# WakeWeave v0.1.0
+# WakeWeave v0.1.1
 
 [中文](release-notes.md)
 
-This is the first public release. WakeWeave is an open-source multi-backend AI agent framework with seamless backend switching and a built-in continuity memory system. It runs on your own machine and uses your own model stations.
+This is the second public release, and the first with a signed source archive. WakeWeave is an open-source multi-backend AI agent framework with seamless backend switching and a built-in continuity memory system. It runs on your own machine and uses your own model stations.
 
 One persona, one continuous history across private chats, groups and the terminal. Backends and sessions can change.
+
+## What changed
+
+- The installer checks the source archive signature with the project release key and stops if the signature is missing or does not match. Signature checks require OpenSSL.
+- Signature URLs are pinned per release, so older installers keep verifying after new releases.
+- The project homepage moved to https://non-standard-protocol.space/wakeweave/.
 
 ## Names and continuity
 

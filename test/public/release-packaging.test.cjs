@@ -108,6 +108,19 @@ test('发行 workflow 从公开标签生成三件附件，安装器可读取本�
   const f = fixture(t, { full: true });
   const { release } = f;
   const tag = 'v1.2.3/preview';
+  // 配了发布公钥时，换成测试里现生成的钥匙，走一遍真实验签；没配时走未签名分支。
+  const signed = Boolean(release.releaseSigningPublicKey);
+  const testKey = path.join(f.temp, 'signing-key.pem');
+  let original = f.script;
+  if (signed) {
+    passed(f.run('openssl', ['genpkey', '-algorithm', 'EC', '-pkeyopt', 'ec_paramgen_curve:P-256', '-out', testKey]));
+    const testPublic = passed(f.run('openssl', ['pkey', '-in', testKey, '-pubout'])).trim();
+    original = f.script.replace(release.releaseSigningPublicKey.trim(), () => testPublic);
+    assert.notEqual(original, f.script);
+    f.write(installer, original);
+    f.refresh();
+    f.commit();
+  }
   f.git('tag', '-a', tag, '-m', '发行测试');
   // 推标签后分支可继续前进。归档和附件必须取标签里的字节。
   fs.appendFileSync(path.join(f.repo, installer), '\n# 标签之后的修改\n');
@@ -122,7 +135,11 @@ test('发行 workflow 从公开标签生成三件附件，安装器可读取本�
     `download/${encodeURIComponent(tag)}/source.tar.gz`);
   assert.notEqual(tagUrl, release.releaseArchiveUrl);
   const digest = createHash('sha256').update(fs.readFileSync(path.join(f.assets, 'source.tar.gz'))).digest('hex');
-  assert.equal(fs.readFileSync(script, 'utf8'), f.script.replace(release.releaseArchiveUrl, tagUrl)
+  const signatureUrl = release.releaseSignatureUrl.replace(/\/latest\/download\/([^/]+)$/u,
+    `/download/${encodeURIComponent(tag)}/$1`);
+  assert.equal(signed, signatureUrl !== release.releaseSignatureUrl);
+  assert.equal(fs.readFileSync(script, 'utf8'), original.replace(release.releaseArchiveUrl, tagUrl)
+    .replace(`release_signature_url='${release.releaseSignatureUrl}'`, `release_signature_url='${signatureUrl}'`)
     .replace("packaged_sha256=''", `packaged_sha256='${digest}'`));
   assert.equal(fs.statSync(script).mode & 0o777, 0o755);
 
@@ -134,7 +151,15 @@ case " $* " in
   *) exit 97 ;;
 esac
 `, { mode: 0o700 });
-  fs.writeFileSync(path.join(bin, 'curl'), '#!/bin/sh\nexec /usr/bin/curl --proto "=file" "$@"\n', { mode: 0o700 });
+  // 本机 curl 只许文件协议；签名地址映射到这里刚签出的本地签名。
+  const signature = path.join(f.temp, 'source.tar.gz.sig');
+  if (signed) {
+    passed(f.run('openssl', ['dgst', '-sha256', '-sign', testKey, '-out', signature, path.join(f.assets, 'source.tar.gz')]));
+  }
+  fs.writeFileSync(path.join(bin, 'curl'), `#!/bin/sh
+for a; do shift; [ "$a" = '${signatureUrl}' ] && a='${pathToFileURL(signature).href}'; set -- "$@" "$a"; done
+exec /usr/bin/curl --proto "=file" "$@"
+`, { mode: 0o700 });
   const env = { PATH: `${bin}:${process.env.PATH}` };
   const installDir = path.join(f.temp, 'instance');
   const args = [script, '--dir', installDir];
@@ -149,11 +174,12 @@ esac
   assert.equal(fs.existsSync(installDir), false);
 
   // dry-run 只打印计划。用同一附件走实际解包分支，本机 curl 限制为文件协议。
-  assert.match(passed(f.run('sh', args, env)), /SHA-256 verified\.\n.*\nGitHub build provenance not verified \(not requested\)\.\n.*\nDetached signature not verified \(no signing key configured\)\./u);
+  assert.match(passed(f.run('sh', args, env)), new RegExp('SHA-256 verified\\.\\n.*\\nGitHub build provenance not verified \\(not requested\\)\\.\\n.*\\n'
+    + (signed ? 'Detached signature verified\\.' : 'Detached signature not verified \\(no signing key configured\\)\\.'), 'u'));
   const source = fs.readFileSync(path.join(installDir, 'source-path'), 'utf8').trim();
   assert.equal(path.basename(source), 'source');
   assert.equal(verifyPublicLock(source), f.files.length);
-  assert.equal(fs.readFileSync(path.join(source, installer), 'utf8'), f.script);
+  assert.equal(fs.readFileSync(path.join(source, installer), 'utf8'), original);
 });
 
 test('发行打包拒绝默认地址缺失或重复的标签', { skip: !isExport }, t => {

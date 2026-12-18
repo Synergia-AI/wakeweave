@@ -96,6 +96,14 @@ source, changed = re.subn(
 )
 if changed != 1:
     raise SystemExit(f"安装脚本须有唯一的发行版源码地址，实际命中 {changed} 行。")
+# 签名地址写成 latest 时也钉到本标签，否则下个版本发布后，旧安装器会拿到新版本的签名。
+source, changed = re.subn(
+    rb"(?m)^(    release_signature_url='https://[^'\s]+/releases/)latest/download/([^'/\s]+')$",
+    lambda match: match[1] + f"download/{tag}/".encode("ascii") + match[2],
+    source,
+)
+if changed > 1:
+    raise SystemExit(f"安装脚本的签名地址行重复，实际命中 {changed} 行。")
 source, changed = re.subn(
     rb"(?m)^    packaged_sha256=''$",
     b"    packaged_sha256='" + sys.argv[3].encode("ascii") + b"'",
