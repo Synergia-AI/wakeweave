@@ -41,19 +41,19 @@
       "path": ".github/workflows/docker.yml",
       "mode": "0644",
       "size": 2564,
-      "sha256": "212cdd3acb11514ab2722f804b6e561f429d9f9c57eaaf1a3cec17b58ac506d3"
+      "sha256": "44ef05c46bd192552ea573e3d6e12290e60793bbb96c73d47103963bcc628151"
     },
     {
       "path": ".github/workflows/release.yml",
       "mode": "0644",
       "size": 2344,
-      "sha256": "250bdb1f50f90bd848f348b2c80f2d95cc7b104798ab55ec020e65ffe5938587"
+      "sha256": "53458792a92773a624eff73a70908137d5c13e1f93ae513df8cf812633e40096"
     },
     {
       "path": ".github/workflows/verify.yml",
       "mode": "0644",
       "size": 1939,
-      "sha256": "0e24a1da93df36287d72de5009fd2c693ec7a31bae46e19ebc04d65155de09d2"
+      "sha256": "a86d9e7a0b8093685de0fa86290c4f3ea3034e08e1c8d71cf7ad1dbf8b4736b5"
     },
     {
       "path": ".gitignore",
@@ -1901,7 +1901,7 @@
       "path": "deploy/docker/Dockerfile",
       "mode": "0644",
       "size": 1139,
-      "sha256": "f806f359b134aa7fd763029593c51c5c07a336015519049fe8f9415b30885bb5"
+      "sha256": "2dc7500e2a63f962d6273425771353a3f5864584539603f45d852927959a0131"
     },
     {
       "path": "deploy/docker/compose.agy.yaml",
