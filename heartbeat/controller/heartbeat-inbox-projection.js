@@ -32,8 +32,8 @@ function projectInboxActivity(lines, owners, previous) {
   let inbox = sealed;
   let tailMessage = null;
   let parsedTail = false;
-  for (const { raw, offset: start, terminated } of lines) {
-    readEnd = start + raw.length + (terminated ? 1 : 0);
+  for (const { raw, length = raw.length, offset: start, terminated } of lines) {
+    readEnd = start + length + (terminated ? 1 : 0);
     if (terminated) offset = readEnd;
     const line = raw.toString('utf8');
     if (!line.trim()) continue;

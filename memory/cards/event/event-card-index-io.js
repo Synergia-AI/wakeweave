@@ -2,6 +2,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const { readFileLines } = require('../../../core/durable/file-lines.js');
 
 // 上一次追加若只写进半行（ENOSPC/断电），下一条记录会和它拼成
 // 同一行，读的时候整行被当坏行跳过——新记录跟着一起丢。追加前看末尾，缺换行就先补一个。
@@ -30,8 +31,8 @@ function appendIndexLine(filePath, text) {
 function readJsonl(file, parse = JSON.parse) {
   if (!fs.existsSync(file)) return [];
   const out = [];
-  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-    const t = line.trim();
+  for (const { raw } of readFileLines(file)) {
+    const t = raw.toString('utf8').trim();
     if (!t) continue;
     try { out.push(parse(t)); } catch (error) {
       if (error.code === 'SOURCE_REVISION_JSON_RUNTIME_UNAVAILABLE') throw error;

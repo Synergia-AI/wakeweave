@@ -17,6 +17,7 @@
 
 import identity from '../../core/contracts/runtime-identity.cjs';
 import fs from 'node:fs';
+import { readFileLines } from '../../core/durable/file-lines.js';
 
 const { runtimeName } = identity;
 import path from 'node:path';
@@ -359,26 +360,28 @@ export function buildDigest({ updates, window, scope, persona, bridge, source = 
 
 // 一座桥的全量归档，每行 {"archivedAt","updateId","update":{...}}。
 // 任何一行解析不了、缺 update/update_id、或末行没有换行结束，整个读取失败。
-export function readRawUpdateArchive(filePath, { kind = `${runtimeName('peerAKey')}-raw-jsonl` } = {}) {
-  const raw = fs.readFileSync(filePath, 'utf8');
-  const parts = raw.split('\n');
-  const tail = parts.pop();
-  if (tail.length > 0) {
-    throw new MalformedLineError(`${filePath} 末行未以换行结束（${tail.length} 字符），拒绝读取（fail-closed；桥可能正在写，稍后重试）`, { file: filePath, line: parts.length + 1 });
+export function readRawUpdateArchive(filePath, { kind = `${runtimeName('peerAKey')}-raw-jsonl`, stream = false } = {}) {
+  const source = { kind, paths: [filePath], linesRead: 0 };
+  function* entries() {
+    for (const { raw, terminated } of readFileLines(filePath)) {
+      const lineNo = ++source.linesRead;
+      const line = raw.toString('utf8');
+      if (!terminated) {
+        throw new MalformedLineError(`${filePath} 末行未以换行结束（${line.length} 字符），拒绝读取（fail-closed；桥可能正在写，稍后重试）`, { file: filePath, line: lineNo });
+      }
+      let obj;
+      try { obj = JSON.parse(line); } catch (error) {
+        throw new MalformedLineError(`${filePath} 第 ${lineNo} 行 JSON 解析失败：${error.message}`, { file: filePath, line: lineNo });
+      }
+      if (!obj || typeof obj !== 'object' || !obj.update || typeof obj.update !== 'object' || typeof obj.update.update_id !== 'number') {
+        throw new MalformedLineError(`${filePath} 第 ${lineNo} 行缺少 update / update_id`, { file: filePath, line: lineNo });
+      }
+      yield { update: obj.update, archivedAt: typeof obj.archivedAt === 'string' ? obj.archivedAt : null, line: lineNo };
+    }
   }
-  const updates = [];
-  parts.forEach((line, idx) => {
-    const lineNo = idx + 1;
-    let obj;
-    try { obj = JSON.parse(line); } catch (error) {
-      throw new MalformedLineError(`${filePath} 第 ${lineNo} 行 JSON 解析失败：${error.message}`, { file: filePath, line: lineNo });
-    }
-    if (!obj || typeof obj !== 'object' || !obj.update || typeof obj.update !== 'object' || typeof obj.update.update_id !== 'number') {
-      throw new MalformedLineError(`${filePath} 第 ${lineNo} 行缺少 update / update_id`, { file: filePath, line: lineNo });
-    }
-    updates.push({ update: obj.update, archivedAt: typeof obj.archivedAt === 'string' ? obj.archivedAt : null, line: lineNo });
-  });
-  return { updates, linesRead: parts.length, source: { kind, paths: [filePath], linesRead: parts.length } };
+  // 补读生成器消费一次迭代器后才封存来源统计。独立调用仍返回完整数组。
+  if (stream) return { updates: entries(), get linesRead() { return source.linesRead; }, source };
+  return { updates: Array.from(entries()), linesRead: source.linesRead, source };
 }
 
 // 分目录的 durable-inbox：<root>/<sha256(session)>/{pending,done}/<sha256(key)>.json，

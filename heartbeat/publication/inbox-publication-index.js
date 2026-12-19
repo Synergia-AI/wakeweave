@@ -23,17 +23,24 @@ class PublicationPositions {
     page.lengths[i] = bytes.length;
     hash('sha256', bytes, 'buffer').copy(page.digests, i * 32);
   }
+  setBlocks(blocks, count, base) {
+    this.blocks = blocks;
+    this.packedCount = count;
+    this.base = base;
+  }
   read(slot) {
     if (this.hot.has(slot)) return this.hot.get(slot);
     return this.readCold(slot);
   }
-  readCold(slot) {
+  readCold(slot, scan) {
     const page = this.pages[Math.floor(slot / pageSize)], i = slot % pageSize;
     const length = page.lengths[i], bytes = Buffer.allocUnsafe(length);
-    const fd = fs.openSync(this.file, 'r');
+    const fd = scan?.fd ?? fs.openSync(this.file, 'r');
     try {
-      readRange(fd, page.offsets[i], bytes);
-    } finally { fs.closeSync(fd); }
+      // 快照内是解压后的逻辑偏移，随后热追加的事件仍用文件的物理偏移。
+      if (slot < this.packedCount) this.blocks.read(fd, page.offsets[i] - this.base, bytes, scan);
+      else readRange(fd, page.offsets[i], bytes);
+    } finally { if (!scan) fs.closeSync(fd); }
     if (!hash('sha256', bytes, 'buffer').equals(page.digests.subarray(i * 32, (i + 1) * 32))) {
       throw Error('durable_inbox_record_changed');
     }
@@ -98,6 +105,16 @@ class PublicationIndex {
   }
   get records() { return this.ordered.array(); }
   *[Symbol.iterator]() { for (let i = 0; i < this.length; i++) yield this.positions.read(i); }
+  // 压缩期间同步遍历同一代，顺序读只打开一次原账，每块只校验解压一次。
+  *snapshotRecords() {
+    const positions = this.positions;
+    const scan = positions.file ? { fd: fs.openSync(positions.file, 'r') } : null;
+    try {
+      for (let slot = 0; slot < this.length; slot++) {
+        yield positions.hot.get(slot) ?? positions.readCold(slot, scan);
+      }
+    } finally { if (scan) fs.closeSync(scan.fd); }
+  }
   copy(slot) {
     return this.positions.hot.has(slot) ? structuredClone(this.positions.hot.get(slot)) : this.positions.read(slot);
   }

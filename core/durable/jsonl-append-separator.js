@@ -2,20 +2,29 @@
 'use strict';
 const fs = require('node:fs');
 // Only inspect the final record if its LF is missing. Keep all existing bytes.
-function jsonlAppendSeparator(fd, end = fs.fstatSync(fd).size) {
-  if (!end) return '';
+function tailBytes(fd, size, completeRow) {
+  if (!size) return null;
   const last = Buffer.alloc(1);
-  if (fs.readSync(fd, last, 0, 1, end - 1) !== 1) throw Error('JSONL tail changed');
-  if (last[0] === 10) return '';
-  const pieces = [];
+  if (fs.readSync(fd, last, 0, 1, size - 1) !== 1) throw Error('JSONL tail changed');
+  if (last[0] === 10) return null;
+  let start = 0, end = size;
   while (end > 0) {
     const n = Math.min(8192, end), block = Buffer.alloc(n);
     if (fs.readSync(fd, block, 0, n, end - n) !== n) throw Error('JSONL tail changed');
     const split = block.lastIndexOf(10);
-    pieces.push(block.subarray(split + 1)); end -= n;
-    if (split >= 0) break;
+    if (split >= 0) { start = end - n + split + 1; break; }
+    end -= n;
   }
-  const raw = new TextDecoder('utf-8', {fatal:true}).decode(Buffer.concat(pieces.reverse())).trim();
+  if (completeRow?.(fd, start, size - start)) return { start, complete: true };
+  const tail = Buffer.alloc(size - start);
+  if (fs.readSync(fd, tail, 0, tail.length, start) !== tail.length) throw Error('JSONL tail changed');
+  return { start, tail };
+}
+function jsonlAppendSeparator(fd, end = fs.fstatSync(fd).size, completeRow) {
+  const row = tailBytes(fd, end, completeRow);
+  if (!row) return '';
+  if (row.complete) return '\n';
+  const raw = new TextDecoder('utf-8', {fatal:true}).decode(row.tail).trim();
   if (raw) {
     const v = JSON.parse(raw);
     if (v === null || typeof v !== 'object' || Array.isArray(v)) throw Error('Invalid JSONL record');
@@ -48,26 +57,12 @@ function saveTornTailEvidence(filePath, tail) {
   return evidence;
 }
 // 写入方在追加前用：半行存证据后把主文件截到最后一个完整行（这半行从没进过内存索引）。
-function tornJsonlTail(fd, size) {
-  if (!size) return null;
-  const last = Buffer.alloc(1);
-  if (fs.readSync(fd, last, 0, 1, size - 1) !== 1) throw Error('JSONL tail changed');
-  if (last[0] === 10) return null;
-  let start = 0, end = size;
-  while (end > 0) {
-    const n = Math.min(8192, end), block = Buffer.alloc(n);
-    if (fs.readSync(fd, block, 0, n, end - n) !== n) throw Error('JSONL tail changed');
-    const split = block.lastIndexOf(10);
-    if (split >= 0) { start = end - n + split + 1; break; }
-    end -= n;
-  }
-  const tail = Buffer.alloc(size - start);
-  if (fs.readSync(fd, tail, 0, tail.length, start) !== tail.length) throw Error('JSONL tail changed');
-  if (!isTornJsonlTail(tail)) return null;
-  return { start, tail };
+function tornJsonlTail(fd, size, completeRow) {
+  const row = tailBytes(fd, size, completeRow);
+  return row?.tail && isTornJsonlTail(row.tail) ? row : null;
 }
-function repairTornJsonlTail(fd, filePath, log = () => {}) {
-  const damaged = tornJsonlTail(fd, fs.fstatSync(fd).size);
+function repairTornJsonlTail(fd, filePath, log = () => {}, completeRow) {
+  const damaged = tornJsonlTail(fd, fs.fstatSync(fd).size, completeRow);
   if (!damaged) return null;
   const { start, tail } = damaged;
   const evidence = saveTornTailEvidence(filePath, tail);

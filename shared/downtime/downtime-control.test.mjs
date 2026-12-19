@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // 中央控制事务的合同测试（node --test shared/downtime-control.test.mjs）。
 // 以临时目录模拟部署根，只读写合成的停机真源和桥目录。
+import identity from '../../core/contracts/runtime-identity.cjs';
 import cast from '../test-fixtures/fictional-cast.cjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -243,4 +244,46 @@ test('status 纯只读：不 promote 旧指令；确认但仍有 hold 进度不�
   assert.equal(status().recoveryPendingCount, 1);
   gate.markRecoveryProgress(retained, { complete: true, heldUpdateIds: [], errors: [] });
   assert.equal(status().resumePending, false);
+});
+
+test('重复命令逐行校验控制账，采用最后一次完成，遇到后续坏行拒绝操作', async t => {
+  const root = fixtureRoot();
+  const { journal } = controlPaths(root);
+  const via = { kind: 'telegram', updateId: 901, userId: OWNER };
+  const completed = { phase: 'paused', updateId: 901, result: { status: 'paused', recordId: 'last' } };
+  const old = { ...completed, result: { status: 'paused', recordId: 'old' } };
+  fs.writeFileSync(journal, [old, { phase: 'pausing', reason: '跨块'.repeat(12000) }, completed].map(v => JSON.stringify(v)).join('\n') + '\n');
+  const read = fs.readFileSync;
+  t.mock.method(fs, 'readFileSync', (file, ...rest) => {
+    assert.notEqual(file, journal, '不应一次读入控制账');
+    return read(file, ...rest);
+  });
+  const pause = () => pauseBridge({ target: rawArchiveBridge, reason: '测试', requestedVia: via, now: T0, root });
+  const result = await pause();
+  assert.equal(result.recordId, 'last');
+  fs.appendFileSync(journal, '{\n');
+  await assert.rejects(pause, /第 4 行损坏/);
+});
+
+test('停机补读逐行遍历全量归档，只保留窗口内的消息，仍统计跨块原行', async t => {
+  const root = fixtureRoot();
+  const { runtimeName } = identity;
+  const file = path.join(root, runtimeName('peerARawArchive'));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const outside = msg(1, '-1009000000001', '2026-09-01T00:00+08:00', '旧稿'.repeat(1200));
+  const inside = msg(2, '-1009000000001', '2026-09-06T23:00+08:00', '新消息');
+  fs.writeFileSync(file, (JSON.stringify(outside) + '\n').repeat(200) + JSON.stringify(inside) + '\n');
+  await pauseBridge({ target: rawArchiveBridge, reason: '测试', now: T0, root });
+  const read = fs.readFileSync;
+  t.mock.method(fs, 'readFileSync', (source, ...rest) => {
+    assert.notEqual(source, file, '不应一次读入更新归档');
+    return read(source, ...rest);
+  });
+  const result = await resumeBridge({ target: rawArchiveBridge, now: T0 + 7 * 3600_000, root });
+  assert.ok(result.digestId, result.digestError);
+  const manifest = loadJson(path.join(controlPaths(root).digests, result.digestId + '.manifest.json'));
+  assert.equal(manifest.source.linesRead, 201);
+  assert.equal(manifest.scannedUpdates, 201);
+  assert.equal(manifest.excluded.outsideWindow, 200);
+  assert.equal(manifest.digestItemCount, 1);
 });

@@ -270,15 +270,34 @@ The installer verifies the source archive before extraction and build. Without a
 
 Public profiles log redacted upstream errors by default. To diagnose chat 4xx responses, set `AGENT_DUMP_400_DIR` in the application environment. The app removes known secrets before writing mode-0600 files under `provider-rejections`, with up to 64 KiB per record and 1 MiB total. New records are skipped when full. While active, cleanup runs once a minute and removes records older than 24 hours.
 
+### Inbox migration and downgrade
+
+New installations start with an empty inbox. Before upgrading, back up your data and leave space for another copy on the same filesystem. During its startup check the bridge automatically compresses legacy heartbeat delivery snapshots larger than 256 KiB into blocks. All receipts and deduplication records are retained. Disk size alone cannot predict memory use. Compaction processes the payload in batches, while indexes grow with the event count. For Docker, check bytes with `docker compose exec -T app sh -c 'wc -c "$AGENT_DEPLOY_ROOT/telegram-live.jsonl"'`, container memory with `docker stats --no-stream`, and `[spool]` messages in `docker compose logs app`. If compaction fails or stops early, check free space and the error code. Appends can continue and the next check after 30 minutes retries compaction.
+
+**Before downgrading to a version without block support, stop all writers and back up the latest data volume.** Keep writers stopped and check the ledger for `heartbeat-publication-block` records. If present, run the first command from the new source root with `INBOX` set to the absolute path of the latest ledger. The destination must be new. For Docker, use the second block instead from your installation directory.
+
+```sh
+node apps/scripts/cutover/inbox-v1.cjs "$INBOX" "$INBOX.v1-new"
+```
+
+Docker
+
+```sh
+docker compose stop app
+docker compose run --rm --no-deps -T app sh -c 'inbox="$AGENT_DEPLOY_ROOT/telegram-live.jsonl"; node apps/scripts/cutover/inbox-v1.cjs "$inbox" "$inbox.v1-new"'
+```
+
+The tool creates a legacy copy only. Open it offline with the old version and compare the delivery chain tip, acknowledgements and pending entries. Keep the latest `offset.txt`, `.drop-pending-done` and matching state. Check ownership and mode 0600, then atomically replace the ledger on the same filesystem before starting the old version. Test restart on a copy first. The expanded ledger may trigger another compaction and exhaust memory on the old version. If conversion fails, progress differs or delivery is uncertain, keep the original and pause the downgrade for manual review. Restoring an earlier backup after new traffic risks lost updates or duplicate sends.
+
 ### If an upgrade fails or you want the old version back
 
 If the download, verification or build fails, the installer stops and says why. The old service keeps running and the installation directory is unchanged. Fix the cause and run the same command again.
 
-If the build succeeds but the new version does not start, try the printed command first, then read `docker compose logs app`. To return to the old version, follow these steps in order.
+If the build succeeds but the new version does not start, try the printed command first, then read `docker compose logs app`. Before proceeding, complete the [inbox checks](#inbox-migration-and-downgrade) above.
 
 1. Download and verify the three assets of the **old** version as described in [Verify a specific release](#verify-a-specific-release).
 2. Run the old `install.sh` with `--upgrade`. Pass the same directory if you used `--dir` on installation. The data volume is kept.
-3. If the old version cannot read the new data, or the data looks wrong, restore the backup you made before upgrading. Replace the file name with your own.
+3. If the old version cannot read the new data or the data looks wrong, restore the pre-upgrade backup only if no messages, state or cursor changes have occurred since that backup. Replace the file name with your own.
 
 ```sh
 (

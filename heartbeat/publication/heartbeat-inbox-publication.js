@@ -32,22 +32,22 @@ function isNewPublication(record, prior, nextSeq, previousHash) {
   if (record.seq !== nextSeq || record.previousHash !== previousHash) throw new Error('heartbeat_inbox_publication_integrity');
   return true;
 }
+function validateReadyScope(entry, adopted) {
+  const { heartbeatPublicationLegacyPending: pending, heartbeatPublicationReconciliation: proof } = entry;
+  if (pending !== undefined && typeof pending !== 'boolean') throw new Error('heartbeat_inbox_publication_invalid');
+  if (pending ? !adopted || proof !== undefined : adopted && proof === undefined) {
+    throw new Error('heartbeat_inbox_publication_scope_invalid');
+  }
+}
 function validatePublicationEntry(entry, records, ids, origins = new Map()) {
   if (entry.heartbeatPublicationReconciliation !== undefined
       && !['heartbeat-publication-ready', 'heartbeat-publication-reconciled'].includes(entry.state)) {
     throw new Error('heartbeat_inbox_publication_invalid');
   }
-  if (entry.heartbeatPublicationLegacyPending !== undefined
-      && (entry.state !== 'heartbeat-publication-ready' || typeof entry.heartbeatPublicationLegacyPending !== 'boolean')) {
-    throw new Error('heartbeat_inbox_publication_invalid');
-  }
   const incoming = publicationEntryRecords(entry), accepted = [], seen = new Map();
-  if (entry.state === 'heartbeat-publication-ready'
-      && (entry.heartbeatPublicationLegacyPending === true
-        ? !incoming.some(record => record?.type === 'bridge_publication_adopted') || entry.heartbeatPublicationReconciliation !== undefined
-        : incoming.some(record => record?.type === 'bridge_publication_adopted') && entry.heartbeatPublicationReconciliation === undefined)) {
-    throw new Error('heartbeat_inbox_publication_scope_invalid');
-  }
+  if (entry.state === 'heartbeat-publication-ready') {
+    validateReadyScope(entry, incoming.some(record => record?.type === 'bridge_publication_adopted'));
+  } else if (entry.heartbeatPublicationLegacyPending !== undefined) throw new Error('heartbeat_inbox_publication_invalid');
   let length = records.length, previousHash = records.lastHash !== undefined ? records.lastHash : records.at(-1)?.hash ?? null;
   for (const record of incoming) {
     validatePublicationRecord(record, origins);
@@ -181,4 +181,4 @@ class InboxPublicationStore {
   }
   project(reducer, initial, options) { return HeartbeatStore.prototype.project.call(this, reducer, initial, options); }
 }
-module.exports = { InboxPublicationStore, validatePublicationRecord, isNewPublication, validatePublicationEntry, nextRecord };
+module.exports = { InboxPublicationStore, validateReadyScope, validatePublicationRecord, isNewPublication, validatePublicationEntry, nextRecord };

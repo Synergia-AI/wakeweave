@@ -49,4 +49,18 @@ function* fileLines(fd, size = fs.fstatSync(fd).size, offset = 0, scratch = null
   if (pieces.length) yield { raw: Buffer.concat(pieces), offset: start, terminated: false };
 }
 
-module.exports = { fileLines };
+// 独立扫描一个路径。只读打开时的范围，避免把并发截短后的前缀误当成完整账本。
+function* readFileLines(file) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const size = fs.fstatSync(fd).size;
+    let end = 0;
+    for (const row of fileLines(fd, size)) {
+      end = row.offset + row.raw.length + Number(row.terminated);
+      yield row;
+    }
+    if (end !== size) throw Error('读取时账本已截短');
+  } finally { fs.closeSync(fd); }
+}
+
+module.exports = { fileLines, readFileLines };

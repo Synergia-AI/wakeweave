@@ -3,6 +3,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { InboxCompactionGuard } = require('./inbox-compaction-guard');
 const { compactInbox, readCompactFloor } = require('./inbox-compaction');
 const { readRange, inboxLines } = require('./file-range');
 const { writeAtomic, appendDurable } = require('./inbox-journal-io');
@@ -38,6 +39,7 @@ class DurableInbox {
     this.corruptionPolicy = corruptionPolicy;
     // 末尾半行的处理只给明确开启的写入方（桥本身），默认关，别的调用方行为不变。
     this.tornTailRecovery = tornTailRecovery === true;
+    if (this.tornTailRecovery) this.compactionGuard = new InboxCompactionGuard(filePath, log);
     this.states = new InboxRecordIndex();
     this.updates = new InboxRecordIndex(true);
     this.deliveries = new Map();
@@ -82,7 +84,7 @@ class DurableInbox {
         // 只有「最后一行、没有换行、解析不了」的半行：原样另存证据、这次加载跳过它，并记日志；
         // 主文件这里不动（加载的进程不一定是写入方），由下一次追加在写入方里截掉。中间行坏了下面照旧 fail-closed。
         const separator = require('./jsonl-append-separator');
-        const damaged = separator.tornJsonlTail(fd, size);
+        const damaged = separator.tornJsonlTail(fd, size, this.recordType.completeRow);
         if (damaged) {
           const evidence = separator.saveTornTailEvidence(this.filePath, damaged.tail);
           this.log(`[spool] ${path.basename(this.filePath)} 末尾有一段没写完的半行（${damaged.tail.length} 字节），原样存到 ${evidence}，这次加载跳过它`);
@@ -101,7 +103,7 @@ class DurableInbox {
           const line = raw.toString('utf8');
           if (!line.trim()) continue;
           const entry = JSON.parse(line);
-          this.recordType.restore(entry, { raw, file: this.filePath, offset });
+          this.recordType.restore(entry, { raw, fd, file: this.filePath, offset });
           this._indexRecord(entry, Number.isFinite(Number(entry.updateId)) && entry.update
             ? new InboxRecordLocation(this.filePath, offset, raw) : null);
         } catch (_) {
@@ -115,6 +117,7 @@ class DurableInbox {
         }
       }
     } finally { fs.closeSync(fd); }
+    this.recordType.finishRestore?.();
     if (malformed) this.log(`[spool] salvage mode ignored ${malformed} malformed records`);
     // 非终态但状态行与 updates 索引都没有原文 = 不可恢复的孤儿：两条恢复通道
     // 都会跳过它，attempts 永不增长，因此也永远不会进 dead-letter 或触发通知。
@@ -133,12 +136,13 @@ class DurableInbox {
 
   append(entry) {
     const full = { at: new Date().toISOString(), ...entry };
-    this.recordType.validate(full);
-    appendDurable(this.filePath, `${JSON.stringify(full)}\n`, 0o600, this.tornTailRecovery ? this.log : null,
+    const snapshot = this.recordType.validate(full);
+    const content = typeof snapshot === 'function' ? snapshot : `${JSON.stringify(full)}\n`;
+    appendDurable(this.filePath, content, 0o600, this.tornTailRecovery ? this.log : null,
       this.recordType.locates?.(full), source => {
         this.recordType.index(full, source);
         this._indexRecord(full);
-      });
+      }, this.recordType.completeRow);
     this.appendsSinceCompactCheck += 1;
     if (this.appendsSinceCompactCheck >= 100) {
       this.appendsSinceCompactCheck = 0;

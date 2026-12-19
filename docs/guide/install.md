@@ -274,15 +274,34 @@ sh ./install.sh --upgrade
 
 公开档案默认只记录脱敏的上游错误投影。需要排查聊天 4xx 时，可在应用进程环境显式设置 `AGENT_DUMP_400_DIR`。诊断写在该目录的 `provider-rejections` 下，文件权限为 0600，写前移除已知秘密，每条最多 64 KiB，合计最多 1 MiB。满时跳过新条目，运行中每分钟清理超过 24 小时的条目。
 
+### 收件账迁移与退版
+
+新安装从空账开始。升级前按上文备份，给临时文件留出同盘再写一份账的空间。桥启动检查时自动把超过 256 KiB 的旧心跳发信快照分块压缩，保留全部回执和查重记录。账本大小不等于内存占用。压缩只需分批处理正文，索引仍随事件数增长。Docker 可用 `docker compose exec -T app sh -c 'wc -c "$AGENT_DEPLOY_ROOT/telegram-live.jsonl"'` 查看字节数，用 `docker stats --no-stream` 看容器总内存，在 `docker compose logs app` 搜索 `[spool]`。上次压缩失败或中断时先查磁盘余量和错误码。桥在 30 分钟后下一次压缩检查时重试，期间可继续追加。
+
+**退回不支持分块的旧版前，先停写并备份最新数据卷。** 保持停写，检查账本是否含 `heartbeat-publication-block` 记录。若有，在新版源码根运行以下命令。将 `INBOX` 设为最新账本的绝对路径，目标文件必须尚不存在。使用 Docker 时，在原安装目录执行第二段命令。
+
+```sh
+node apps/scripts/cutover/inbox-v1.cjs "$INBOX" "$INBOX.v1-new"
+```
+
+Docker
+
+```sh
+docker compose stop app
+docker compose run --rm --no-deps -T app sh -c 'inbox="$AGENT_DEPLOY_ROOT/telegram-live.jsonl"; node apps/scripts/cutover/inbox-v1.cjs "$inbox" "$inbox.v1-new"'
+```
+
+工具只生成旧格式副本。用旧版离线读取副本，核对发信链尾、已确认和未决记录，保留最新 `offset.txt`、`.drop-pending-done` 和配套状态。确认属主和 0600 权限后，在同一文件系统原子替换账本，再启动旧版。展开会增大文件，旧版可能再次压缩并耗尽内存，先在副本上验证重启。转换报错、进度对不上或投递不确定时保留原件，暂停退版并人工核对。升级后有新收发时，直接恢复旧备份会丢进度或造成重发。
+
 ### 升级失败或想退回旧版
 
 下载、验真或构建失败时，安装器会停下并说明原因。旧服务照常运行，原安装目录不变。修好原因后重跑同一条命令。
 
-构建成功但新版没能启动时，先按安装器打印的命令重试，再看 `docker compose logs app`。要退回旧版，按下面的顺序做。
+构建成功但新版没能启动时，先按安装器打印的命令重试，再看 `docker compose logs app`。要退回旧版，先完成上面的[收件账检查](#收件账迁移与退版)，再按下面的顺序做。
 
 1. 按[核对指定版本的发行附件](#核对指定版本的发行附件)下载并验真**旧版**的三件附件。
 2. 用旧版的 `install.sh` 加 `--upgrade` 运行，首次安装用过 `--dir` 时传同一个目录。数据卷保留。
-3. 旧版读不了新数据，或发现数据异常时，再用升级前的备份覆盖数据卷。把文件名换成你的备份。
+3. 旧版读不了新数据或数据异常时，只有确认备份后没有新增收发、状态或游标变化，才可用升级前的备份覆盖数据卷。把文件名换成你的备份。
 
 ```sh
 (

@@ -3,7 +3,8 @@
 
 const fs = require('node:fs');
 const { hash } = require('node:crypto');
-const { fileLines } = require('../../core/durable/file-lines');
+const { inboxLines, readRange } = require('../../core/durable/file-range');
+const { completePublicationRow } = require('../publication/publication-byte-window');
 const { projectInboxActivity } = require('./heartbeat-inbox-projection');
 
 const fingerprintBytes = 512;
@@ -24,6 +25,18 @@ function fingerprint(fd, offset) {
   return hash('sha256', bytes);
 }
 
+// 引擎可能先于桥启动。旧大行只需核对 JSON 并移动游标，不要在活动视图里重建全部回执。
+function* activityLines(fd, size, from) {
+  for (const { raw, length, offset } of inboxLines(fd, size, from)) {
+    const terminated = offset + length < size;
+    if (!raw && completePublicationRow(fd, offset, length)) {
+      yield { offset, length, terminated, raw: Buffer.alloc(0) };
+    } else {
+      yield { offset, length, terminated, raw: raw ?? readRange(fd, offset, Buffer.allocUnsafe(length)) };
+    }
+  }
+}
+
 function createHeartbeatInboxCursor(file, owners) {
   let saved = null;
   return {
@@ -40,8 +53,12 @@ function createHeartbeatInboxCursor(file, owners) {
         if (saved && stat.dev === saved.dev && stat.ino === saved.ino && stat.size > saved.size
             && fingerprint(fd, saved.projection.offset) === saved.signature) prior = saved;
         const offset = prior?.projection.offset ?? 0;
-        const scratch = stat.size - offset >= 128 * 1024 ? Buffer.allocUnsafe(64 * 1024) : null;
-        projection = projectInboxActivity(fileLines(fd, stat.size, offset, scratch), owners, prior?.projection);
+        try {
+          projection = projectInboxActivity(activityLines(fd, stat.size, offset), owners, prior?.projection);
+        } catch (error) {
+          if (error.message === 'durable_inbox_record_changed') throw Error('heartbeat_activity_source_changed_during_read');
+          throw error;
+        }
         // 桥可能正在原地截去断尾。只有读足启读时的长度，才能发布本次快照。
         if (projection.readEnd !== stat.size) throw new Error('heartbeat_activity_source_changed_during_read');
         signature = prior && projection.offset === offset ? prior.signature : fingerprint(fd, projection.offset);

@@ -14,12 +14,12 @@ function readRange(fd, offset, target) {
   return target;
 }
 // 收件账只在迭代当前行时使用缓冲。跨块行交还位置，发布快照可自行按记录续读。
-function* inboxLines(fd, size) {
-  const buffer = Buffer.allocUnsafe(64 * 1024);
-  let start = 0, offset = 0;
+function* inboxLines(fd, size, from = 0) {
+  const buffer = Buffer.allocUnsafe(Math.min(64 * 1024, size - from));
+  let start = from, offset = from;
   while (offset < size) {
     const count = fs.readSync(fd, buffer, 0, Math.min(buffer.length, size - offset), offset);
-    if (!count) break;
+    if (!count) throw Error('durable_inbox_record_changed');
     const chunk = buffer.subarray(0, count);
     let end = chunk.indexOf(10);
     while (end !== -1) {

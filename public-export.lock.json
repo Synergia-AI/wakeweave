@@ -58,14 +58,14 @@
     {
       "path": ".gitignore",
       "mode": "0644",
-      "size": 3588,
-      "sha256": "f7ab2f186a086d13aa6dca501342e0d04ed05e4f6eafb1787dfd54494ca8e377"
+      "size": 3673,
+      "sha256": "ff21ea9be481d149b787b39a7303529cbe9f5b5c351cc15cf13c0e72adbdac5c"
     },
     {
       "path": "CHANGELOG.md",
       "mode": "0644",
-      "size": 4645,
-      "sha256": "baf84f9a348df2f57ab18a16d2061f5964ee488e9960eea70a5da0c042c8eca6"
+      "size": 5440,
+      "sha256": "8060cd2857a45ccc25b8e5fbab400ed61d3944856c856ee0741c696555b4998f"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -456,6 +456,12 @@
       "mode": "0644",
       "size": 14474,
       "sha256": "1911a0b766459414e977efae45e8a459395671c3dbdc559e62b7e49f023b4a82"
+    },
+    {
+      "path": "apps/scripts/cutover/inbox-v1.cjs",
+      "mode": "0644",
+      "size": 3084,
+      "sha256": "19abff53ccfe3301794c0180b0dceaeefe6a446c5acdfad9f8b35fbbfb74d459"
     },
     {
       "path": "apps/scripts/export/agent-public-lock.cjs",
@@ -1192,8 +1198,8 @@
     {
       "path": "core/contracts/durable-record-type.js",
       "mode": "0644",
-      "size": 2588,
-      "sha256": "6a0c92f1570a9a017337fbaccb81d69d8bbae6fce79902efba68db5043d28ade"
+      "size": 3028,
+      "sha256": "7f2d8c7c150a163ec0d356d98ed22def6a666731288206f2101ad88eff362911"
     },
     {
       "path": "core/contracts/engine-error-contract.js",
@@ -1378,8 +1384,8 @@
     {
       "path": "core/durable/durable-inbox.js",
       "mode": "0644",
-      "size": 16726,
-      "sha256": "4d7e2e2a61db1e84aa1b07883725875c5dd950d4b7c8c95e6a6cccd132509ec7"
+      "size": 17082,
+      "sha256": "4a145d5cd268d394eed95acd20151583fcf85d31b57b952572c05c779fe7236b"
     },
     {
       "path": "core/durable/durable-outbound.js",
@@ -1390,14 +1396,14 @@
     {
       "path": "core/durable/file-lines.js",
       "mode": "0644",
-      "size": 1966,
-      "sha256": "6b8bd8ac99416bbe9042539c43dbf3bae2eb4711c0b82467691f31783b6c0a59"
+      "size": 2464,
+      "sha256": "e3864a2eec936b391c4b9f17ef283cc9caafd414fc113085a2f9ec7f309abc7d"
     },
     {
       "path": "core/durable/file-range.js",
       "mode": "0644",
-      "size": 1308,
-      "sha256": "f7a65ef5c2e4f89db0d586d7da874766afa76bb3e691c6513a73f40fe5b6917d"
+      "size": 1385,
+      "sha256": "633736dcaae833e5528ca30faffad3ebdc36e03243a4636e3020c7544795976f"
     },
     {
       "path": "core/durable/foreground-origin-capture.js",
@@ -1424,16 +1430,22 @@
       "sha256": "b1e373633e163e41abb08d6100989672a28d5510cb1b9166fdb898e7da2b5ca2"
     },
     {
+      "path": "core/durable/inbox-compaction-guard.js",
+      "mode": "0644",
+      "size": 2795,
+      "sha256": "2eb2bcabc7bebdbcf34e6e6b4234262ba6771331eddaf7ce0359bb5db102880e"
+    },
+    {
       "path": "core/durable/inbox-compaction.js",
       "mode": "0644",
-      "size": 9933,
-      "sha256": "da8c2adf6530a9b6be882bbbec70a0c39e54e5c76fdc40765f3bc90cbe4e5478"
+      "size": 10269,
+      "sha256": "3f1099b632b087f09bdc8c371a6e8b32f7b50be769e9af83a273387e69983ccc"
     },
     {
       "path": "core/durable/inbox-journal-io.js",
       "mode": "0644",
-      "size": 3643,
-      "sha256": "97f435aabfc5b8d46f6641a86e03cedb85ba34c05bd223fc3eebf42093246c77"
+      "size": 4457,
+      "sha256": "9243ea8872712c48da1bb45aa122c9ba0efa29b3dd88cedfe0888e4446f47ac6"
     },
     {
       "path": "core/durable/inbox-queries.js",
@@ -1468,8 +1480,8 @@
     {
       "path": "core/durable/jsonl-append-separator.js",
       "mode": "0644",
-      "size": 3830,
-      "sha256": "83f62125c8d411fabcba494482454c4701e3f0ac86acf3407569d7fa835e6bd4"
+      "size": 3667,
+      "sha256": "84a8f60864644bac9f14e21a495c91dacbe846277e8aac92db7d8cfa912013c0"
     },
     {
       "path": "core/durable/source-revision-json.js",
@@ -2242,14 +2254,14 @@
     {
       "path": "docs/guide/install.en.md",
       "mode": "0644",
-      "size": 27032,
-      "sha256": "7b0774657dc7ac37c0ecf2cacf3f6134041e3173f9c8583c17014e146fac628e"
+      "size": 29346,
+      "sha256": "76722c7d0f2197659562b2133ed5e30875405a0a4079514c0db9a048e1e1e8a0"
     },
     {
       "path": "docs/guide/install.md",
       "mode": "0644",
-      "size": 24743,
-      "sha256": "8468a176478270a8d05e5b8e48e3040f28ff66bdcd5436d6bf584abe7913133c"
+      "size": 26751,
+      "sha256": "1c70dc11138a9a5d7984007045ed98752129885a663fc5c35a701ae6d5c927cc"
     },
     {
       "path": "docs/guide/modules/apps.en.md",
@@ -2572,8 +2584,8 @@
     {
       "path": "heartbeat/controller/heartbeat-inbox-cursor.js",
       "mode": "0644",
-      "size": 2949,
-      "sha256": "fc87ad3e9a366718bcf76051639341c1ee74f3244dd285ab2162b66b3b928743"
+      "size": 3690,
+      "sha256": "885aa9e0e0d9e328837d14c3d7af5f6eda84b1f79f8783c5a196fe2bd2694ea3"
     },
     {
       "path": "heartbeat/controller/heartbeat-inbox-message.js",
@@ -2584,8 +2596,8 @@
     {
       "path": "heartbeat/controller/heartbeat-inbox-projection.js",
       "mode": "0644",
-      "size": 2594,
-      "sha256": "526eec9511a5df31c9ffcd75b0a71647e2bea4ad9da54d639e8510cd851e10c2"
+      "size": 2611,
+      "sha256": "78506fb7109622922ceff9e9e5b3b39707c48effb6e3d3fad129d29ec0a6bba2"
     },
     {
       "path": "heartbeat/controller/heartbeat-loaded-version.js",
@@ -2758,8 +2770,8 @@
     {
       "path": "heartbeat/publication/heartbeat-inbox-publication.js",
       "mode": "0644",
-      "size": 10915,
-      "sha256": "03d9fa9a638208ed0246a2d801001936c714df7806249cbdb17335d2438154b6"
+      "size": 10931,
+      "sha256": "aad0f50c9ea5ac6d46ffa9c4649f2ee236e7d69514ebf5e728f1dcb180a221d8"
     },
     {
       "path": "heartbeat/publication/heartbeat-jsonl-lines.js",
@@ -2788,8 +2800,8 @@
     {
       "path": "heartbeat/publication/heartbeat-publication-origin.js",
       "mode": "0644",
-      "size": 2513,
-      "sha256": "f201a3478e1a25e6cf558b22645c95e9ee52cd5e505b81471f3a5bdde5fe8776"
+      "size": 4277,
+      "sha256": "806c65ba485a067fff062f4a7d857501696e967a8633bb8c616ab815eb5767ef"
     },
     {
       "path": "heartbeat/publication/heartbeat-publication-preflight.js",
@@ -2842,20 +2854,20 @@
     {
       "path": "heartbeat/publication/inbox-heartbeat.js",
       "mode": "0644",
-      "size": 8868,
-      "sha256": "e3779ca297f17885e5be870849297d6e061b6fe59ed88f25a286d206b4177a27"
+      "size": 11873,
+      "sha256": "98127fb82d7f2a4e376f157c46577839ca7aa7be7c07d001557c4947cbc2c588"
     },
     {
       "path": "heartbeat/publication/inbox-publication-index.js",
       "mode": "0644",
-      "size": 5505,
-      "sha256": "9f7e20b97499c413d786e3d23e33a2db1f5f3197ec66df5ba374508eacbaa510"
+      "size": 6308,
+      "sha256": "8bb20a17ee59d0a6dcf2162753e93b7f005d86ec01e42ea932f7c9b4700c26ec"
     },
     {
       "path": "heartbeat/publication/inbox-publication-snapshot.js",
       "mode": "0644",
-      "size": 5827,
-      "sha256": "f486ad06de95a2205fed902cee0440c924fa73cf8393c1abc77f7591379f8fbb"
+      "size": 5774,
+      "sha256": "b2d05e3d6fbe2facf57a04bfadf2e4bdb1b5caa552f966b3f230f930a6d51f30"
     },
     {
       "path": "heartbeat/publication/inbox-receipt-recovery.js",
@@ -2864,10 +2876,16 @@
       "sha256": "a32db30990af553485de8e2fededbc4bd2d8914b1ead71304a63b331625f6f41"
     },
     {
+      "path": "heartbeat/publication/publication-blocks.js",
+      "mode": "0644",
+      "size": 4542,
+      "sha256": "08f6b505c979101ec77e33ca9a3a4a4926433c209b482ee3315b33d42ab63bfb"
+    },
+    {
       "path": "heartbeat/publication/publication-byte-window.js",
       "mode": "0644",
-      "size": 1249,
-      "sha256": "53b06a7f362da10c38a57e70ab6423761ccd8fc6f0e078ba3f55271ea94345b3"
+      "size": 5685,
+      "sha256": "018c9a5d6d6110a464139827751ec4fde1667647bd1ca265ad580945f2f16ddb"
     },
     {
       "path": "heartbeat/round/heartbeat-artifact-registry.js",
@@ -2956,8 +2974,8 @@
     {
       "path": "memory/cards/event/event-card-index-io.js",
       "mode": "0644",
-      "size": 1460,
-      "sha256": "fcd9220f48e6f838043c2930a36516c6a6aad1fe659339d52dad48826e6a6983"
+      "size": 1531,
+      "sha256": "29e10fd6359dbfcc0218a127bda94ff47bc89aab8c28edccd4bcedc7acc16c26"
     },
     {
       "path": "memory/cards/event/event-card-repair.js",
@@ -4162,8 +4180,8 @@
     {
       "path": "providers/agy/legacy-cli/agy-client.js",
       "mode": "0644",
-      "size": 23911,
-      "sha256": "f50ad5c42ed1a41f8f9bf98d3b828d1585d3c778dcd0d9374a39abd44dc812bd"
+      "size": 23978,
+      "sha256": "9da41b7e6b4a00d8acf505b1551e67eaf513d0760f363863dd6b5f50ae938de9"
     },
     {
       "path": "providers/agy/legacy-cli/legacy-acp-client-implementation.js",
@@ -5182,14 +5200,14 @@
     {
       "path": "shared/downtime/downtime-control.mjs",
       "mode": "0644",
-      "size": 28965,
-      "sha256": "a6468245e75230ced5e6382b64c173e1e8f888e961308cb64373dd32132a7f79"
+      "size": 29257,
+      "sha256": "e5271b4bccf8ba40b84e22481b6b8ef2bb85319b920c2fcb2569961193fc6f0a"
     },
     {
       "path": "shared/downtime/downtime-control.test.mjs",
       "mode": "0644",
-      "size": 17138,
-      "sha256": "b854f59bd5cc038aefc941667864de17613e455be135943d0b5985907e091cd3"
+      "size": 19574,
+      "sha256": "b5eab1f5422f4765734860ddba80605f5256753c2f69879f7cba1a1448f61654"
     },
     {
       "path": "shared/downtime/downtime-digest-verification.mjs",
@@ -5200,8 +5218,8 @@
     {
       "path": "shared/downtime/downtime-digest.mjs",
       "mode": "0644",
-      "size": 23846,
-      "sha256": "51782d2fb670d6218441bb204a0777fb198d10045dc489f0fd8ee32baa898523"
+      "size": 24153,
+      "sha256": "6ed6b3ffba5fd2aa20c5bcfe0c37fe0c046c3bee3f3421a5add999ab6e09291f"
     },
     {
       "path": "shared/downtime/downtime-digest.test.mjs",
@@ -5634,6 +5652,18 @@
       "mode": "0644",
       "size": 4951,
       "sha256": "4d6adb39745be429ea181b48de4c69701f427a9f5c964dc0686afbe92343e4c0"
+    },
+    {
+      "path": "test/offline/core/durable/inbox-upgrade.test.cjs",
+      "mode": "0644",
+      "size": 6952,
+      "sha256": "e415afac64e9c6ed5076ceae9e3a1177d7e2fe3f1af910c2cae8483b1c30c7e3"
+    },
+    {
+      "path": "test/offline/core/durable/jsonl-readers.test.cjs",
+      "mode": "0644",
+      "size": 2289,
+      "sha256": "076d12a63ae1d458f9311f96540adbacc31ad02857c0373fd3445728eb0007a0"
     },
     {
       "path": "test/offline/core/transport/http-loopback.cjs",

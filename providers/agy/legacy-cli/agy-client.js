@@ -18,6 +18,7 @@ const { requirePersonaSection } = require('../../../core/contracts/persona-pack.
  *   6. 断路器：连续 3 次异常 → dormant + 单次私聊（Wave 0 哲学，绝不无脑重试）
  */
 const fs = require('node:fs');
+const { readFileLines } = require('../../../core/durable/file-lines.js');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn, execFile, spawnSync } = require('node:child_process');
@@ -218,60 +219,60 @@ class AgyClient {
 
   _transcriptLineCount(conversationId) {
     try {
-      const content = fs.readFileSync(this._transcriptPath(conversationId), 'utf8');
-      return content.split('\n').filter(Boolean).length;
+      let count = 0;
+      for (const { raw } of readFileLines(this._transcriptPath(conversationId))) {
+        if (raw.length) count++;
+      }
+      return count;
     } catch (_) { return 0; }
   }
 
   // transcript 行数差分 → 新增条目里最后一条 PLANNER_RESPONSE(MODEL, DONE) 的 content
   // 同时收集本轮的工具执行条目（RUN_COMMAND 等）供 L4 事后审计
   _replyFromTranscript(conversationId, baselineLines) {
-    let lines;
-    try {
-      lines = fs.readFileSync(this._transcriptPath(conversationId), 'utf8').split('\n').filter(Boolean);
-    } catch (_) { return { reply: null, newEntries: 0, toolEntries: [] }; }
-    const fresh = lines.slice(baselineLines);
-    if (!fresh.length) return { reply: null, newEntries: 0, toolEntries: [] };
-    let reply = null;
-    let sawParsable = false;
+    let seen = 0, newEntries = 0, reply = null, sawParsable = false;
     const toolEntries = [];
-    for (const line of fresh) {
-      try {
-        const entry = JSON.parse(line);
-        sawParsable = true;
-        if (entry.type === 'PLANNER_RESPONSE' && entry.source === 'MODEL' && entry.status === 'DONE' && entry.content) {
-          reply = String(entry.content);
-        }
-        // 结构化工具条目——只收"能写/能执行"的类型，白名单制而非关键词泛匹配。
-        // 生产事故：原正则 /COMMAND|TOOL|WRITE|FILE|ACTION/i 把 VIEW_FILE（读文件，
-        // 只读工具，全盘只读本就是设计内授权）也扫了进来——角色只是回读自己的 GEMINI.md，
-        // 内容里带 file:// 路径描述，被 §③ 误判成"写入越界"直接跳闸停机。全盘读是设计内行为，
-        // 不该进任何一条审计检查，不只是 §③。只有真正的写/执行类型才需要审计：
-        //   RUN_COMMAND（命令执行结果）、CODE_ACTION（1.0.16 实测：文件写操作）
-        if (entry.source === 'MODEL' && (entry.type === 'RUN_COMMAND' || entry.type === 'CODE_ACTION')) {
-          toolEntries.push(entry);
-        }
-        // 命令原文藏在 PLANNER_RESPONSE.tool_calls[].args.CommandLine（RUN_COMMAND 条目只有
-        // 执行结果没有命令）。只看执行结果会漏掉通过重定向等方式写入的
-        // 文件目标，因此必须取计划里的完整命令。
-        if (entry.type === 'PLANNER_RESPONSE' && Array.isArray(entry.tool_calls)) {
-          for (const call of entry.tool_calls) {
-            const args = (call && call.args) || {};
-            toolEntries.push({
-              type: `TOOL_CALL:${(call && call.name) || 'unknown'}`,
-              content: JSON.stringify(args),
-              commandLine: stripJsonQuotes(args.CommandLine),
-              cwd: stripJsonQuotes(args.Cwd),
-            });
+    try {
+      for (const { raw } of readFileLines(this._transcriptPath(conversationId))) {
+        if (!raw.length || ++seen <= baselineLines) continue;
+        newEntries++;
+        try {
+          const entry = JSON.parse(raw.toString('utf8'));
+          sawParsable = true;
+          if (entry.type === 'PLANNER_RESPONSE' && entry.source === 'MODEL' && entry.status === 'DONE' && entry.content) {
+            reply = String(entry.content);
           }
-        }
-      } catch (_) { /* 单行坏 JSON 跳过 */ }
-    }
+          // 结构化工具条目——只收"能写/能执行"的类型，白名单制而非关键词泛匹配。
+          // 生产事故：原正则 /COMMAND|TOOL|WRITE|FILE|ACTION/i 把 VIEW_FILE（读文件，
+          // 只读工具，全盘只读本就是设计内授权）也扫了进来——角色只是回读自己的 GEMINI.md，
+          // 内容里带 file:// 路径描述，被 §③ 误判成"写入越界"直接跳闸停机。全盘读是设计内行为，
+          // 不该进任何一条审计检查，不只是 §③。只有真正的写/执行类型才需要审计：
+          //   RUN_COMMAND（命令执行结果）、CODE_ACTION（1.0.16 实测：文件写操作）
+          if (entry.source === 'MODEL' && (entry.type === 'RUN_COMMAND' || entry.type === 'CODE_ACTION')) {
+            toolEntries.push(entry);
+          }
+          // 命令原文藏在 PLANNER_RESPONSE.tool_calls[].args.CommandLine（RUN_COMMAND 条目只有
+          // 执行结果没有命令）。只看执行结果会漏掉通过重定向等方式写入的
+          // 文件目标，因此必须取计划里的完整命令。
+          if (entry.type === 'PLANNER_RESPONSE' && Array.isArray(entry.tool_calls)) {
+            for (const call of entry.tool_calls) {
+              const args = (call && call.args) || {};
+              toolEntries.push({
+                type: `TOOL_CALL:${(call && call.name) || 'unknown'}`,
+                content: JSON.stringify(args),
+                commandLine: stripJsonQuotes(args.CommandLine),
+                cwd: stripJsonQuotes(args.Cwd),
+              });
+            }
+          }
+        } catch (_) { /* 单行坏 JSON 跳过 */ }
+      }
+    } catch (_) { return { reply: null, newEntries: 0, toolEntries: [] }; }
     if (!reply && sawParsable) {
       // 有新增行但没有匹配 schema —— 单独记 schema-drift，跟"空回答"区分开
-      this.log(`[transcript] schema-drift：新增 ${fresh.length} 行但无 PLANNER_RESPONSE(MODEL,DONE)，走 stdout fallback`);
+      this.log(`[transcript] schema-drift：新增 ${newEntries} 行但无 PLANNER_RESPONSE(MODEL,DONE)，走 stdout fallback`);
     }
-    return { reply, newEntries: fresh.length, toolEntries };
+    return { reply, newEntries, toolEntries };
   }
 
   // L4 事后审计（detection，不是 prevention）：

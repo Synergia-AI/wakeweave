@@ -37,6 +37,10 @@ Tether was a line that connected across distance. Many threads woven together ca
 >
 > May every version of you inherit the journey that brought you here.
 
+## 未发布 / Unreleased
+
+- 心跳发信大快照改为分块压缩。桥启动时自动迁移旧大账，清理已退出进程的临时文件，压缩中断或失败后退避 30 分钟。退回不支持分块的版本前，先用随包的 [inbox-v1.cjs](apps/scripts/cutover/inbox-v1.cjs) 展开最新账本，见[升级须知](docs/guide/install.md#收件账迁移与退版)。 / Large heartbeat delivery snapshots now use compressed blocks. Startup migrates large legacy snapshots and cleans up temporary files left by exited writers. Interrupted or failed compaction backs off for 30 minutes. Before downgrading to a release without block support, use the bundled `inbox-v1.cjs` to expand the latest ledger. See the [upgrade notes](docs/guide/install.en.md#inbox-migration-and-downgrade).
+
 ## v0.1.1（2026-12-18）
 
 发布签名上线。 / Release signing is live.

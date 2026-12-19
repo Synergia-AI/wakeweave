@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 'use strict';
+const { originPrefix, scanOriginSnapshot } = require('./publication-byte-window');
+const { inlineLimit } = require('./publication-blocks');
 const { createHash } = require('node:crypto');
 const { deferredCurrent } = require('./heartbeat-deferred');
 const { captureForegroundOrigin } = require('../../core/durable/foreground-origin-capture');
@@ -41,4 +43,46 @@ function validateOriginEntry(entry, known) {
   }
   return accepted;
 }
-module.exports = { stablePlan, makeOrigin, validateOriginEntry, captureForegroundOrigin };
+
+// 读取完成后再发布整行。已知来源不可覆盖，冲突时整行作废并阻止压缩。
+function restoreOrigins(window, heartbeat) {
+  const pending = new Map();
+  let invalid = false;
+  const matched = scanOriginSnapshot(window, origin => {
+    if (invalid) return;
+    const known = pending.has(origin.turnId) ? pending : heartbeat.heartbeatPublicationOrigins;
+    try {
+      const entry = { state: 'heartbeat-publication-origin', heartbeatPublicationOrigin: origin };
+      if (validateOriginEntry(entry, known).length) pending.set(origin.turnId, origin);
+    } catch { invalid = true; }
+  });
+  if (!matched) return false;
+  if (invalid) heartbeat.heartbeatPublicationOriginUnavailable = true;
+  else {
+    for (const [id, origin] of pending) heartbeat.heartbeatPublicationOrigins.set(id, origin);
+    if (window.length > inlineLimit && pending.size > 1) heartbeat.needsMigration = true;
+  }
+  return true;
+}
+
+// 仍用两代读者都支持的来源数组。单份冻结计划不可拆，其他记录按字节成组。
+function writeOrigins(origins, appendLine) {
+  const overhead = Buffer.byteLength(originPrefix) + 2;
+  let size = overhead;
+  const parts = [];
+  function flush() {
+    appendLine(originPrefix + parts.join(',') + ']}');
+    parts.length = 0;
+    size = overhead;
+  }
+  for (const origin of origins) {
+    const json = JSON.stringify(origin);
+    const bytes = Buffer.byteLength(json);
+    if (parts.length && size + 1 + bytes > inlineLimit) flush();
+    size += bytes + Number(parts.length > 0);
+    parts.push(json);
+  }
+  if (parts.length) flush();
+}
+
+module.exports = { stablePlan, makeOrigin, validateOriginEntry, captureForegroundOrigin, restoreOrigins, writeOrigins };

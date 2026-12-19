@@ -19,6 +19,7 @@
 
 import identity from '../../core/contracts/runtime-identity.cjs';
 import fs from 'node:fs';
+import { readFileLines } from '../../core/durable/file-lines.js';
 
 const { runtimeName } = identity;
 import path from 'node:path';
@@ -49,9 +50,9 @@ export function controlPaths(root = PROJECT_ROOT) {
 
 // resume 按窗口生成 digest，从对应桥的全量归档读取。
 export const DEFAULT_READERS = Object.freeze({
-  [runtimeName('peerAKey')]: ({ root }) => readRawUpdateArchive(path.join(root, runtimeName('peerARawArchive'))),
+  [runtimeName('peerAKey')]: ({ root, stream }) => readRawUpdateArchive(path.join(root, runtimeName('peerARawArchive')), { stream }),
   // 按 {archivedAt, updateId, update} 逐行归档，先 fsync 再推进 offset。
-  [runtimeName('peerCKey')]: ({ root }) => readRawUpdateArchive(path.join(root, runtimeName('peerCRawArchive')), { kind: `${runtimeName('peerCKey')}-raw-jsonl` }),
+  [runtimeName('peerCKey')]: ({ root, stream }) => readRawUpdateArchive(path.join(root, runtimeName('peerCRawArchive')), { stream, kind: `${runtimeName('peerCKey')}-raw-jsonl` }),
   [runtimeName('peerBKey')]: () => readSessionDurableInbox(expandHome(runtimeName('peerBInbox'))),
 });
 
@@ -82,17 +83,28 @@ function appendJournal(paths, event) {
   shareWithFamily(paths.journal);
 }
 
+function* journalEvents(paths) {
+  if (!fs.existsSync(paths.journal)) return;
+  let line = 0;
+  for (const { raw } of readFileLines(paths.journal)) {
+    if (!raw.length) continue;
+    line++;
+    try { yield JSON.parse(raw.toString('utf8')); }
+    catch (error) { throw new DowntimeError(`${paths.journal} 第 ${line} 行损坏：${error.message}`); }
+  }
+}
+
 export function readJournal(paths) {
-  if (!fs.existsSync(paths.journal)) return [];
-  return fs.readFileSync(paths.journal, 'utf8').split('\n').filter(Boolean).map((line, i) => {
-    try { return JSON.parse(line); } catch (error) { throw new DowntimeError(`${paths.journal} 第 ${i + 1} 行损坏：${error.message}`); }
-  });
+  return Array.from(journalEvents(paths));
 }
 
 function findCompleted(paths, updateId) {
   if (updateId === undefined || updateId === null) return null;
-  const events = readJournal(paths);
-  return events.reverse().find(e => e.updateId === updateId && (e.phase === 'paused' || e.phase === 'resumed' || e.phase === 'noop')) ?? null;
+  let latest = null;
+  for (const event of journalEvents(paths)) {
+    if (event.updateId === updateId && ['paused', 'resumed', 'noop'].includes(event.phase)) latest = event;
+  }
+  return latest;
 }
 
 // Every contender publishes a unique ticket before checking peers. It keeps that ticket
@@ -304,7 +316,7 @@ export async function resumeBridge({ target, requestedVia = { kind: 'cli' }, now
       try {
         const reader = readers[target];
         if (!reader) throw new DowntimeError(`${target} 还没有归档读取器，digest 需稍后用 scripts/generate-downtime-digest.mjs 补生成`);
-        const archive = reader({ root });
+        const archive = reader(reader === DEFAULT_READERS[target] ? { root, stream: true } : { root });
         const scope = loadScope(paths.scope);
         const result = buildDigest({ updates: archive.updates, window: { start: since, end: resumedAt }, scope, persona: PERSONAS[target], bridge: target, source: archive.source });
         // 跨机时本机归档不一定是目标机那份（可能是冻结的镜像）。窗口内一条更新都没有就说不清，

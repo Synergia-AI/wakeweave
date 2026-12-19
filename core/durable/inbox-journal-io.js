@@ -36,7 +36,7 @@ function writeAtomic(filePath, content, mode = 0o600) {
   } catch (_) {}
 }
 
-function appendDurable(filePath, content, mode = 0o600, repairTornTail = null, locate = false, onSynced) {
+function appendDurable(filePath, content, mode = 0o600, repairTornTail = null, locate = false, onSynced, completeRow) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true, mode: 0o700 });
   fs.chmodSync(path.dirname(filePath), 0o700);
   const fd = fs.openSync(filePath, 'a+', mode);
@@ -46,9 +46,25 @@ function appendDurable(filePath, content, mode = 0o600, repairTornTail = null, l
     if ((fs.fstatSync(fd).mode & 0o7777) !== mode) fs.fchmodSync(fd, mode);
     // 上一次写到一半留下的半行（从没进内存索引）先存证据再截掉，否则之后每次追加都失败。
     // 只有明确开了 tornTailRecovery 的写入方（桥本身）才截；别的进程、别的调用方行为不变。
-    if (repairTornTail) require('./jsonl-append-separator').repairTornJsonlTail(fd, filePath, repairTornTail);
+    if (repairTornTail) require('./jsonl-append-separator').repairTornJsonlTail(fd, filePath, repairTornTail, completeRow);
     const size = fs.fstatSync(fd).size;
-    const separator = require('./jsonl-append-separator').jsonlAppendSeparator(fd, size);
+    const separator = require('./jsonl-append-separator').jsonlAppendSeparator(fd, size, completeRow);
+    // 首次导入的多行快照不能分次追加。原样复制旧前缀，保留所有既有位置，改名后再发布。
+    if (typeof content === 'function') {
+      let publish;
+      writeAtomic(filePath, write => {
+        const buffer = Buffer.allocUnsafe(64 * 1024);
+        for (let pos = 0; pos < size; pos += buffer.length) {
+          const slice = buffer.subarray(0, Math.min(size - pos, buffer.length));
+          write(require('./file-range').readRange(fd, pos, slice));
+        }
+        if (separator) write(separator);
+        publish = content(filePath, size + separator.length, line => write(line + '\n'));
+        if (fs.fstatSync(fd).size !== size) throw Error('durable_inbox_record_changed');
+      }, mode);
+      publish();
+      return;
+    }
     const bytes = Buffer.from(separator + content, 'utf8');
     const start = size + separator.length;
     let offset = 0;

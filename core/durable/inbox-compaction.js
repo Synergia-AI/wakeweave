@@ -9,7 +9,7 @@ const { InboxRecordIndex, InboxRecordLocation, stateHeader } = require('./inbox-
 
 function readCompactFloor(filePath, floorFile) {
   // 「压完仍超限、长到 1.25 倍再压」的门槛原来只在内存里，桥一重启就归零。
-  // 体积主要由不可压缩的心跳发信账本贡献。重启时重置门槛会让收件档反复整份重写。
+  // 重启时重置门槛会让收件档反复整份重写。
   // 门槛记在旁边的小文件里，重启接着用；小文件没有、坏了，或者收件档比上次压完时还小（换过文件），就照原样。
   try {
     const saved = JSON.parse(fs.readFileSync(floorFile, 'utf8'));
@@ -90,7 +90,7 @@ function receiptIndex(rows) {
 }
 
 // 调用方持有当前代。临时账使用独立的原文位置，只有主账改名成功才能发布这些位置。
-function rewriteInbox(inbox, retained, withUpdate, publishIndexes) {
+function rewriteInbox(inbox, retained, withUpdate) {
   const { states, outboundAttempts, deliveries, batches, albums, operations } = retained;
   // Activity observations are a separate projection, not pending model turns.
   // Preserve original timestamps even after their completed raw update is evicted.
@@ -111,7 +111,9 @@ function rewriteInbox(inbox, retained, withUpdate, publishIndexes) {
       offset += Buffer.byteLength(line) + 1;
     };
     for (const entry of inbox.recordType.retainedRecords()) {
-      appendLine(inbox.recordType.encodeSnapshot?.(entry, inbox.filePath, offset, publish) ?? JSON.stringify(entry));
+      if (!inbox.recordType.writeSnapshot?.(entry, inbox.filePath, offset, publish, appendLine)) {
+        appendLine(JSON.stringify(entry));
+      }
     }
     for (const head of states) {
       const id = Number(head.updateId);
@@ -152,8 +154,10 @@ function rewriteInbox(inbox, retained, withUpdate, publishIndexes) {
   });
   // Publish the same projection only after the durable replacement succeeds.
   // Prune all indexes, not just states; otherwise raw updates/receipts leak forever.
-  for (const apply of publish) apply();
-  publishIndexes(next);
+  return publishIndexes => {
+    for (const apply of publish) apply();
+    publishIndexes(next);
+  };
 }
 
 function compactInbox(inbox, withUpdate, publishIndexes) {
@@ -162,11 +166,22 @@ function compactInbox(inbox, withUpdate, publishIndexes) {
   if (inbox.recordType.preventsCompaction()) return;
   let size = 0;
   try { size = fs.statSync(inbox.filePath).size; } catch (_) { return; }
-  // 心跳发信账本那一行压不掉（30MB+），压完还是超过上限，原来每 100 次写入就整份重写一次
+  // 首次分块迁移越过旧门槛，只有原子换代成功后才清除迁移标记。
   // 压完仍超限时等待文件再增大四分之一，避免连续写入反复触发昂贵的同步重写。
-  if (size <= Math.max(inbox.maxBytes, inbox.compactFloor || 0)) return;
-  const retained = retainedRows(inbox);
-  rewriteInbox(inbox, retained, withUpdate, publishIndexes);
+  if (!inbox.recordType.needsMigration && size <= Math.max(inbox.maxBytes, inbox.compactFloor || 0)) return;
+  const guard = inbox.compactionGuard;
+  if (guard && !guard.begin()) return;
+  let retained, publish;
+  try {
+    retained = retainedRows(inbox);
+    publish = rewriteInbox(inbox, retained, withUpdate);
+  } catch (error) {
+    if (!guard) throw error;
+    guard.failed(error);
+    return;
+  }
+  // 已改名后的索引发布失败不能吞掉，否则会从新文件的旧位置读取。
+  publish(publishIndexes);
   let compacted = 0;
   try { compacted = fs.statSync(inbox.filePath).size; } catch (_) { /* 下次照常检查 */ }
   inbox.compactFloor = compacted > inbox.maxBytes ? Math.round(compacted * 1.25) : 0;
@@ -174,6 +189,7 @@ function compactInbox(inbox, withUpdate, publishIndexes) {
     const marker = { floor: inbox.compactFloor, compactedBytes: compacted, at: new Date().toISOString() };
     writeAtomic(inbox.compactFloorFile, write => write(`${JSON.stringify(marker)}\n`));
   } catch (_) { /* 记不下来只是下次重启后多压一次 */ }
+  guard?.complete();
   inbox.log(`[spool] 安全压缩 ${path.basename(inbox.filePath)}，保留 ${retained.unresolvedCount} 个未解决、${retained.states.length} 个完整 update`
     + (inbox.compactFloor ? `；压完仍有 ${Math.round(compacted / 1048576)}MB，长到 ${Math.round(inbox.compactFloor / 1048576)}MB 再压` : ''));
 }

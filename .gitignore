@@ -24,6 +24,9 @@ telegram-images/
 *.lock.candidate-*
 .drop-pending-done
 telegram-live.jsonl
+telegram-live.jsonl.v1-new
+telegram-live.jsonl.tmp-*
+telegram-live.jsonl.torn-tail-*
 telegram-files/
 *.tmp
 test/smoke/**/.tmp/
