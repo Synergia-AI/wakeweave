@@ -37,6 +37,7 @@ function createEngineCore({
   onAcpReady = () => {},    // acp-diagnostic 专用（bridge 侧持久化 session id）
   onAcpFatal = () => {},    // acp-diagnostic 专用（bridge 侧决定怎么通知用户）
   notify = async () => {},  // 断路器跳闸等状态通知（bridge 传 sendMessage 包装）
+  onThoughtDelivery = () => {}, // AGY 采纳终稿的思考链推送回调（bridge 仅发给 owner 私聊）
   log = console.log,
   memoryRuntimeRole = 'chat',
   heartbeatHooks = null,
@@ -53,7 +54,7 @@ function createEngineCore({
   const memory = createMemoryRuntime({ config, historyFile: files.historyFile, mode });
   const memoryJobs = memory.jobs;
   const backend = createBackend({
-    mode, config, env, workdir, acpSessionId, onAcpReady, onAcpFatal, notify, log, files, memoryRuntimeRole, memory,
+    mode, config, env, workdir, acpSessionId, onAcpReady, onAcpFatal, notify, onThoughtDelivery, log, files, memoryRuntimeRole, memory,
   });
 
   const configStore = createConfigJsonStore(workdir ? path.join(workdir, 'config.json') : deployPath('config.json'));

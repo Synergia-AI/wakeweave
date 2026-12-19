@@ -248,6 +248,8 @@ function normalizeAgyMainConfig(raw) {
     windowInputFile: typeof raw.windowInputFile === 'string' && raw.windowInputFile ? raw.windowInputFile : null,
     // 重启后读回的开窗材料（v2 完整）能直接开窗；只有显式写 false 才关，关掉后和以前一样等私聊
     windowInputReseedFromDisk: raw.windowInputReseedFromDisk !== false,
+    // 思考链推送默认开关与旁路文件路径（可选覆盖；实际开关持久化在 .agy-thought-delivery.json）
+    ...(raw.thoughtDelivery && typeof raw.thoughtDelivery === 'object' ? { thoughtDelivery: { ...raw.thoughtDelivery } } : {}),
     // 号池没开（或池是空的）时这个字段不存在，执行器各处按「没有」走原路
     ...(accounts.enabled ? { accounts } : {}),
   };

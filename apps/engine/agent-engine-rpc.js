@@ -176,6 +176,39 @@ function createEngineRpc({ getEngine, managementOwners, respond, handleAsk }) {
       .catch((error) => respond(socket, msg.requestId, false, { error: diagnosticError(error) }));
   }
 
+  function handleGetThoughtDelivery(socket, msg) {
+    try { authorizeManagement(msg); } catch (error) {
+      respond(socket, msg.requestId, false, { error: diagnosticError(error) });
+      return;
+    }
+    if (typeof getEngine().getThoughtDelivery !== 'function') {
+      respond(socket, msg.requestId, false, { error: '当前 engine 不支持思考推送配置' });
+      return;
+    }
+    try {
+      respond(socket, msg.requestId, true, { thoughtDelivery: getEngine().getThoughtDelivery(msg.context || msg) });
+    } catch (error) {
+      respond(socket, msg.requestId, false, { error: diagnosticError(error) });
+    }
+  }
+
+  function handleSetThoughtDelivery(socket, msg) {
+    try { authorizeManagement(msg); } catch (error) {
+      respond(socket, msg.requestId, false, { error: diagnosticError(error) });
+      return;
+    }
+    if (typeof getEngine().setThoughtDelivery !== 'function') {
+      respond(socket, msg.requestId, false, { error: '当前 engine 不支持思考推送配置' });
+      return;
+    }
+    try {
+      const result = getEngine().setThoughtDelivery(msg.payload, msg.context || msg);
+      respond(socket, msg.requestId, true, { thoughtDelivery: result });
+    } catch (error) {
+      respond(socket, msg.requestId, false, { error: diagnosticError(error) });
+    }
+  }
+
   function handleDescribeModels(socket, msg) {
     try { authorizeManagement(msg); } catch (error) {
       respond(socket, msg.requestId, false, { error: diagnosticError(error) });
@@ -277,6 +310,8 @@ function createEngineRpc({ getEngine, managementOwners, respond, handleAsk }) {
     ['set_main_backend', handleSetMainBackend],
     ['set_agy_model', handleSetAgyModel],
     ['set_lane_backend', handleSetLaneBackend],
+    ['get_thought_delivery', handleGetThoughtDelivery],
+    ['set_thought_delivery', handleSetThoughtDelivery],
     ['ask', handleAsk],
     ['set_agy_account', (socket, msg) => require('./agy-account-engine-op.js').handleSetAgyAccount({ realEngine: getEngine(), authorizeManagement, respond }, socket, msg)],
     ['refresh_agy_usage', (socket, msg) => require('./agy-account-engine-op.js').handleRefreshAgyUsage({ realEngine: getEngine(), authorizeManagement, respond }, socket, msg)],

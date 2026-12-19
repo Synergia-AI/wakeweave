@@ -98,6 +98,7 @@ function describeExecutor(ex) {
     // 多号自动换号：当前号、每个号的 label / 冷却到几点 / 模型满不满足、最近一次换号（没开号池时没有这一节）
     // 起形状见 agy-account-switch.js describe：enabled、active、pool、lastSwitch、busyUntil、usage（另留旧的 accounts、switching）
     ...(ex.accounts ? { accounts: ex.accounts.describe() } : {}),
+    thoughtDelivery: ex.thoughtDelivery ? ex.thoughtDelivery.describe() : null,
   };
 }
 
@@ -207,4 +208,16 @@ async function setOwner(ex, owner, reason = 'manual-command') {
   return { previous, ...ex.describe() };
 }
 
-module.exports = { describeExecutor, setLane, setModel, setOwner };
+function getThoughtDelivery(ex) {
+  if (!ex.thoughtDelivery) throw new Error('思考推送未初始化');
+  return ex.thoughtDelivery.getConfig();
+}
+
+function setThoughtDelivery(ex, patch) {
+  if (!ex.thoughtDelivery) throw new Error('思考推送未初始化');
+  const result = ex.thoughtDelivery.setConfig(patch);
+  ex.log(`思考推送开关更新：dm=${result.dm} heartbeat=${result.heartbeat} group=${result.group}`);
+  return result;
+}
+
+module.exports = { describeExecutor, setLane, setModel, setOwner, getThoughtDelivery, setThoughtDelivery };

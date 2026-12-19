@@ -32,6 +32,8 @@ function backendCapabilities(client, { group, streaming, autonomous }, stateFile
     setMainBackend: agy ? (owner, reason) => agy.setOwner(owner, reason) : null,
     setLaneBackend: agy ? (lane, owner, reason) => agy.setLane(lane, owner, reason) : null,
     setAgyModel: agy ? model => agy.setModel(model) : null,
+    getThoughtDelivery: agy ? () => agy.getThoughtDelivery() : null,
+    setThoughtDelivery: agy ? patch => agy.setThoughtDelivery(patch) : null,
     setAgyAccount: accounts ? id => require('../../providers/agy/accounts/agy-account-switch.js').selectAccount(agy, id) : null,
     refreshAgyUsage: accounts?.usage?.enabled ? () => require('../../providers/agy/accounts/agy-account-switch.js').refreshUsage(agy) : null,
     appendTurn: typeof history?.appendTurn === 'function' ? history.appendTurn.bind(history) : null,
@@ -45,7 +47,7 @@ function backendCapabilities(client, { group, streaming, autonomous }, stateFile
 }
 
 function createBackend({ mode, config, env, workdir, acpSessionId, onAcpReady, onAcpFatal,
-  notify, log, files, memoryRuntimeRole, memory }) {
+  notify, onThoughtDelivery, log, files, memoryRuntimeRole, memory }) {
   // 显式分派 + default 抛错（未识别的 backendMode 直接失败，不悄悄接错后端）
   let client;
   let capabilities;
@@ -80,7 +82,7 @@ function createBackend({ mode, config, env, workdir, acpSessionId, onAcpReady, o
     case 'openrouter':
       client = createOpenRouterBackend({
         config, env, files, memoryRuntimeRole, memoryJobs: memory.jobs,
-        memoryContextSnapshotFile: memory.contextSnapshotFile, memoryLookupResultDir: memory.lookupResultDir, notify, log,
+        memoryContextSnapshotFile: memory.contextSnapshotFile, memoryLookupResultDir: memory.lookupResultDir, notify, onThoughtDelivery, log,
       });
       capabilities = { group: true, streaming: true, autonomous: true };
       break;

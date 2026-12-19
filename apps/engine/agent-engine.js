@@ -54,6 +54,18 @@ function createAgentEngineDaemon({
   const { maxRequestBytes, maxPendingBytes, maxClients } = { ...ENGINE_RPC_LIMITS, ...rpcLimits };
   const clients = new Map();
   const awaitingLedger = new Set();
+  const recentThoughts = [];
+  const MAX_RECENT_THOUGHTS = 20;
+  const RECENT_THOUGHT_TTL_MS = 5 * 60 * 1000;
+  function publishThoughtDelivery(payload) {
+    if (!payload || typeof payload !== 'object' || stopping) return;
+    const atMs = now();
+    const line = encodeFrame({ type: 'thought_delivery', payload });
+    recentThoughts.push({ atMs, line });
+    while (recentThoughts.length > MAX_RECENT_THOUGHTS) recentThoughts.shift();
+    const bytes = clients.size ? Buffer.byteLength(line) : 0;
+    for (const client of clients.values()) client.publishLine(line, bytes);
+  }
   const requests = require('../../core/session/maintenance-drain').createTaskDrain();
   let stopping = false, drainTask = null;
   let realEngine = engine;
@@ -116,6 +128,10 @@ function createAgentEngineDaemon({
       }
       client.writeLine(encodeFrame({ type: 'status', tripped, recoverAskVersion: 1,
         eventReplayFrom, eventReplayVersion: 1, ...status }));
+      const cutoff = now() - RECENT_THOUGHT_TTL_MS;
+      for (const item of recentThoughts) {
+        if (item.atMs >= cutoff) client.publishLine(item.line, Buffer.byteLength(item.line));
+      }
     } catch (_) { /* 客户端连上瞬间就断，忽略 */ }
     // readline.Interface 自己也是个 EventEmitter，input（socket）出错时会在 rl 上
     // 再发一次 'error'——只在裸 socket 上挂监听不够，rl 这边不接会变成 unhandled
@@ -177,7 +193,7 @@ function createAgentEngineDaemon({
             } catch (_) { /* 显示层失败不能影响引擎 */ }
           }
         };
-        realEngine = createEngineCore({ ...engineOpts, log: execLog, notify: events.notify });
+        realEngine = createEngineCore({ ...engineOpts, log: execLog, notify: events.notify, onThoughtDelivery: publishThoughtDelivery });
       }
       resolveReady();
     } catch (error) {
@@ -225,6 +241,7 @@ function createAgentEngineDaemon({
     server,
     ready,
     notify: events.notify, // 公开出去主要是为了让测试能直接验证 notify 转发链路
+    publishThoughtDelivery,
     reportUnsavedNotifications: events.reportUnsavedNotifications,
     drainClose(signal) {
       if (!drainTask) {

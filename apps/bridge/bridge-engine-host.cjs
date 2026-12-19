@@ -8,7 +8,7 @@ const path = require('node:path');
 const { deployPath } = require('../../core/config/deploy-root.js');
 
 function createBridgeEngine({ config, env, WORKDIR, readState, SESSION_FILE, writeState, PRIVATE_USERS, sendMessage,
-  reconcileSettledEngineAcks, isDraining, checkpointWriter = false }) {
+  onThoughtDelivery = () => {}, reconcileSettledEngineAcks, isDraining, checkpointWriter = false }) {
   const ENGINE_MODE = config.engineMode || 'inprocess';
   let engine;
   switch (ENGINE_MODE) {
@@ -32,6 +32,7 @@ function createBridgeEngine({ config, env, WORKDIR, readState, SESSION_FILE, wri
           ).catch((error) => console.error('发送致命状态通知失败:', diagnosticError(error)));
         },
         notify: (text) => sendMessage([...PRIVATE_USERS][0], text, null, { retryTransport: false }),
+        onThoughtDelivery,
         log: console.log,
       });
       break;
@@ -70,6 +71,7 @@ function createBridgeEngine({ config, env, WORKDIR, readState, SESSION_FILE, wri
           reconcileQueued = true;
           engine.ready.then(reconcileSettledEngineAcks).catch(() => {}).finally(() => { reconcileQueued = false; });
         },
+        onThoughtDelivery,
         log: console.log,
       });
       break;

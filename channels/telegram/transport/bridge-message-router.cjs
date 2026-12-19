@@ -13,7 +13,7 @@ const { getTelegramMessageEntities } = require('../media/attachment-message.cjs'
 // caller injects command, group, media and conversation owners independently.
 function createTelegramRouter({
   commands: { handleBridgeControlCommand, handleDeliveryReviewCommand, handleAdminCommand,
-    handleModelCommand, handleBackendCommand, handleAgyModelCommand, handleFlowCommand,
+    handleModelCommand, handleBackendCommand, handleThoughtCommand = null, handleAgyModelCommand, handleFlowCommand,
     handleRewindCommand, handleStateCommand, handleSessionCommand, handleGateCommand },
   groups: { readDynamicGroups, allowGroupIngress, rememberGroupPassive, rememberPassiveImages = null, groupWake,
     isHeartbeatOpening, resetHeartbeatBotRun, groupBotRuns, groupFlow, botLimits,
@@ -96,6 +96,7 @@ function createTelegramRouter({
       if (await handleAdminCommand(sourceRawText, chatId, fromId, isPrivate)) return;
       if (await handleModelCommand(sourceRawText, chatId, fromId, isPrivate)) return;
       if (await handleBackendCommand(sourceRawText, chatId, fromId, isPrivate)) return;
+      if (handleThoughtCommand && await handleThoughtCommand(sourceRawText, chatId, fromId, isPrivate)) return;
       if (await handleAgyModelCommand(sourceRawText, chatId, fromId, isPrivate)) return;
       if (await handleFlowCommand(sourceRawText, chatId, fromId, isGroup, msg)) return;
       if (await handleRewindCommand(sourceRawText, chatId, fromId, isPrivate, msg)) return;

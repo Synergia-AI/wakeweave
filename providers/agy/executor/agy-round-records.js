@@ -93,6 +93,7 @@ function newRoundRecord(input, { stopped, state, isOwner, now, modelId, account 
     ...(hb ? { runId: String(hb.runId || ''), kind: heartbeatKind(hb) } : {}),
     ...(entry === 'group' ? {
       chatId: String(input?.context?.chatId || '') || null,
+      chatTitle: String(input?.context?.chatTitle || '') || null,
       messageCount: Array.isArray(input?.context?.semanticMessages) ? input.context.semanticMessages.length : null,
     } : {}),
     causalKey: handoff.causalKeyOf(input?.context?.causalIds),

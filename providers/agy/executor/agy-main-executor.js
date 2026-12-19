@@ -3,43 +3,15 @@
 const { diagnosticError } = require('../../../core/contracts/diagnostic-error.cjs');
 
 /*
- * agy-main-executor.js —— 主回复后端开关：用户的私聊轮交给 agy 常驻会话出第一稿
- *
- * 引擎按轮次决定是否把第一稿交给常驻会话。
- * 引擎仍是唯一的历史主人。这个模块只在 openrouter-client.js 的 ask 里「调模型」那一步插一脚：
- *   - firstDraft(input)：这一轮该不该交给 agy；该的话起客户端、续/换窗、拼本轮、送 agy、预检第一稿。
- *     返回一个和 _runToolLoop 返回值同形状的候选对象；返回 null 表示「这一轮走原来的 API」。
- *   - afterCommit(candidate)：ask() 写完历史之后推游标、落盘。
- *
- * 「只出第一稿」的保证：
- *   agy 的稿子在交回 ask() 之前，先用 ask() 后半段同一套 _stabilizeCandidate / _repairResponseContract
- *   在一个「试跑替身」上空跑一遍：替身把 _runToolLoop 换成一个立刻抛 AGY_DRAFT_NEEDS_MODEL 的桩，
- *   日志、通知也换成空的。凡是后半段要「再问一次模型」的情形（Safety 模板重抽、缺 ♡ 续写、契约纠错重考），
- *   在替身上都会走到这个桩，于是这里就知道这一稿过不了，返回 null，ask() 原样调用 _runToolLoop，
- *   用早已拼好的那份 messages 从头走 API 全流程——messages 里从来没有 agy 的字，agy 的稿子整份扔掉。
- *   试跑通过的稿子，ask() 后半段再真跑一遍时同样不会问模型（同一套确定性判定），只做剥残渣、分段、写历史。
- *
- * 失败姿态：这里的任何状况（起不来、退出、超时、状态文件坏、交接失败）都不许让 ask() 崩，
- * 一律记 lastFallback、把会话标脏、返回 null 让这一轮走 API。唯一往外抛的是「被我们自己中止」
- * （引擎停机时把在途的一轮打断），抛的错误不带 providerFailure，语义同心跳让位：不写历史，交给桥的重试。
- * 所有等待都有上限：起进程、建会话、送一轮都有各自的超时，停机有总时限。
- *
- * 日志不写 prompt 正文，只记长度；注释和日志里提到那位人类一律写用户。
- *
- * 两处补丁（带图、开窗材料落盘）的说明原样搬到了 agy-tool-turn.js、agy-turn-images.js、
- * agy-window-input.js 的开头。
- *
- * 按职责拆成多个文件（行为不变）。这里只留执行器本身：构造与组件接线、对外接口、测试和试车脚本会替换的钩子
- * （_precheck、_sendSegment、rewindFn、permissionHook），以及薄委托。各块的输入、输出、状态归谁写在各文件开头：
- *   配置 agy-main-config · 车道与资格 agy-lanes · ACP 连接与 agy 进程 agy-acp-connection · 送 prompt agy-segment-sender
- *   模型 agy-model-gate · 换窗线 agy-window-limits · 换窗 agy-reseed · 开窗材料 agy-window-input
- *   文字 agy-prompt-split / agy-rule-text / agy-prompt-blocks · 工具 agy-tool-catalog / agy-tool-turn / agy-redo-after-tools
- *   一轮出稿 agy-turn-run / agy-turn-compose / agy-turn-attempt / agy-turn-result / agy-precheck / agy-turn-images
- *   结局与记录 agy-turn-settle / agy-round-records · 管理面 agy-admin · 多号换号 agy-account-switch / agy-account-pool
+ * agy-main-executor.js —— 主回复后端开关：用户的私聊轮交给 agy 常驻会话出第一稿。
+ * 引擎仍是唯一的历史主人：firstDraft 出第一稿并经试跑替身预检，afterCommit 写完历史后推游标落盘。
+ * 失败一律落 lastFallback、标脏、返回 null 走 API；唯一往外抛的是停机中止。日志不写 prompt 正文。
+ * 各子模块职责见同目录与相邻子目录文件头注释；这里保留执行器装配、对外接口、测试钩子与薄委托。
  */
 
 const path = require('node:path');
 const { AgyToolBridge } = require('../tools/agy-tool-bridge.js');
+const { attachThoughtDelivery } = require('../thoughts/thought-delivery-runtime.js');
 const { heartbeatRuntime } = require('../../../core/turn/heartbeat-context.js');
 const handoff = require('../handoff/agy-handoff.js');
 const { requestRewind } = require('./agy-rewind-client.js');
@@ -178,6 +150,7 @@ class AgyMainExecutor {
     this.windowInputDiskSha = null;  // 上次写盘那份内容的散列：内容没变不重写
     const occupied = [historyFile, this.stateFile, this.thoughtsFile, this.roundsFile, this.windowInputFile];
     this.liveScreen = openLiveScreen(sidecarDir, this.log, occupied);
+    attachThoughtDelivery(this);
     loadWindowInputFromDisk(this);
   }
 
@@ -227,6 +200,14 @@ class AgyMainExecutor {
     return admin.setOwner(this, owner, reason);
   }
 
+  getThoughtDelivery() {
+    return admin.getThoughtDelivery(this);
+  }
+
+  setThoughtDelivery(patch) {
+    return admin.setThoughtDelivery(this, patch);
+  }
+
   /** 停机：打断在途的一轮和换窗、停客户端、关工具通道。有总时限，绝不抛。 */
   async stop(reason = 'stop') {
     this._flushUncommittedRecord();
@@ -236,7 +217,8 @@ class AgyMainExecutor {
     this._clearIdleTimer();
     if (this.accounts) this.accounts.stop(); // 额度读数的定时器（开了定时才有）
     const screen = withTimeout(this.liveScreen.drain(), Math.min(500, this.config.stopTimeoutMs), '观察口收尾').catch(() => {});
-    await Promise.all([this.reseeder.cancel(reason), this._disposeClient(reason), this._closeToolBridge(reason), screen]);
+    const thoughts = this.thoughtDelivery ? this.thoughtDelivery.drain(Math.min(500, this.config.stopTimeoutMs)).catch(() => {}) : Promise.resolve();
+    await Promise.all([this.reseeder.cancel(reason), this._disposeClient(reason), this._closeToolBridge(reason), screen, thoughts]);
   }
 
   // ── 选中的模型（agy-model-gate.js）──

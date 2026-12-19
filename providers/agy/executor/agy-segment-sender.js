@@ -48,7 +48,7 @@ class AgySegmentSender {
    * extendOnTool（阶段 2）：这一条里第一次看到工具调用时调它，它返回新的时限（从这一条开始算的毫秒数，及是否受整轮预算限制），
    * 计时器按新时限重设。纯聊天的轮不会走到这里，时限不变。
    */
-  async promptWithDeadline(client, sessionId, text, timeoutMs, outerSignal, turnContext, onThought = null, extendOnTool = null, screen = null) {
+  async promptWithDeadline(client, sessionId, text, timeoutMs, outerSignal, turnContext, onThought = null, extendOnTool = null, screen = null, onChunk = null, onTool = null) {
     const deadline = new AbortController();
     const sentAt = this.now();
     const arm = (ms) => {
@@ -68,17 +68,22 @@ class AgySegmentSender {
       timer = arm(sentAt + extended.timeoutMs - this.now());
       this.log(`本轮出现工具调用，时限从 ${Math.round(timeoutMs / 1000)} 秒放宽到 ${Math.round(extended.timeoutMs / 1000)} 秒`);
     } : null;
-    // 延时只触发一次，观察口还要收到后续每次工具状态更新。
-    const onToolCall = screen ? call => {
+    // 延时只触发一次，观察口与预翻译钩子还要收到后续每次工具状态更新。
+    const onToolCall = (screen || typeof onTool === 'function') ? call => {
       extend?.();
-      screen.onToolCall(call);
+      screen?.onToolCall?.(call);
+      if (typeof onTool === 'function') onTool(call);
     } : extend;
+    const chunkHandler = (screen || typeof onChunk === 'function') ? piece => {
+      screen?.onChunk?.(piece);
+      if (typeof onChunk === 'function') onChunk(piece);
+    } : null;
     const signals = [deadline.signal, this.lifecycleSignal(), outerSignal].filter(Boolean);
     try {
       const result = await client.prompt(sessionId, text, {
         signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0],
         turnContext,
-        ...(screen ? { onChunk: screen.onChunk } : {}),
+        ...(chunkHandler ? { onChunk: chunkHandler } : {}),
         ...(typeof onThought === 'function' ? { onThought } : {}),
         ...(onToolCall ? { onToolCall } : {}),
       });
@@ -95,7 +100,7 @@ class AgySegmentSender {
    * agy 回的是上游输入过滤的拦截通知 → 不做截断自检；blockedAsResult 时返回带 promptBlocked 的 sent，
    * 否则抛 AGY_PROMPT_BLOCKED（前置资料、补课、交接这些段被拦，走调用方现有的出错通路）。
    */
-  async send(client, sessionId, text, { label, timeoutMs, turnContext, prevUsedHint = null, requireEndTurn = false, outerSignal = null, deadlineAt = null, onThought = null, screen = null, toolTimeout = null, images = null, blockedAsResult = false }) {
+  async send(client, sessionId, text, { label, timeoutMs, turnContext, prevUsedHint = null, requireEndTurn = false, outerSignal = null, deadlineAt = null, onThought = null, onChunk = null, onTool = null, screen = null, toolTimeout = null, images = null, blockedAsResult = false }) {
     // images（ACP 图块）跟在文字后面一起送；字节上限、截断自检都只按文字算（图让用量多涨是正常的，只会让比值更大）
     const imageBlocks = Array.isArray(images) && images.length ? images : null;
     const bytes = byteLength(text);
@@ -135,7 +140,7 @@ class AgySegmentSender {
       return { timeoutMs: ms, budgetLimited: limited };
     } : null;
     const payload = imageBlocks ? [{ type: 'text', text }, ...imageBlocks] : text;
-    const sent = await this.promptWithDeadline(client, sessionId, payload, timeoutMs, outerSignal, turnContext, onThought, extendOnTool, screen);
+    const sent = await this.promptWithDeadline(client, sessionId, payload, timeoutMs, outerSignal, turnContext, onThought, extendOnTool, screen, onChunk, onTool);
     if (sent.extended && sent.extended.timeoutMs > timeoutMs) budgetLimited = sent.extended.budgetLimited;
     if (sent.deadlineFired && budgetLimited) sent.budgetExceeded = true;
     const { result } = sent;

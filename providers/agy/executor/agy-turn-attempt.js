@@ -96,6 +96,13 @@ async function runAttempts(run) {
           rec.thought += String(piece || '');
           screen?.onThought(piece);
         },
+        // 正文刚开始流或触发工具停顿时，对当前非空思考抢跑异步翻译，缩短发往私聊的等待时间。
+        onChunk: (piece) => {
+          if (typeof piece === 'string' && piece.trim()) ex.thoughtDelivery?.maybePretranslate?.(rec, lane);
+        },
+        onTool: () => {
+          ex.thoughtDelivery?.maybePretranslate?.(rec, lane);
+        },
         // 阶段 2：出现工具调用就换成带工具那一档的时限和预算
         toolTimeout: {
           timeoutMs: Math.max(ex.config.turnTimeoutMs, ex.config.toolTurnTimeoutMs),

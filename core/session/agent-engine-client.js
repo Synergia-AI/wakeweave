@@ -18,9 +18,10 @@ function createAgentEngineClient({
   connectTimeoutMs = 5000,
   reconnectDelayMs = 1000,
   rpcTimeoutMs = 60_000,
-  onEvent = () => {},     // 终端脚本用来旁观实时 event 流；bridge.js 目前不需要传
-  onNotify = () => {},    // 断路器跳闸等通知在 daemon 模式下转发到这里
-  onReconnect = () => {}, // 只在"已经成功连过一次、现在正在恢复"时触发（每个离线周期只触发一次）
+  onEvent = () => {},
+  onNotify = () => {},
+  onThoughtDelivery = () => {},
+  onReconnect = () => {},
   defaultRequestContext = null,
   deliveryCheckpoint = null,
   log = () => {},
@@ -82,10 +83,7 @@ function createAgentEngineClient({
   function attemptConnect(isReconnect) {
     socket = net.createConnection(socketPath);
     rl = readline.createInterface({ input: socket });
-    // readline.Interface 是独立的 EventEmitter，input（socket）连接失败/断开时会在
-    // rl 自己身上再发一次 'error'——只接 socket 的不够，rl 这边不接会变成 unhandled
-    // crash（这个坑在引擎入口那边踩过一次，这里是同一个模式在客户端连接
-    // 失败/重连时又冒出来）
+    // readline.Interface 是独立 EventEmitter，socket 失败时也会发 error，需监听避免未捕获异常。
     rl.on('error', () => {});
     let statusReceivedThisAttempt = false;
     let replayCursor = isReconnect && everConnected && (lastEventId > 0 || hasReplayAnchor) ? lastEventId : null;
@@ -236,6 +234,8 @@ function createAgentEngineClient({
             if (recentNotifications.size > 1000) recentNotifications.delete(recentNotifications.values().next().value);
           }, failed);
         } catch (error) { failed(error); }
+      } else if (msg.type === 'thought_delivery') {
+        try { Promise.resolve(onThoughtDelivery(msg.payload)).catch(() => {}); } catch (_) {}
       }
     });
 
@@ -374,8 +374,7 @@ function createAgentEngineClient({
       return sendRequest(op, { payload, context: normalizeRequestContext(requestContext, { allowLegacy: false }) })
         .promise.then(msg => msg.result);
     },
-    // 引擎可能已经先退了（停引擎会连带停桥）。原来这里无限等重连，桥卡满 90 秒被强杀，
-    // 这段时间谁的消息都不收。连不上就跳过；连着就最多等 timeoutMs，等不到也照常往下排空。
+    // 停引擎时桥不必无限等重连，连不上跳过，连着最多等 timeoutMs。
     beginMaintenance: (requestContext, { timeoutMs = 15000 } = {}) => {
       if (!connected) return Promise.resolve({ skipped: 'engine_unavailable' });
       const request = sendRequest('heartbeat_maintenance', {
@@ -421,27 +420,28 @@ function createAgentEngineClient({
     submitAgyEnrollmentCode: (enrollmentId, code, context = defaultRequestContext) =>
       enrollmentRequest('submit_agy_enrollment_code', { enrollmentId, code }, context),
     cancelAgyEnrollment: (enrollmentId, context = defaultRequestContext) => enrollmentRequest('cancel_agy_enrollment', { enrollmentId }, context),
-    // （后端设置命令）：切主回复后端（owner = 'api' | 'agy'）。
-    // 引擎返回的描述对象是摊平在响应里的，这里去掉信封字段只留描述；出错由 sendRequest 的 reject 带回引擎的错误文字。
     setMainBackend: (owner, requestContext = defaultRequestContext) => sendRequest('set_main_backend', {
       payload: { owner },
       context: normalizeRequestContext(requestContext || {}, { allowLegacy: false }),
     }).promise.then((msg) => { const { type, requestId, ok, ...result } = msg; void type; void requestId; void ok; return result; }),
-    // 三路开关：某条车道（lane = 'heartbeat' | 'group'）走 api 还是 agy。返回值与 describe_models.agyMain 同形，另带 previous。
     setLaneBackend: (lane, owner, requestContext = defaultRequestContext) => sendRequest('set_lane_backend', {
       payload: { lane, owner },
       context: normalizeRequestContext(requestContext || {}, { allowLegacy: false }),
     }).promise.then((msg) => { const { type, requestId, ok, ...result } = msg; void type; void requestId; void ok; return result; }),
-    // 多号自动换号：手动换到池里的某个号。返回 { active, previous, unchanged }；没换成由 sendRequest 的 reject 带回原因。
+    getThoughtDelivery: (requestContext = defaultRequestContext) => sendRequest('get_thought_delivery', {
+      context: normalizeRequestContext(requestContext || {}, { allowLegacy: false }),
+    }).promise.then((msg) => msg.thoughtDelivery),
+    setThoughtDelivery: (patch, requestContext = defaultRequestContext) => sendRequest('set_thought_delivery', {
+      payload: patch,
+      context: normalizeRequestContext(requestContext || {}, { allowLegacy: false }),
+    }).promise.then((msg) => msg.thoughtDelivery),
     setAgyAccount: (accountId, requestContext = defaultRequestContext) => sendRequest('set_agy_account', {
       payload: { accountId },
       context: normalizeRequestContext(requestContext || {}, { allowLegacy: false }),
     }).promise.then((msg) => { const { type, requestId, ok, ...result } = msg; void type; void requestId; void ok; return result; }),
-    // 额度读数（面板「刷新额度」）：查一次现役号。返回 { ok, error }；查询本身失败不 reject，没开号池或读数没开才 reject。
     refreshAgyUsage: (requestContext = defaultRequestContext) => sendRequest('refresh_agy_usage', {
       context: normalizeRequestContext(requestContext || {}, { allowLegacy: false }),
     }).promise.then((msg) => ({ ok: msg.usageOk === true, error: msg.usageError || null })),
-    // 阶段 2（/model）：换 agy 模型。返回值与 describe_models.agyMain 同形，另带 previous / applied / applyError。
     setAgyModel: (modelId, requestContext = defaultRequestContext) => sendRequest('set_agy_model', {
       payload: { modelId: modelId ?? null },
       context: normalizeRequestContext(requestContext || {}, { allowLegacy: false }),

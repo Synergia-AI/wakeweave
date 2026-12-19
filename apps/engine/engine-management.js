@@ -95,6 +95,16 @@ function createManagement({ capabilities, mode, authorizeManagement, run, log })
       if (!capabilities.setAgyModel) throw new Error('没有启用 agyMain');
       return capabilities.setAgyModel(modelId);
     }, 100),
+    getThoughtDelivery: (requestContext) => {
+      authorizeManagement(requestContext);
+      if (!capabilities.getThoughtDelivery) throw new Error('没有启用 agyMain');
+      return capabilities.getThoughtDelivery();
+    },
+    setThoughtDelivery: (patch, requestContext) => {
+      authorizeManagement(requestContext);
+      if (!capabilities.setThoughtDelivery) throw new Error('没有启用 agyMain');
+      return capabilities.setThoughtDelivery(patch);
+    },
     // 多号自动换号：面板「号」那一行手动换号。同一道门；不进 modelQueue（换号要等回合和换窗结束，最久两分钟，不堵聊天队列）。
     setAgyAccount: (accountId, requestContext) => {
       authorizeManagement(requestContext);

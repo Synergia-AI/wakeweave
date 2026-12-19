@@ -12,7 +12,7 @@ const { tetherMemoryPaths } = require('../../core/config/memory-backend.js');
 const { resolveProviderConfiguration } = require('../../providers/routing/engine-provider-registry.js');
 
 function createOpenRouterBackend({ config, env, files, memoryRuntimeRole, memoryContextSnapshotFile,
-  memoryLookupResultDir, memoryJobs, notify, log }) {
+  memoryLookupResultDir, memoryJobs, notify, onThoughtDelivery, log }) {
   // 懒加载：选中此后端后才加载它的依赖。
   const { OpenRouterClient } = require('./composition/openrouter-client');
   const { providers, availableProviders, foldModelChain, semanticVerifierChain, groupRoutes } =
@@ -197,6 +197,7 @@ function createOpenRouterBackend({ config, env, files, memoryRuntimeRole, memory
       log(`[memory] 达到全局压缩水位，已交给 worker job=${queued.jobId}${queued.duplicate ? ' duplicate' : ''}`);
     },
     notify,
+    onThoughtDelivery,
     log,
   });
 }

@@ -112,13 +112,15 @@ async function afterCommit(ex, candidate) {
     // 阶段 2：历史写成了，这一轮的记录和思考在这里落（带上 roundKey）；下面任何一步失败，finally 里照样写
     const record = pending.record || null;
     if (record) record.committed = true;
+    let out = { ok: false, reason: 'error' };
     try {
-      const out = await afterCommitInner(ex, pending, record);
+      out = await afterCommitInner(ex, pending, record);
       // 写完历史、推完游标，窗该换了就在两轮之间当场后台换（开关 reseedBetweenTurns，绝不抛）
       if (out.ok) ex.reseeder.afterTurn('after-commit');
       return out;
     } finally {
       if (record) ex._writeRoundRecord(record);
+      if (out.ok && record) ex.thoughtDelivery?.scheduleAdoptedTurn?.(record, { lane: pending.lane, chatTitle: record.chatTitle || null });
     }
   } catch (error) {
     try { ex._markDirtyOnly('after-commit-error'); } catch (_) { /* ignore */ }

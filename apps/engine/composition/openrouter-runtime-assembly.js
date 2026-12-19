@@ -132,6 +132,7 @@ function initializeOpenRouterClient(client, opts) {
   Object.assign(client, readProviderRequestLimits(opts));
   client.log = opts.log || console.log;
   client.notify = opts.notify || (async () => {});
+  client.onThoughtDelivery = typeof opts.onThoughtDelivery === 'function' ? opts.onThoughtDelivery : null;
   client.usageLogFile = opts.usageLogFile || null;
   // 每一轮的尝试与决定落一份只追加的账，前端 Safety 重抽、换站经过从这里读。
   client.providerTimelineLogFile = opts.providerTimelineLogFile

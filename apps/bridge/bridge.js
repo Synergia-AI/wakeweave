@@ -45,6 +45,8 @@ const { createOutboundMessages, splitTelegramText } = require('../../channels/te
 const { createModelCommands } = require('../../channels/telegram/commands/bridge-model-commands.cjs');
 const { createModelSettingsFile } = require('../../channels/telegram/commands/bridge-model-settings.cjs');
 const { createBackendCommand } = require('../../channels/telegram/commands/bridge-backend-command.cjs');
+const { createThoughtCommand } = require('../../channels/telegram/commands/bridge-thought-command.cjs');
+const { createThoughtBubbleSender, DEFAULT_LEDGER_FILE_NAME: THOUGHT_LEDGER_FILE } = require('../../channels/telegram/transport/thought-bubble-sender.cjs');
 const { createBridgeHeartbeat, isHeartbeatGroupOpen, createHeartbeatExperienceDelivery } = require('./bridge-heartbeat-runtime.cjs');
 
 const lifecycle = require('./bridge-lifecycle.cjs').createBridgeLifecycle();
@@ -173,6 +175,10 @@ const handleBackendCommand = createBackendCommand({
   sendMessage: (...args) => sendMessage(...args),
   sendPanel: (...args) => agyModelHandlers.sendPanel(...args),
 });
+const handleThoughtCommand = createThoughtCommand({
+  privateUsers: PRIVATE_USERS, getEngine: () => engine, buildEngineRequestContext,
+  sendMessage: (...args) => sendMessage(...args),
+});
 
 // /model：agy 出字时的「模型＋档位」按钮（agy-model-menu.js）。依赖都用惰性包装：
 // tg / sendMessage 在文件末尾会被 bridgeWork.track 重新包一层，engine 要等启动后才有。
@@ -252,8 +258,17 @@ const publicationGroupGuards = new Map();
 // 默认在桥内持有引擎。daemon 模式通过套接字连接独立引擎，未知模式由装配入口报错。
 const checkpointWriter = config.engineMode === 'daemon';
 if (checkpointWriter) acquireSingleInstanceLock();
+const thoughtBubbleSender = createThoughtBubbleSender({
+  file: path.join(DEPLOY_ROOT, THOUGHT_LEDGER_FILE),
+  privateUsers: PRIVATE_USERS,
+  tg: (...args) => tg(...args),
+  redact: redactSensitiveText,
+  log: console.log,
+});
+let deliverThoughtBubble = (payload) => thoughtBubbleSender.deliver(payload);
 const { engine, BACKEND_MODE, ENGINE_MODE } = require('./bridge-engine-host.cjs').createBridgeEngine({
   config, env, WORKDIR, readState, SESSION_FILE, writeState, PRIVATE_USERS, checkpointWriter, sendMessage: (...args) => sendMessage(...args),
+  onThoughtDelivery: (payload) => deliverThoughtBubble(payload),
   reconcileSettledEngineAcks: (...args) => reconcileSettledEngineAcks(...args), isDraining: () => lifecycle.isDraining(),
 });
 
@@ -342,7 +357,7 @@ const { allowGroupIngress, enqueueGroupMessage } = require('../../channels/teleg
 const groupIngressHint = require('../../core/session/foreground-ingress-hint').createIngressHint(DEPLOY_ROOT, console.log);
 const handle = require('../../channels/telegram/transport/bridge-message-router.cjs').createTelegramRouter({
   commands: { handleBridgeControlCommand, handleDeliveryReviewCommand, handleAdminCommand, handleModelCommand,
-    handleBackendCommand, handleAgyModelCommand, handleFlowCommand, handleRewindCommand, handleStateCommand,
+    handleBackendCommand, handleThoughtCommand, handleAgyModelCommand, handleFlowCommand, handleRewindCommand, handleStateCommand,
     handleSessionCommand, handleGateCommand },
   groups: { readDynamicGroups, allowGroupIngress, rememberGroupPassive, groupWake, isHeartbeatOpening,
     rememberPassiveImages: (chatId, message) => groupCarry.rememberImages(chatId, [message]),
@@ -433,6 +448,8 @@ const raw_observeHeartbeatMessage = observeHeartbeatMessage;
 observeHeartbeatMessage = (...args) => bridgeWork.track(raw_observeHeartbeatMessage(...args));
 const raw_notifyHeartbeatExperience = notifyHeartbeatExperience;
 notifyHeartbeatExperience = (...args) => bridgeWork.track(raw_notifyHeartbeatExperience(...args));
+const raw_deliverThoughtBubble = deliverThoughtBubble;
+deliverThoughtBubble = (...args) => bridgeWork.track(raw_deliverThoughtBubble(...args));
 const raw_retryFlowAcknowledgements = retryFlowAcknowledgements;
 retryFlowAcknowledgements = (...args) => bridgeWork.track(raw_retryFlowAcknowledgements(...args));
 const raw_retryMigrationNotifications = retryMigrationNotifications;
