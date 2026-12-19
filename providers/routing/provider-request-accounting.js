@@ -5,6 +5,7 @@ const { diagnosticError } = require('../../core/contracts/diagnostic-error.cjs')
 const fs = require('node:fs');
 const { randomUUID } = require('node:crypto');
 const { currentProviderAttemptRecorder, withProviderAttemptRecorder } = require('../../core/turn/heartbeat-usage-context');
+const { rotateIfLarge } = require('./provider-usage-log.js');
 
 function accountingProvider(url, providers, foldEndpoint, registry) {
   return (providers || []).find((p) => p.url === url || p.url.replace(/\/chat\/completions\/?$/, '/models') === url)
@@ -74,10 +75,14 @@ async function accountProviderRequests(purpose, operation, { owner, resolveProvi
   }
 }
 
+const REQUEST_LOG_ROTATE_BYTES = 32 * 1024 * 1024;
+
 function appendProviderRequest(record, usageLogFile, log) {
   if (!usageLogFile) return;
   const file = `${usageLogFile}.requests.jsonl`;
   try {
+    // 超过 32 MiB 带互斥锁滚动保留一份 .1，避免双进程并发轮转互相覆写历史。
+    rotateIfLarge(file, REQUEST_LOG_ROTATE_BYTES);
     const fd = fs.openSync(file, 'a+', 0o600);
     try {
       fs.fchmodSync(fd, 0o600);
@@ -89,7 +94,7 @@ function appendProviderRequest(record, usageLogFile, log) {
         if (count <= 0) throw Object.assign(new Error('request journal short write'), { code: 'PROVIDER_REQUEST_SHORT_WRITE' });
         written += count;
       }
-      fs.fsyncSync(fd);
+      // 非交易诊断日志不再每条主线程同步 fsyncSync（避免拖慢主事件循环）。
     } finally { fs.closeSync(fd); }
   } catch (error) {
     try { log(`[provider-request-accounting] journal_append_failed:${diagnosticError(error)}`); } catch (_) {}

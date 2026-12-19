@@ -97,7 +97,7 @@ Find the tag’s release workflow in GitHub Actions and confirm that packaging, 
 
 Follow [Verify a specific release](guide/install.en.md#verify-a-specific-release) in the public checkout. Enter the tag just released and change into the printed directory only after all three attestations and both SHA-256 checks pass. Run `sh ./install.sh --dry-run` and confirm the source URL path is `/releases/download/<this tag>/source.tar.gz`. On a clean machine with Python 3.9, Docker and Compose v2, follow the README to download, verify and run the installer. Confirm that the latest release downloads and builds, Compose health checks pass and the console opens. Record the verified tag and commit.
 
-When release signing material is available, set `releaseSignatureUrl` and the PEM `releaseSigningPublicKey` together in `release/public/release.json`. Set the signature URL to `/releases/latest/download/source.tar.gz.sig`; packaging pins it to the release tag. After the release workflow finishes and the assets pass their checks, sign the downloaded `source.tar.gz` on the machine that holds the private key with `openssl dgst -sha256 -sign <private key> -out source.tar.gz.sig source.tar.gz`, upload it with `gh release upload <tag> source.tar.gz.sig`, and verify the production artifact with the public key. Until the signature is uploaded, that release's installer stops because it cannot fetch the signature, so upload it promptly. If both fields are empty, the installer still checks the archive digest and file list, and reports that it did not verify a detached signature. If only one is set, the exporter fails and the installer refuses to continue.
+When release signing material is available, set `releaseSignatureUrl` and the PEM `releaseSigningPublicKey` together in `release/public/release.json`. Set the signature URL to `/releases/latest/download/source.tar.gz.sig`; packaging pins it to the release tag. The release workflow creates a **draft (`--draft`)** Release so users do not hit a 404 before the signature is uploaded. After the assets pass their checks, sign the downloaded `source.tar.gz` on the machine that holds the private key with `openssl dgst -sha256 -sign <private key> -out source.tar.gz.sig source.tar.gz`, upload it with `gh release upload <tag> source.tar.gz.sig`, verify the production artifact with the public key, and then publish with `gh release edit <tag> --draft=false`. If both fields are empty, the installer still checks the archive digest and file list, and reports that it did not verify a detached signature. If only one is set, the exporter fails and the installer refuses to continue.
 
 ## 6. Withdraw a bad release
 
@@ -112,8 +112,8 @@ GOOD=v0.0.0
 gh release download "$BAD" --repo "$REPO" --dir "withdrawn-$BAD"
 gh release edit "$GOOD" --repo "$REPO" --latest
 gh release edit "$BAD" --repo "$REPO" --prerelease
-for asset in install.sh source.tar.gz SHA256SUMS; do
-  gh release delete-asset "$BAD" "$asset" --repo "$REPO" --yes
+for asset in install.sh source.tar.gz source.tar.gz.sig SHA256SUMS; do
+  gh release delete-asset "$BAD" "$asset" --repo "$REPO" --yes || true
 done
 ```
 

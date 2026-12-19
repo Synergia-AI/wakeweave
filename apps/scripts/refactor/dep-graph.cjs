@@ -54,9 +54,25 @@ function parseMap(text) {
 // 真实目录树当归属表用：每个被 git 跟踪的文件，路径就是它自己的目标路径，模块按目录判断。
 // 仓库根下的代码文件是入口薄壳，只转发、不是依赖关系的一部分，不参与。
 function treeMapText(root) {
-  const files = execFileSync('git', ['-C', root, 'ls-files', '-z'], { maxBuffer: 1 << 28 }).toString('utf8').split('\0').filter(Boolean)
-    .filter((f) => fs.existsSync(path.join(root, f)) && !(CODE_RE.test(f) && !f.includes('/')));
-  return files.map((f) => `${f}\t${f}\t${moduleOfPath(f)}\t`).join('\n');
+  let rawFiles;
+  if (fs.existsSync(path.join(root, '.git'))) {
+    rawFiles = execFileSync('git', ['-C', root, 'ls-files', '-z'], { maxBuffer: 1 << 28 }).toString('utf8').split('\0').filter(Boolean);
+  } else if (fs.existsSync(path.join(root, 'public-export.lock.json'))) {
+    rawFiles = (JSON.parse(fs.readFileSync(path.join(root, 'public-export.lock.json'), 'utf8')).files || []).map((f) => f.path);
+  } else {
+    rawFiles = [];
+    const walk = (dir) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (e.name === '.git' || e.name === 'node_modules') continue;
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) walk(full);
+        else if (e.isFile()) rawFiles.push(path.relative(root, full).split(path.sep).join('/'));
+      }
+    };
+    walk(root);
+  }
+  return rawFiles.filter((f) => fs.existsSync(path.join(root, f)) && !(CODE_RE.test(f) && !f.includes('/')))
+    .map((f) => `${f}\t${f}\t${moduleOfPath(f)}\t`).join('\n');
 }
 
 // ── 去注释（保留字符串，以便后面认字面量） ────────────────────────────────

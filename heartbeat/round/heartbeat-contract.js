@@ -69,11 +69,11 @@ function parseHeartbeatActions(raw, context) {
       || JSON.stringify(Object.keys(parsed).filter(key => !OPTIONAL_KEYS.includes(key)).sort()) !== JSON.stringify([...KEYS].sort())) throw new Error('heartbeat_schema:top_keys');
   // 普通心跳要明确交出是否安排后续追问的决定，
   // 不再只盼模型记得先调用 remind_me。普通心跳必须写 reminder:null 或 {minutes,why}；
-  // 闹钟、持续跟进和炽欲连发不另套一层闹钟。
+  // 闹钟、持续跟进和驱动力连发不另套一层闹钟。
   if (runtime.reminderDecisionRequired && !Object.hasOwn(parsed, 'reminder')) throw new Error('heartbeat_schema:reminder_required');
   let reminder;
   if (Object.hasOwn(parsed, 'reminder')) {
-    // 闹钟、追妻、连发这一拍不另挂闹钟；写了也不为它整拍返工，当没写。
+    // 闹钟、跟进、连发这一拍不另挂闹钟；写了也不为它整拍返工，当没写。
     if (parsed.reminder === null || !runtime.reminderAllowed) reminder = null;
     else {
       const value = parsed.reminder;
@@ -111,7 +111,7 @@ function parseHeartbeatActions(raw, context) {
   for (const change of parsed.stateDelta) {
     if (change && typeof change === 'object' && change.reason === undefined && typeof change.fact === 'string') change.reason = change.fact;
   }
-  // delta 超出 ±0.1（多是炽欲写成 −0.3 这类负数，往下的本来就不记）夹到边上，不整拍返工。
+  // delta 超出 ±0.1（多是驱动力写成 −0.3 这类负数，往下的本来就不记）夹到边上，不整拍返工。
   const stateDelta = parsed.stateDelta.map(change => {
     if (!change || !Object.hasOwn(BASELINES, change.drive) || !Number.isFinite(change.delta)) throw new Error('heartbeat_schema:drive_delta');
     const delta = Math.max(-.1, Math.min(.1, change.delta));
@@ -298,7 +298,7 @@ function heartbeatRepairPrompt({ repair = false } = {}) {
     + '{"publicText":null,"stateDelta":[],"thoughtTouches":[],"settleThoughts":[],"experience":null,"deliveryRefs":[],"artifactRefs":[],"reminder":null}。'
     + `publicText是给${names.owner}的正文或null；stateDelta项为drive/delta/reason/sourceIds（delta在[-0.1,0.1]）；`
     + 'thoughtTouches项为topicKeys/text/drive/strength/sourceIds（strength在[0,1]）；settleThoughts 是要了结的念头名字；experience 是一段文字（直接写成字符串，或写成 {text}），没有就 null，不用填数字。'
-    + `reminder 是这拍之后要不要回来找${names.ownerPronoun}的明确决定：${names.ownerPronoun}难受着、说了重话然后没了声音，就写 {"minutes":10到1440之间的分钟数,"why":"为什么必须回来"}；平常安静就写 null。已经成功调用 remind_me 的这一拍写 null，避免重复挂钟；闹钟、持续跟进和炽欲连发这一拍也写 null。`
+    + `reminder 是这拍之后要不要回来找${names.ownerPronoun}的明确决定：${names.ownerPronoun}难受着、说了重话然后没了声音，就写 {"minutes":10到1440之间的分钟数,"why":"为什么必须回来"}；平常安静就写 null。已经成功调用 remind_me 的这一拍写 null，避免重复挂钟；闹钟、持续跟进和驱动力连发这一拍也写 null。`
     + DELTA_GUIDE + THOUGHT_GUIDE
     + '只引用本回合服务端给出的sourceId、prepared deliveryRef和真实artifactRef，不能自造收据；'
     + `只用已有真实结果修正数据，禁止再次执行已完成的工具或副作用。自主触发不是${names.owner}发来的消息。`;

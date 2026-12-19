@@ -107,10 +107,29 @@ class MemoryCardStore {
   }
 
   cards(coverage = this._coverageIndex()) {
+    // 循环外一次性读取 overrides 与 file-revisions 建索引，消除每张卡整读两份 JSONL 的 O(N²) 磁盘 I/O。
+    const overridesByKey = new Map();
+    for (const entry of this.humanOverrides()) {
+      overridesByKey.set(`${entry.cardType}\0${entry.periodKey}`, entry);
+    }
+    const automaticActors = new Set([
+      this.memoryPolicy.actors.automatic,
+      this.memoryPolicy.actors.materialize,
+    ]);
+    const trackedRevisions = new Set();
+    for (const entry of readJsonl(path.join(this.directory, 'file-revisions.jsonl'))) {
+      if (entry?.type === this.memoryPolicy.records.fileRevisionType && automaticActors.has(entry.actor)) {
+        trackedRevisions.add(`${entry.layer}\0${entry.periodKey}\0${entry.afterHash}`);
+      }
+    }
     return readMaterializedCards({
-      cardsFile: this.cardsFile, latestHumanOverride: (...args) => this.latestHumanOverride(...args),
-      directory: this.directory, memoryPolicy: this.memoryPolicy,
-      isTrackedAutomaticMarkdown: (...args) => this.isTrackedAutomaticMarkdown(...args),
+      cardsFile: this.cardsFile,
+      latestHumanOverride: (cardType, periodKey) => overridesByKey.get(`${cardType}\0${periodKey}`) || null,
+      directory: this.directory,
+      memoryPolicy: this.memoryPolicy,
+      isTrackedAutomaticMarkdown: (card, markdown) => Boolean(
+        markdown?.revision && trackedRevisions.has(`${card.cardType}\0${card.period.key}\0${markdown.revision}`),
+      ),
       log: (...args) => this.log(...args),
       recordCoverage: (event) => this.recordCoverage(event, coverage, { requirePendingMaterialization: true }),
     });

@@ -66,8 +66,7 @@ class InboxTransitions {
     const prior = this.journal.getState(id);
     const durableMessage = { ...preparedMessage };
     delete durableMessage._delivery;
-    this.journal.startInflight(id);
-    return this.journal.append({
+    const record = this.journal.append({
       state: 'group-queued',
       updateId: id,
       replay: Boolean(replay),
@@ -78,6 +77,8 @@ class InboxTransitions {
       ...(prior?.engineRecovery ? { engineRecovery: prior.engineRecovery } : {}),
       ...(prior?.engineAcks?.length ? { engineAcks: prior.engineAcks } : {}),
     });
+    this.journal.startInflight(id);
+    return record;
   }
 
   markDone(updateId) {

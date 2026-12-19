@@ -5,24 +5,57 @@ const { diagnosticError } = require('../../core/contracts/diagnostic-error.cjs')
 const { deployRoot, deployPath } = require('../../core/config/deploy-root.js');
 
 function createHeartbeatLink({ backend, config, env, ownerIds, memoryRuntimeRole, heartbeatClock,
-  heartbeatHooks, engineClosed, inMaintenance, log }) {
+  heartbeatHooks, engineClosed, inMaintenance, log, draftRecoveryBackoffMs = 30_000 }) {
   let heartbeat = null;
   let heartbeatFailure = null;
   let unpublishedDraftRecoveryStatus = { status: 'not_started' };
   let unpublishedDraftRecovery = Promise.resolve(unpublishedDraftRecoveryStatus);
   let draftRecoveryRunning = false, draftRecoveryPending = false;
+  let draftRecoveryFailures = 0, draftRecoveryNextAt = 0;
+  let draftRecoveryTimer = null;
+  function clearDraftRecoveryTimer() {
+    if (draftRecoveryTimer) { clearTimeout(draftRecoveryTimer); draftRecoveryTimer = null; }
+  }
   function requestDraftRecovery() {
     if (!heartbeat || engineClosed() || inMaintenance() || unpublishedDraftRecoveryStatus.status === 'reconciled') return;
     if (draftRecoveryRunning) { draftRecoveryPending = true; return; }
+    const now = heartbeatClock();
+    if (draftRecoveryNextAt > now) {
+      if (!draftRecoveryTimer && draftRecoveryBackoffMs > 0) {
+        draftRecoveryTimer = setTimeout(() => {
+          draftRecoveryTimer = null;
+          requestDraftRecovery();
+        }, Math.max(1, draftRecoveryNextAt - now));
+        draftRecoveryTimer.unref?.();
+      }
+      return;
+    }
+    clearDraftRecoveryTimer();
     draftRecoveryRunning = true; draftRecoveryPending = false;
     unpublishedDraftRecoveryStatus = { status: 'scanning' };
     unpublishedDraftRecovery = require('../../heartbeat/publication/heartbeat-unpublished-recovery').recoverUnpublishedDrafts(
       backend.history?.transcriptFile, heartbeat.publication, heartbeatClock, () => !engineClosed()).then(result => {
       unpublishedDraftRecoveryStatus = structuredClone(result);
       draftRecoveryRunning = false;
-      if (result.status === 'unavailable') {
+      if (result.status === 'reconciled') {
+        draftRecoveryFailures = 0;
+        draftRecoveryNextAt = 0;
+      } else if (result.status === 'unavailable') {
+        draftRecoveryFailures += 1;
+        const base = Math.max(0, Number(draftRecoveryBackoffMs) || 0);
+        const delay = base ? Math.min(300_000, base * (2 ** Math.min(draftRecoveryFailures - 1, 4))) : 0;
+        draftRecoveryNextAt = delay ? heartbeatClock() + delay : 0;
         try { log('[heartbeat] 未发布草稿核对暂时不可用，原历史保留。'); } catch (_) {}
-        if (draftRecoveryPending) requestDraftRecovery();
+        if (draftRecoveryPending) {
+          if (delay === 0) requestDraftRecovery();
+          else if (!draftRecoveryTimer) {
+            draftRecoveryTimer = setTimeout(() => {
+              draftRecoveryTimer = null;
+              requestDraftRecovery();
+            }, delay);
+            draftRecoveryTimer.unref?.();
+          }
+        }
       }
       return result;
     });
@@ -64,7 +97,7 @@ function createHeartbeatLink({ backend, config, env, ownerIds, memoryRuntimeRole
     requestDraftRecovery,
     beginMaintenance: () => heartbeat?.controller.beginMaintenance(),
     endMaintenance: () => heartbeat?.controller.endMaintenance?.(),
-    stop: () => heartbeat?.stop(),
+    stop: () => { clearDraftRecoveryTimer(); return heartbeat?.stop(); },
     getHeartbeatRuntime: () => heartbeat,
     getUnpublishedDraftRecovery: () => unpublishedDraftRecovery,
     getUnpublishedDraftRecoveryStatus: () => structuredClone(unpublishedDraftRecoveryStatus),

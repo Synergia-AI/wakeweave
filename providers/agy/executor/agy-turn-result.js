@@ -38,24 +38,67 @@ function usageForLog(acpUsage) {
 }
 
 /**
- * 客户端重试上游失败时可能已经输出了一部分文字和用量：
- *   ⚠ API error (attempt 1): UNAVAILABLE (code 503): No capacity available for model … on the server
- * 这样的行当 agent_message_chunk 流进正文。整行删掉（开头、中间都删；行首可有空白，⚠ 后可有变体选择符，
- * 后面的文字以 API error 开头即算），返回剥掉后的正文和被删的行。
+ * 客户端重试上游失败或内容过滤时可能把内部告警流进正文：
+ *   1. `⚠ API error (attempt 1): UNAVAILABLE ...`
+ *   2. `⚠ Your previous response was blocked by content safety filters: ...`
+ *      紧跟的引导行 `Please provide a response that complies with content ...` 与 `Retries remaining: N`
+ *   3. `⚠ agent executor error: ...` 及紧跟的 `Output retries exhausted after N attempts`
+ * 整行/整块剥掉并记入 removed，返回剥掉后的正文。行中转述（非行首 `⚠`）不误删。
  */
 const PROVIDER_RETRY_LINE_RE = /^[ \t]*\u26A0\uFE0F?[ \t]*API error\b.*$/i;
+const SAFETY_RETRY_HEAD_RE = /^[ \t]*\u26A0\uFE0F?[ \t]*Your previous response was blocked by content safety filters\b.*$/i;
+const EXECUTOR_ERROR_HEAD_RE = /^[ \t]*\u26A0\uFE0F?[ \t]*agent executor error\b.*$/i;
+const SAFETY_RETRY_FOLLOW_RE = /^[ \t]*(?:Please provide a response that complies with content (?:policies|safety guidelines)\b.*|Retries remaining:\s*\d+\.?|Output retries exhausted(?:\s+after\s+\d+\s+attempts)?\.?|The prompt could not be submitted\..*)$/i;
+
 function stripProviderRetryLines(text) {
   const value = String(text || '');
-  if (!value.includes('\u26A0')) return { text: value, removed: [] };
+  if (!value.includes('\u26A0')) return { text: value, removed: [], safetyBlockedCount: 0 };
   const removed = [];
   const kept = [];
+  let inWarningBlock = false;
+  let safetyBlockedCount = 0;
   for (const line of value.split('\n')) {
-    if (PROVIDER_RETRY_LINE_RE.test(line.replace(/\r$/, ''))) removed.push(line.trim());
-    else kept.push(line);
+    const clean = line.replace(/\r$/, '');
+    if (PROVIDER_RETRY_LINE_RE.test(clean)) {
+      removed.push(clean.trim());
+      inWarningBlock = false;
+      continue;
+    }
+    if (SAFETY_RETRY_HEAD_RE.test(clean)) {
+      removed.push(clean.trim());
+      safetyBlockedCount += 1;
+      inWarningBlock = true;
+      continue;
+    }
+    if (EXECUTOR_ERROR_HEAD_RE.test(clean)) {
+      removed.push(clean.trim());
+      if (/content safety filters|prompt could not be submitted|prohibited use policy/i.test(clean)) {
+        safetyBlockedCount += 1;
+      }
+      inWarningBlock = true;
+      continue;
+    }
+    if (inWarningBlock) {
+      if (!clean.trim()) {
+        inWarningBlock = false;
+        kept.push(line);
+        continue;
+      }
+      if (SAFETY_RETRY_FOLLOW_RE.test(clean)) {
+        removed.push(clean.trim());
+        continue;
+      }
+      inWarningBlock = false;
+    }
+    kept.push(line);
   }
-  if (!removed.length) return { text: value, removed };
+  if (!removed.length) return { text: value, removed, safetyBlockedCount: 0 };
   // 删行后开头留下的空行去掉，中间连着三个以上的换行收成两个
-  return { text: kept.join('\n').replace(/^\s*\n/, '').replace(/\n{3,}/g, '\n\n'), removed };
+  return {
+    text: kept.join('\n').replace(/^\s*\n/, '').replace(/\n{3,}/g, '\n\n').trimEnd(),
+    removed,
+    safetyBlockedCount,
+  };
 }
 
 module.exports = {

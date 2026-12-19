@@ -120,15 +120,23 @@ function createModelCommands({ config, privateUsers: PRIVATE_USERS, getEngine, t
     return models.filter((m) => !MODEL_LIST_EXCLUDE.some((p) => m.includes(p)));
   }
 
-  // 二级页：站上实时模型列表。gemini 系优先（换模型不换人格的家规），最多 12 个。
+  // 二级页：站上实时模型列表。不隐藏非特定系列模型，可选按配置优先排序，最多 12 个。
   async function renderModelPickMenu(target, stationKey, requestContext) {
     const res = await getEngine().listModels(stationKey, requestContext);
     if (!res.ok) return { error: res.error || '拉取模型列表失败' };
     const all = res.models;
-    const gemini = modelListFilter(all.filter((m) => /gemini/i.test(m)));
-    const shown = (gemini.length ? gemini : modelListFilter(all)).slice(0, 12);
-    if (!shown.length) return { error: '站上没有返回任何模型' };
+    const filtered = modelListFilter(all);
     const currentPreset = MODEL_PRESETS[stationKey]?.[target === 'group' ? 'group' : 'main'];
+    const preferRe = typeof config.modelListPreferPattern === 'string' && config.modelListPreferPattern
+      ? new RegExp(config.modelListPreferPattern, 'i') : null;
+    const ordered = filtered.slice().sort((a, b) => {
+      if (a === currentPreset) return -1;
+      if (b === currentPreset) return 1;
+      if (preferRe) return Number(preferRe.test(b)) - Number(preferRe.test(a));
+      return 0;
+    });
+    const shown = ordered.slice(0, 12);
+    if (!shown.length) return { error: '站上没有返回任何模型' };
     const version = createHash('sha256').update(JSON.stringify([target, stationKey, shown]))
       .digest('hex').slice(0, 20);
     modelPickState.set(`${target}|${stationKey}`, { version, target, stationKey, models: shown });
@@ -137,9 +145,9 @@ function createModelCommands({ config, privateUsers: PRIVATE_USERS, getEngine, t
       callback_data: `sm|pick|${version}|${i}`,
     }]));
     rows.push([{ text: '← 返回', callback_data: 'sm|menu' }]);
-    const note = gemini.length > 12
-      ? `（gemini 系共 ${gemini.length} 个，只显示前 12；更多可手打精确指定）`
-      : (!gemini.length ? '（站上没有 gemini 系模型，显示全部前 12 个）' : '');
+    const note = filtered.length > 12
+      ? `（可用共 ${filtered.length} 个，显示前 12；更多可手打精确指定）`
+      : '';
     return {
       text: [
         `${presetLabel(stationKey)} · 选${target === 'group' ? '群聊' : '主'}模型`,

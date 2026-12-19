@@ -6,8 +6,24 @@ const { encodeFrame } = require('../contracts/engine-jsonl.cjs');
 
 // A recoverable ask lives until the origin acknowledges the exact context.
 // Its reply and reconnect waiters are private to the daemon's RPC transport.
-function createAskReceipts({ recoverCommittedAsk, writeLine }) {
+function createAskReceipts({ recoverCommittedAsk, writeLine, maxEntries = 256, ttlMs = 10 * 60 * 1000, now = Date.now }) {
   const askResults = new Map();
+  const limit = Math.max(1, Number(maxEntries) || 256);
+  const ttl = Math.max(100, Number(ttlMs) || 10 * 60 * 1000);
+
+  function prune() {
+    const cutoff = now() - ttl;
+    for (const [id, entry] of askResults) {
+      if (entry.response && entry.completedAt <= cutoff && entry.waiters.size === 0) askResults.delete(id);
+    }
+    while (askResults.size > limit) {
+      let evicted = false;
+      for (const [id, entry] of askResults) {
+        if (entry.response && entry.waiters.size === 0) { askResults.delete(id); evicted = true; break; }
+      }
+      if (!evicted) break;
+    }
+  }
 
   function respond(socket, requestId, ok, extra = {}) {
     const response = { type: 'response', requestId, ok, ...extra };
@@ -15,15 +31,18 @@ function createAskReceipts({ recoverCommittedAsk, writeLine }) {
     const entry = askResults.get(requestId);
     if (entry) {
       entry.response = response;
+      entry.completedAt = now();
       for (const waiter of entry.waiters) {
         writeLine(waiter, line);
       }
       entry.waiters.clear();
     }
     writeLine(socket, line);
+    prune();
   }
 
   function recover(socket, msg) {
+    prune();
     const entry = askResults.get(msg.requestId);
     if (entry && entry.contextKey === JSON.stringify(msg.context || null)) {
       if (entry.response) writeLine(socket, encodeFrame(entry.response));
@@ -45,8 +64,10 @@ function createAskReceipts({ recoverCommittedAsk, writeLine }) {
   }
 
   function register(msg) {
+    prune();
     if (msg.recoverable === true && (msg.op || 'ask') === 'ask' && !askResults.has(msg.requestId)) {
-      askResults.set(msg.requestId, { contextKey: JSON.stringify(msg.context || null), response: null, waiters: new Set() });
+      askResults.set(msg.requestId, { contextKey: JSON.stringify(msg.context || null), response: null, completedAt: 0, waiters: new Set() });
+      prune();
     }
   }
 
@@ -54,7 +75,9 @@ function createAskReceipts({ recoverCommittedAsk, writeLine }) {
     for (const entry of askResults.values()) entry.waiters.delete(socket);
   }
 
-  return { respond, recover, acknowledge, register, forget };
+  function size() { return askResults.size; }
+
+  return { respond, recover, acknowledge, register, forget, size };
 }
 
 module.exports = { createAskReceipts };

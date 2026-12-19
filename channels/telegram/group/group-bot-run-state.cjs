@@ -59,6 +59,7 @@ function createGroupBotRunState({ privateUsers, openingMarks, groupWake, log }) 
     const had = get(chatId);
     if (!had) return;
     set(chatId, 0);
+    groupWake?.reset?.(chatId);
     const emoji = r.new_reaction.map(x => x?.emoji || x?.type).filter(Boolean).join('');
     log(`[reaction] owner 表情放行 chat=${chatId} emoji=${emoji} 连发计数 ${had} → 0`);
   }

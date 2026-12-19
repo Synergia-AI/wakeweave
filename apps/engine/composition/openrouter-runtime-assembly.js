@@ -3,6 +3,7 @@
 const { runtimeName } = require('../../../core/contracts/runtime-identity.cjs');
 
 const { activeProviderStateFor } = require('../../../providers/routing/active-provider-state.js');
+const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { createConversationHistory } = require('./conversation-history-composition.js');
@@ -126,7 +127,8 @@ function initializeOpenRouterClient(client, opts) {
   // 上游阈值未知，因此在唯一资源入口做 FIFO 限流，而不是让每个调用方各自猜。
   client.foldEndpointPermitPool = new AsyncPermitPool(foldEndpointMaxConcurrency);
   client.diaryDir = opts.diaryDir || null;
-  client.personaPath = opts.personaPath || path.join(os.homedir(), '.gemini', 'GEMINI.md');
+  const defaultPersona = path.join(os.homedir(), '.gemini', 'GEMINI.md');
+  client.personaPath = opts.personaPath || (fs.existsSync(defaultPersona) ? defaultPersona : null);
   Object.assign(client, readProviderRequestLimits(opts));
   client.log = opts.log || console.log;
   client.notify = opts.notify || (async () => {});

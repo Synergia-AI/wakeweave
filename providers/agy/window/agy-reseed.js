@@ -202,6 +202,10 @@ class AgyReseeder {
     const aborted = () => ex.stopped || task.controller.signal.aborted || ex.state.owner !== 'agy';
     try {
       task.phase = 'client';
+      // 换窗前先断开已有挂旧会话的 ACP 客户端，令旧 agy acp 及其 agy-tools-mcp-shim 随连接回收。
+      if (ex.toolsConfig?.enabled && ex.connection.client && (ex.connection.attachedSessionId || ex.state.sessionId)) {
+        await ex._disposeClient('换窗回收旧会话与工具子进程');
+      }
       const client = await withTimeout(ex._ensureClient(), ex.config.startTimeoutMs + 10000, '起 agy（换窗）');
       if (aborted()) throw ex._interruptedError();
       await this.reseed(client, input, rounds, task.why, task);
@@ -361,55 +365,64 @@ class AgyReseeder {
       }
     }
     if (task) task.phase = 'new-session';
+    const prevSessionId = ex.state.sessionId;
     let session;
+    let tokenRotated = false;
     try {
+      const mcpServers = await ex._mcpServers(input, { rotate: true, grace: true });
+      tokenRotated = Boolean(ex.toolBridge);
       session = await client.newSession({
         systemPromptAppend,
         modelId: wantModel,
-        mcpServers: await ex._mcpServers(input, { rotate: true }),
+        mcpServers,
       });
     } catch (error) {
+      if (tokenRotated) ex.toolBridge?.rollbackTokenRotation?.();
       // 会话建好了、只是切不到选中的模型：留着它当探测会话，下次先续接它看可用列表
       if (ex._isModelUnavailableError(error) && error.sessionId) this.probeSessionId = error.sessionId;
       throw error;
     }
-    ex._noteAvailable(session.availableModelIds);
-    ex._markModelAvailable(wantModel);
-    ex.connection.attachedSessionId = null;
-    if (signal?.aborted || ex.stopped) throw ex._interruptedError();
-    // 更早的原文：以 active 最早一轮为界从逐字档倒读，不整读文件；每读一块让一次事件循环
-    if (task) task.phase = 'read-transcript';
-    const older = ex.host?.history?.transcriptFile
-      ? await handoff.readOlderTurnsAsync({
-        transcriptFile: ex.host.history.transcriptFile,
-        beforeRound: rounds[0] || null,
-        tokenTarget: ex.config.rawTokenTarget,
-        estimateTokens,
-        renderRound: ex.renderRound,
-      }, { signal })
-      : { turns: [], stoppedBy: 'no-transcript' };
-    if (signal?.aborted || ex.stopped) throw ex._interruptedError();
-    const slow = slowBlocks(input);
-    const followupText = Object.values(slow).filter(Boolean).join('\n\n');
-    const pkg = handoff.buildHandoffPackage({
-      memorySnapshot: input.compiledMemory || null,
-      memoryText: memoryTextForHandoff(input),
-      followupText,
-      activeRounds: rounds,
-      olderTurns: older.turns || [],
-      renderRound: ex.renderRound,
-      estimateTokens,
-      rawTokenTarget: ex.config.rawTokenTarget,
-      at: new Date(ex.now()).toISOString(),
-    });
-    if (!pkg.ok) throw new AgyProtocolError(`交接包拼不出来：${pkg.reason}`, { code: 'AGY_HANDOFF_BUILD' });
-    // 超过单条上限就在轮与轮之间拆成几段，一段一段送，每段都要 end_turn、过截断自检才送下一段；每段各自的时限。
-    const segments = splitForPrompts(pkg.text, ex.config.maxPromptBytes - SEGMENT_OVERHEAD_BYTES);
-    const texts = segments.length === 1 ? [pkg.text] : segments.map((s, i) => handoffSegmentText(s, i, segments.length));
     let result = null;
+    let older;
+    let slow;
+    let pkg;
+    let texts;
     const usages = [];
-    if (task) task.phase = 'handoff';
     try {
+      ex._noteAvailable(session.availableModelIds);
+      ex._markModelAvailable(wantModel);
+      ex.connection.attachedSessionId = null;
+      if (signal?.aborted || ex.stopped) throw ex._interruptedError();
+      // 更早的原文：以 active 最早一轮为界从逐字档倒读，不整读文件；每读一块让一次事件循环
+      if (task) task.phase = 'read-transcript';
+      older = ex.host?.history?.transcriptFile
+        ? await handoff.readOlderTurnsAsync({
+          transcriptFile: ex.host.history.transcriptFile,
+          beforeRound: rounds[0] || null,
+          tokenTarget: ex.config.rawTokenTarget,
+          estimateTokens,
+          renderRound: ex.renderRound,
+        }, { signal })
+        : { turns: [], stoppedBy: 'no-transcript' };
+      if (signal?.aborted || ex.stopped) throw ex._interruptedError();
+      slow = slowBlocks(input);
+      const followupText = Object.values(slow).filter(Boolean).join('\n\n');
+      pkg = handoff.buildHandoffPackage({
+        memorySnapshot: input.compiledMemory || null,
+        memoryText: memoryTextForHandoff(input),
+        followupText,
+        activeRounds: rounds,
+        olderTurns: older.turns || [],
+        renderRound: ex.renderRound,
+        estimateTokens,
+        rawTokenTarget: ex.config.rawTokenTarget,
+        at: new Date(ex.now()).toISOString(),
+      });
+      if (!pkg.ok) throw new AgyProtocolError(`交接包拼不出来：${pkg.reason}`, { code: 'AGY_HANDOFF_BUILD' });
+      // 超过单条上限就在轮与轮之间拆成几段，一段一段送，每段都要 end_turn、过截断自检才送下一段；每段各自的时限。
+      const segments = splitForPrompts(pkg.text, ex.config.maxPromptBytes - SEGMENT_OVERHEAD_BYTES);
+      texts = segments.length === 1 ? [pkg.text] : segments.map((s, i) => handoffSegmentText(s, i, segments.length));
+      if (task) task.phase = 'handoff';
       for (let i = 0; i < texts.length; i += 1) {
         if (task) task.segment = { index: i + 1, total: texts.length };
         ({ result } = await ex._sendSegment(client, session.sessionId, texts[i], {
@@ -424,11 +437,14 @@ class AgyReseeder {
       }
       if (signal?.aborted || ex.stopped) throw ex._interruptedError();
     } catch (error) {
+      if (tokenRotated) ex.toolBridge?.rollbackTokenRotation?.();
       // 交接失败或被取消：这扇新窗作废（会话号清掉，下一次从头开窗）
       ex.connection.attachedSessionId = null;
       if (!ex.stopped) ex._save({ sessionId: null, cursor: null, dirty: true, dirtyReason: 'handoff-failed' });
       throw error;
     }
+    if (tokenRotated) ex.toolBridge?.commitTokenRotation?.();
+    if (prevSessionId && prevSessionId !== session.sessionId) client.forgetSession?.(prevSessionId);
     ex.connection.attachedSessionId = session.sessionId;
     if (Number.isFinite(Number(result.contextSize))) ex.lastContextSize = Number(result.contextSize);
     const slowHashes = handoff.diffDynamicBlocks({ blocks: slow }).hashes;

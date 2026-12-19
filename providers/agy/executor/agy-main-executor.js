@@ -353,10 +353,10 @@ class AgyMainExecutor {
     });
   }
 
-  async _mcpServers(input, { rotate = false } = {}) {
+  async _mcpServers(input, { rotate = false, grace = false } = {}) {
     if (!this.toolBridge) return this.mcpServersHook(input) || [];
     if (this.stopped) throw this._interruptedError();
-    if (rotate) this.toolBridge.rotateToken(); // 每开一扇新窗换一个令牌，旧窗的 shim 立刻进不来
+    if (rotate) this.toolBridge.rotateToken({ grace }); // 换窗时 grace=true 保留旧令牌至交接提交
     await this.toolBridge.start();
     const t = this.toolsConfig;
     return [{ name: t.serverName, command: t.nodePath, args: [t.shimPath], env: this.toolBridge.envFor() }];

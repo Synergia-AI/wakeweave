@@ -177,7 +177,7 @@ class SemanticMemoryStore {
       throw new Error(`${path.basename(filePath)} record 缺少 ${idField}`);
     }
     if (filePath === this.paths.projections) {
-      return this.journals.appendUniqueProjections(candidates, () => this.resolved.invalidate());
+      return this.journals.appendUniqueProjections(candidates, () => this.resolved.invalidateResolvedState());
     }
     const index = this._journalIndex(filePath, idField);
     const semanticType = this.resolved.journalType(filePath);
@@ -412,6 +412,19 @@ class SemanticMemoryStore {
   claims({ applyPatches = true } = {}) {
     if (applyPatches) return this.resolvedState().claims;
     return this.journals.latestRecords(this.paths.claims, 'claimId');
+  }
+
+  // 流式按 packetId 筛选 claims，若已有新鲜缓存则直接用，冷态不将整份 claims.jsonl 常驻进内存。
+  claimsForPacket(packetId) {
+    const target = String(packetId || '');
+    if (!target) return [];
+    const { latest } = this.journals.latestUncached(
+      this.paths.claims,
+      'claimId',
+      null,
+      (claim) => String(claim?.packetId || '') === target,
+    );
+    return [...latest.values()];
   }
 
   events({ applyPatches = true } = {}) {

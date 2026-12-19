@@ -96,7 +96,9 @@ function createHttpService(settings, fetchImpl, identity) {
     },
     receipt(id, body) {
       if (!Number.isInteger(id) || id <= 0) throw new TypeError('无效召回编号');
-      return send('POST', '/api/recall-traces/' + id + '/receipts', { body, timeoutMs: 750 });
+      const configured = Number(settings.receiptTimeoutMs);
+      const receiptTimeoutMs = Number.isFinite(configured) && configured > 0 ? configured : (settings.internal ? 4000 : 750);
+      return send('POST', '/api/recall-traces/' + id + '/receipts', { body, timeoutMs: receiptTimeoutMs });
     },
     async remember(body, { context, heartbeat, log = console.log }) {
       let result;

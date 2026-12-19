@@ -46,12 +46,14 @@ async function passwordMatches(record, password) {
   return matches(record.hash, actual);
 }
 
-function createAuth({ directory, now, setupCode }) {
+function createAuth({ directory, now, setupCode, logError = () => {} }) {
   const authFile = path.join(directory, 'auth.json');
   const codeFile = path.join(directory, 'setup-code');
   const guestKey = randomBytes(32);
   const attempts = new Map();
   const sharedAttempt = { failures: 0, until: 0, pending: false };
+  const claimAttempts = new Map();
+  const sharedClaimAttempt = { failures: 0, until: 0 };
   let nextAttemptSweep = 0;
   let parallelLogins = 0;
   let state = readJson(authFile, { password: null, sessions: {} });
@@ -135,10 +137,23 @@ function createAuth({ directory, now, setupCode }) {
     if (time - persistedAt >= renewalInterval) flush();
   }
 
-  function claim({ code: supplied }, response, secure) {
-    if (state.password || !code || codeExpires <= now() || !matches(code, supplied)) {
+  function claim({ code: supplied }, response, secure, address = 'unknown') {
+    const time = now();
+    const key = String(address || 'unknown');
+    const entry = claimAttempts.get(key) ?? (claimAttempts.size < maxAttemptSources
+      ? { failures: 0, until: 0 } : sharedClaimAttempt);
+    if (entry.until > time) {
+      throw new ConsoleError('rate_limited', { details: { retryAfterSec: Math.max(1, Math.ceil((entry.until - time) / 1000)) } });
+    }
+    if (state.password || !code || codeExpires <= time || !matches(code, supplied)) {
+      entry.failures++;
+      if (entry.failures >= 3) entry.until = time + 1000 * 2 ** Math.min(entry.failures - 2, 9);
+      if (entry !== sharedClaimAttempt) claimAttempts.set(key, entry);
+      logError(`[console-auth] setup claim rejected source=${key} failures=${entry.failures}`);
       throw new ConsoleError('forbidden');
     }
+    if (entry === sharedClaimAttempt) Object.assign(sharedClaimAttempt, { failures: 0, until: 0 });
+    else claimAttempts.delete(key);
     // 先落盘作废。即使随后创建会话失败，重启也只会生成新码。
     writeText(codeFile, '');
     code = '';

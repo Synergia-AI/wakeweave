@@ -154,12 +154,64 @@ async function runFfmpegTile(input, { timeout, maxBuffer }) {
   return { ...result, frameCount: indices.length || STICKER_FRAMES };
 }
 
-function runMediaTool(command, args, input, { timeout, maxBuffer }) {
+const SAFE_MEDIA_ENV_KEYS = Object.freeze([
+  'PATH', 'HOME', 'TMPDIR', 'TEMP', 'TMP', 'LANG', 'LC_ALL', 'TZ',
+  'LD_LIBRARY_PATH', 'DYLD_LIBRARY_PATH', 'FONTCONFIG_FILE', 'FONTCONFIG_PATH',
+]);
+const MAX_CONCURRENT_MEDIA_TOOLS = 2;
+const MAX_TEXT_PREVIEW_BYTES = 256 * 1024;
+let activeMediaTools = 0;
+const mediaToolWaiters = [];
+
+function sanitizedMediaEnv(baseEnv = process.env) {
+  const clean = {};
+  for (const key of SAFE_MEDIA_ENV_KEYS) {
+    if (typeof baseEnv?.[key] === 'string' && baseEnv[key]) clean[key] = baseEnv[key];
+  }
+  return clean;
+}
+
+function acquireMediaSlot() {
+  if (activeMediaTools < MAX_CONCURRENT_MEDIA_TOOLS) {
+    activeMediaTools += 1;
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => mediaToolWaiters.push(resolve));
+}
+
+function releaseMediaSlot() {
+  const next = mediaToolWaiters.shift();
+  if (next) next();
+  else activeMediaTools = Math.max(0, activeMediaTools - 1);
+}
+
+function readBoundedPrefix(filePath, maxBytes = MAX_TEXT_PREVIEW_BYTES) {
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    const size = fs.fstatSync(fd).size;
+    const len = Math.min(size, Math.max(1, maxBytes));
+    const buf = Buffer.alloc(len);
+    const read = len > 0 ? fs.readSync(fd, buf, 0, len, 0) : 0;
+    return { buffer: buf.subarray(0, read), truncated: size > read };
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+async function runMediaTool(command, args, input, { timeout, maxBuffer }) {
+  await acquireMediaSlot();
+  let slotReleased = false;
+  const releaseOnce = () => {
+    if (slotReleased) return;
+    slotReleased = true;
+    releaseMediaSlot();
+  };
   return new Promise((resolve) => {
     let child;
     try {
-      child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+      child = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'], env: sanitizedMediaEnv() });
     } catch (error) {
+      releaseOnce();
       resolve({ error });
       return;
     }
@@ -167,18 +219,31 @@ function runMediaTool(command, args, input, { timeout, maxBuffer }) {
     let stdoutBytes = 0;
     let stderrBytes = 0;
     let settled = false;
-    const finish = (result) => {
+    let killTimer = null;
+    const finish = (result, releaseNow = true) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      if (releaseNow) {
+        if (killTimer) clearTimeout(killTimer);
+        releaseOnce();
+      }
       resolve(result);
     };
     const stop = (error) => {
       try { child.kill('SIGTERM'); } catch (_) {}
-      finish({ error });
+      // 等子进程真正退出或 2 秒后升级 SIGKILL 再释放并发槽，避免僵尸子进程叠加吃内存。
+      if (!killTimer) {
+        killTimer = setTimeout(() => {
+          try { child.kill('SIGKILL'); } catch (_) {}
+          releaseOnce();
+        }, 2000);
+        killTimer.unref?.();
+      }
+      finish({ error }, false);
     };
     const timer = setTimeout(() => stop(Object.assign(new Error(`${command} timed out`), { code: 'ETIMEDOUT' })), timeout);
-    child.on('error', (error) => finish({ error }));
+    child.on('error', (error) => finish({ error }, true));
     child.stdout.on('data', (chunk) => {
       stdoutBytes += chunk.length;
       if (stdoutBytes > maxBuffer) { stop(new Error(`${command} stdout maxBuffer exceeded`)); return; }
@@ -190,7 +255,11 @@ function runMediaTool(command, args, input, { timeout, maxBuffer }) {
     });
     // ffmpeg 提前退出时写 stdin 会 EPIPE；成败只看退出码和输出，这里不能让它变成未捕获异常。
     child.stdin.on('error', () => {});
-    child.on('close', (status) => finish({ status, stdout: Buffer.concat(stdout) }));
+    child.on('close', (status) => {
+      if (killTimer) clearTimeout(killTimer);
+      releaseOnce();
+      finish({ status, stdout: Buffer.concat(stdout) }, true);
+    });
     child.stdin.end(input);
   });
 }
@@ -277,12 +346,14 @@ function extractTextPreview(filePath, {
 
   try {
     if (TEXT_MIME_RE.test(String(mimeType || '')) || TEXT_EXTENSIONS.has(extension)) {
-      const buffer = fs.readFileSync(filePath);
+      const { buffer, truncated } = readBoundedPrefix(filePath, MAX_TEXT_PREVIEW_BYTES);
       if (!looksLikeText(buffer)) {
         return { text: '', status: 'binary' };
       }
+      const raw = buffer.toString('utf8');
+      const preview = truncatePreview(raw, maxPreviewChars);
       return {
-        text: truncatePreview(buffer.toString('utf8'), maxPreviewChars),
+        text: truncated && !preview.endsWith('[预览已截断]') ? `${preview}\n\n[预览已截断]` : preview,
         status: 'ok',
       };
     }
@@ -293,6 +364,7 @@ function extractTextPreview(filePath, {
         ['-convert', 'txt', '-stdout', filePath],
         {
           encoding: 'utf8',
+          env: sanitizedMediaEnv(),
           timeout: 10000,
           maxBuffer: Math.max(1024 * 1024, maxPreviewChars * 8),
         },
@@ -324,4 +396,4 @@ function deterministicAttachmentPath(cacheDir, message, ref, index, suffix = '')
   return path.join(cacheDir, `${chatId}-${messageId}-${identity}${suffix}`);
 }
 
-module.exports = { ensurePrivateDir, extensionFor, sanitizeFileName, findCachedAttachment, stickerImagePayload, loadWithStickerPreview, extractTextPreview, deterministicAttachmentPath };
+module.exports = { ensurePrivateDir, extensionFor, sanitizeFileName, findCachedAttachment, stickerImagePayload, loadWithStickerPreview, extractTextPreview, deterministicAttachmentPath, sanitizedMediaEnv, runMediaTool };

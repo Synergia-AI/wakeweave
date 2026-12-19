@@ -83,13 +83,20 @@ function createBridgeAdminCommands({ directory, PRIVATE_USERS, config, env, getE
       const base = String(env.NEWAPI_URL || '').replace(/\/$/, '');
       if (base) {
         const startedAt = Date.now();
-        const res = await fetch(`${base}/v1/models`, {
+        const { currentModelOutbound } = require('../../../core/transport/model-outbound.js');
+        const res = await currentModelOutbound().request(`${base}/v1/models`, {
           headers: { Authorization: `Bearer ${env.NEWAPI_KEY}` },
           signal: AbortSignal.timeout(8000),
         });
         parts.push(`渠道连通：${res.ok ? '✅' : '⚠️'} HTTP ${res.status}（${Date.now() - startedAt}ms）`);
       } else {
-        parts.push('渠道连通：未配置 NEWAPI_URL');
+        const described = typeof getEngine().describeModels === 'function' ? await getEngine().describeModels().catch(() => null) : null;
+        const stations = described?.stations ? Object.keys(described.stations) : [];
+        if (stations.length) {
+          parts.push(`渠道连通：已接入站库（${stations.join('、')}）`);
+        } else {
+          parts.push('渠道连通：未配置 NEWAPI_URL');
+        }
       }
     } catch (error) {
       parts.push(`渠道连通：❌ ${diagnosticError(error)}`);

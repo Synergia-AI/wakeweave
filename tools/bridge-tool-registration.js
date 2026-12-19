@@ -39,11 +39,12 @@ function resolveFilePolicy(opts, { agentWorkspaceRoots, usageLogFile, log }) {
   // entire bridge checkout.
   const fileConfig = (opts.toolPolicy === undefined || opts.searchCodeCwd === undefined) ? readToolPolicyConfig() : {};
   const policyConfig = opts.toolPolicy ?? fileConfig.toolPolicy ?? {};
+  const deployPaths = requireDeploySection('paths');
   const localRoot = agentWorkspaceRoots[0];
-  const localDefaults = !fs.existsSync(requireDeploySection('paths').toolDeploymentPresence) && localRoot ? {
-    worksDir: localRoot,
-    backupDir: path.join(usageLogFile ? path.dirname(usageLogFile) : localRoot, runtimeName('writeBackupsDir')),
-    trashDir: path.join(usageLogFile ? path.dirname(usageLogFile) : localRoot, runtimeName('trashDir')),
+  const localDefaults = !fs.existsSync(deployPaths.toolDeploymentPresence) ? {
+    worksDir: deployPaths.worksDir,
+    backupDir: path.join(usageLogFile ? path.dirname(usageLogFile) : (localRoot || deployPaths.worksDir), runtimeName('writeBackupsDir')),
+    trashDir: path.join(usageLogFile ? path.dirname(usageLogFile) : (localRoot || deployPaths.worksDir), runtimeName('trashDir')),
   } : {};
   return {
     searchCodeCwd: opts.searchCodeCwd ?? fileConfig.searchCodeCwd,
@@ -95,12 +96,19 @@ function registerBridgeTools(opts, {
   const hubBase = memoryService.base;
   const { searchCodeCwd, toolPolicy } = resolveFilePolicy(opts, { agentWorkspaceRoots, usageLogFile, log: onDiagnostic });
   const tools = [buildReadFileTool(readFileRoots, toolPolicy), buildWriteDiaryTool(diaryDir, memoryPolicy)];
+  const searchPrefix = String(requireDeploySection('endpoints')?.webSearchPrefix || '');
+  const webSearchConfigured = (() => {
+    try {
+      const host = new URL(searchPrefix).hostname.toLowerCase();
+      return Boolean(host) && host !== 'invalid' && !host.endsWith('.invalid');
+    } catch (_) { return false; }
+  })();
   const agentTools = [
     buildWriteFileTool(agentWorkspaceRoots, toolPolicy),
     buildRunCommandTool(agentWorkspaceRoots, toolPolicy),
     buildMoveToTrashTool(toolPolicy),
     buildWebFetchTool(),
-    buildWebSearchTool(),
+    ...(webSearchConfigured ? [buildWebSearchTool()] : []),
     ...(toolResultLedger ? [buildLookupToolResultTool(toolResultLedger)] : []),
   ];
   tools.push(buildLookupVerifiedMemoryTool(lookupVerified));

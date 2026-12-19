@@ -137,6 +137,7 @@ const providerStations = Object.freeze([
     url: chatUrl,
     model: (config) => config.commandcodeModel || 'deepseek/deepseek-v4.1-flash',
     foldModel: (config) => config.commandcodeFoldModel || 'deepseek/deepseek-v4.1-flash',
+    extraBody: () => ({}),
   },
   // 独立聊天站复用 Go 凭据，不改变 opencode 后台链的模型或请求头。
   {
@@ -159,6 +160,7 @@ const providerStations = Object.freeze([
     url: chatUrl,
     model: (config) => config.zhipuModel || 'glm-5.3-flash',
     foldModel: (config) => config.zhipuFoldModel || 'glm-5.3-flash',
+    extraBody: () => ({}),
   },
   // 向兜底继续降级前，可先使用按次计费的后台渠道。使用独立后台配置，避免与对话混用账目。
   {
@@ -169,6 +171,7 @@ const providerStations = Object.freeze([
     url: v1ChatUrl,
     model: () => '[次]deepseek-v4.1-flash',
     foldModel: () => '[次]deepseek-v4.1-flash',
+    extraBody: () => ({}),
   },
   // 备用站（按日签到赠额度）：只做后台折叠链的最后一档备用。
   // 实测 deepseek-v4.1 不报 content_filter，但会软化敏感原词、
@@ -181,6 +184,7 @@ const providerStations = Object.freeze([
     url: chatUrl,
     model: () => 'deepseek-v4.1',
     foldModel: () => 'deepseek-v4.1',
+    extraBody: () => ({}),
   },
   // 后台四站共用一份定义，供折叠链、核验链、状态卡与事件卡使用。
   ...backgroundProviderStations,

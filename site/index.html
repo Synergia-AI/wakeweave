@@ -98,14 +98,18 @@
   set -e
   printf &#39;Release tag: &#39;
   read -r TAG || exit 1
-  test -n &quot;$TAG&quot; || exit 1
+  case &quot;$TAG&quot; in
+    v[0-9]*)
+      case &quot;$TAG&quot; in *[!A-Za-z0-9._+-]*) echo &#39;Invalid release tag&#39; &gt;&amp;2; exit 1 ;; esac ;;
+    *) echo &#39;Invalid release tag&#39; &gt;&amp;2; exit 1 ;;
+  esac
   RELEASE_REPO=$(node -p &#39;new URL(require(&quot;./release/public/release.json&quot;).repositories.agent).pathname.slice(1)&#39;) || exit 1
   ASSET_DIR=$(mktemp -d &quot;${TMPDIR:-/tmp}/release.XXXXXXXX&quot;) || exit 1
   trap &#39;rm -f &quot;$ASSET_DIR/install.sh&quot; &quot;$ASSET_DIR/source.tar.gz&quot; &quot;$ASSET_DIR/SHA256SUMS&quot;; rmdir &quot;$ASSET_DIR&quot;&#39; 0
   gh release download &quot;$TAG&quot; --repo &quot;$RELEASE_REPO&quot; --dir &quot;$ASSET_DIR&quot; -p install.sh -p source.tar.gz -p SHA256SUMS || exit 1
   cd &quot;$ASSET_DIR&quot; || exit 1
   for asset in install.sh source.tar.gz SHA256SUMS; do
-    gh attestation verify &quot;$asset&quot; --repo &quot;$RELEASE_REPO&quot; || exit 1
+    gh attestation verify &quot;$asset&quot; --repo &quot;$RELEASE_REPO&quot; --source-ref &quot;refs/tags/$TAG&quot; --signer-workflow &quot;$RELEASE_REPO/.github/workflows/release.yml&quot; || exit 1
   done
   verified=$(python3 -I - &lt;&lt;&#39;PYTHON&#39;
 import hashlib, pathlib, sys
@@ -126,7 +130,7 @@ PYTHON
   printf &#39;%s\n&#39; &quot;$ASSET_DIR&quot;
 )</code></pre>
         </details>
-        <p>首次安装最新版本需要 Docker、Compose v2、curl 和 Python 3.9+。用同一版本的可信摘要替换下方占位值后，再运行整段命令。任何一步报错就停止。</p>
+        <p>首次安装最新版本需要 Docker、Compose v2、curl、OpenSSL 和 Python 3.9+。用同一版本的可信摘要替换下方占位值后，再运行整段命令。任何一步报错就停止。</p>
         <pre><code>(
   install_sha256=&#39;paste-the-trusted-installer-sha256&#39;
   hex=$(printf &#39;%s&#39; &quot;$install_sha256&quot; | LC_ALL=C tr -cd &#39;0-9a-fA-F&#39;) || exit 1

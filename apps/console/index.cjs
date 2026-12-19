@@ -52,7 +52,7 @@ function start() {
     person: runtimeName('agentKey'), owner: runtimeName('ownerKey'),
   }) : undefined;
   const address = consoleAddress(config);
-  if (address.remote && config.publicOrigin === undefined) {
+  if (address.remote && config.publicOrigin === undefined && !config.localOnly) {
     console.warn('控制台档案允许远程监听，但尚未设置 deployProfile.console.publicOrigin。请填写浏览器使用的完整 HTTP(S) 来源（含非默认端口），然后重启控制台。');
     console.warn('The console profile allows remote listening and has no deployProfile.console.publicOrigin. Set it to the full HTTP(S) origin used by your browser (include any non-default port), then restart the console.');
   }

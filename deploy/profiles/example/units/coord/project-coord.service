@@ -9,7 +9,7 @@ Type=simple
 User=coord
 Group=coord
 WorkingDirectory=/srv/example/coord
-Environment=COORD_DB=/srv/example/coord.db
+Environment=COORD_DB=/srv/example/coord/coord.db
 Environment=COORD_TOKEN_FILE=/srv/example/token
 Environment=COORD_PORT=8430
 Environment=NODE_OPTIONS=--no-warnings=ExperimentalWarning
@@ -23,6 +23,8 @@ SyslogIdentifier=project-coord
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
+UMask=0077
+LimitCORE=0
 ReadWritePaths=/srv/example/coord
 ReadOnlyPaths=/srv/example/shared /srv/example/project-coord
 [Install]

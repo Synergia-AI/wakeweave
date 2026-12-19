@@ -114,7 +114,7 @@ function acquireLock(paths, txId) {
   const dir = path.dirname(paths.lock), prefix = path.basename(paths.lock) + '.ticket-';
   fs.mkdirSync(dir, { recursive: true });
   const token = crypto.randomUUID(), identity = process.pid + '-' + token;
-  const own = prefix + identity + '.lock'; // Same Syncthing exclusion as downtime.lock.
+  const own = prefix + identity + '.lock'; // Same sync exclusion as downtime.lock.
   const ticket = path.join(dir, own);
   const busy = () => new DowntimeError('另一个控制事务正在进行，或旧锁归属待核对', { code: 'busy' });
   const remove = file => { try { fs.unlinkSync(file); } catch (e) { if (e.code !== 'ENOENT') throw e; } };

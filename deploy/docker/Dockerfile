@@ -4,7 +4,7 @@ FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe6407
 WORKDIR /app
 ENV AGENT_DEPLOY_ROOT=/data
 COPY . .
-RUN node apps/scripts/export/verify-agent-public.cjs \
+RUN node apps/scripts/export/verify-agent-public.cjs --strict-files \
     && AGENT_DEPLOY_PROFILE=example node deploy/install-profile \
     && install -d -m 0700 -o node -g node /data /run/wakeweave \
       "$AGENT_DEPLOY_ROOT/memory" "$AGENT_DEPLOY_ROOT/memory/folds" \

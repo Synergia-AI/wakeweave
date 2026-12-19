@@ -9,16 +9,20 @@ const { lockName, verifyPublicLock } = require('./agent-public-lock.cjs');
 const { scanWorkingNames, workingName } = require('./check-release-names.cjs');
 const { releaseRepositories, checkRepositoryGuides } = require('./release-repositories.cjs');
 
-function verifyTag(root) {
-  // 只在打包器解出的干净归档中要求集合完全相等，开发检出允许存在生成物。
+function verifyExactFiles(root) {
   const lock = JSON.parse(fs.readFileSync(path.join(root, lockName), 'utf8'));
   const expected = new Set([lockName, ...lock.files.map(entry => entry.path)]);
   for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
     if (entry.isDirectory()) continue;
     const file = path.relative(root, path.join(entry.parentPath, entry.name));
-    if (!entry.isFile() || !expected.delete(file)) throw new Error(`标签归档含发行锁未登记的文件：${file}`);
+    if (!entry.isFile() || !expected.delete(file)) throw new Error(`归档含发行锁未登记的文件：${file}`);
   }
-  if (expected.size) throw new Error('标签归档缺少锁定文件');
+  if (expected.size) throw new Error('归档缺少锁定文件');
+}
+
+function verifyTag(root) {
+  // 只在打包器解出的干净归档中要求集合完全相等，开发检出允许存在生成物。
+  verifyExactFiles(root);
 
   const release = JSON.parse(fs.readFileSync(path.join(root, 'release/public/release.json'), 'utf8'));
   if (workingName.test(JSON.stringify(release)) || scanWorkingNames(root).hits.length) {
@@ -46,13 +50,32 @@ function verifyTag(root) {
       || !script.includes(`    if [ -z "$release_url$git_url" ]; then release_url='${release.releaseArchiveUrl}'; fi\n`)) {
     throw new Error('安装器默认地址与主仓发行参数不一致');
   }
+  const sigUrl = String(release.releaseSignatureUrl || '');
+  const sigKey = String(release.releaseSigningPublicKey || '').trim();
+  if (Boolean(sigUrl) !== Boolean(sigKey)) {
+    throw new Error('release.json 签名地址与签名公钥必须成对配置');
+  }
+  if (!script.includes(`    release_signature_url='${sigUrl}'\n`)) {
+    throw new Error('安装器签名地址与 release.json 不一致');
+  }
+  if (sigKey) {
+    const keyBlock = `    release_signing_public_key='${sigKey}'\n`;
+    if (!script.includes(keyBlock)) {
+      throw new Error('安装器签名公钥与 release.json 不一致');
+    }
+  } else if (!script.includes("    release_signing_public_key=''\n")) {
+    throw new Error('安装器签名公钥未清空，与 release.json 不一致');
+  }
 }
 
 try {
-  const tag = process.argv[2] === '--tag';
-  const root = tag ? process.argv[3] : codeRoot();
+  const mode = process.argv[2];
+  const tag = mode === '--tag';
+  const strictFiles = mode === '--strict-files';
+  const root = (tag || strictFiles) && process.argv[3] ? process.argv[3] : codeRoot();
   const count = verifyPublicLock(root);
   if (tag) verifyTag(root);
+  else if (strictFiles) verifyExactFiles(root);
   console.log(`公开快照字节、大小和权限验证通过，共 ${count} 份锁定文件`);
 } catch (error) {
   console.error(error.message);

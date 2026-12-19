@@ -60,6 +60,7 @@ function readProviderTopology(opts) {
       stationLabel: String(provider.stationLabel || provider.stationKey || provider.name || `provider-${index + 1}`),
       apiKey: String(provider.apiKey || ''),
       extraHeaders: { ...provider.extraHeaders },
+      ...(provider.extraBody && typeof provider.extraBody === 'object' ? { extraBody: { ...provider.extraBody } } : {}),
       url: String(provider.url || OPENROUTER_URL),
       model: String(provider.model || opts.model || 'google/gemini-3.5-flash'),
       foldModel: String(provider.foldModel || opts.foldModel || provider.model || opts.model || 'google/gemini-3.5-flash'),

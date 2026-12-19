@@ -7,6 +7,7 @@ const { isQuotaExhausted, stationForUrl } = require('./helper-quota-store.js');
 const { backgroundChainTiers } = require('../routing/background-stations.js');
 const { providerResponseError } = require('../openai-compatible/provider-http-diagnostics.js');
 const { requestSignal } = require('../../core/transport/worker-stop.js');
+const { currentModelOutbound } = require('../../core/transport/model-outbound.js');
 
 const SAFETY_FINISH = new Set(['content_filter', 'safety', 'blocklist', 'prohibited_content', 'recitation']);
 
@@ -20,6 +21,8 @@ function createStatusCardProvider({ env, config, session, log, stationLog, share
 
   async function generate(messages, { quotaStore = null, fetchImpl = request, signal } = {}) {
     signal?.throwIfAborted();
+    const outbound = currentModelOutbound();
+    const doRequest = fetchImpl || ((url, init) => outbound.request(url, init));
     let lastError = null, badOutput = false;
     for (const tier of tiers) {
       let quota; let station;
@@ -32,7 +35,7 @@ function createStatusCardProvider({ env, config, session, log, stationLog, share
           error.code = 'HELPER_QUOTA_WAIT'; error.retryAt = admission.until;
           throw error;
         }
-        const res = await fetchImpl(tier.url, backgroundFetchInit({
+        const res = await doRequest(tier.url, backgroundFetchInit({
           method: 'POST',
           headers: { Authorization: `Bearer ${tier.key}`, 'Content-Type': 'application/json', ...tier.extraHeaders },
           body: JSON.stringify({ model: tier.model, messages, max_tokens: 6000, ...tier.extra }),
@@ -40,14 +43,14 @@ function createStatusCardProvider({ env, config, session, log, stationLog, share
         }, 60_000));
         // 先按 HTTP 结果选择读法。错误响应的正文只补充诊断，空正文也须保留状态码。
         const data = res.ok
-          ? await res.json().catch((cause) => {
+          ? await outbound.readJson(res).catch((cause) => {
             if (!(cause instanceof SyntaxError)) throw cause;
             const error = providerResponseError({ station: tier.name, status: res.status,
               message: '状态卡响应不是合法 JSON', cause });
             error.code = 'STATUS_RESPONSE_NON_JSON';
             throw error;
           })
-          : await res.json().catch(() => null);
+          : await outbound.readJson(res).catch(() => null);
         signal?.throwIfAborted();
         if (!res.ok || data?.error) {
           throw providerResponseError({ station: tier.name, status: res.status,

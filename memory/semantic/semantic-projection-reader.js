@@ -22,9 +22,16 @@ class SemanticProjectionReader {
     const raw = this.journals.readProjectionAt(location, index.signature);
     if (String(raw.projectionId) !== id) throw new Error('projection 索引与日志不一致');
     if (!raw) return null;
-    const claims = this.journals.index(this.paths.claims, 'claimId');
-    const events = this.journals.index(this.paths.events, 'eventId');
-    const patches = this.journals.index(this.paths.patches, 'patchId');
+    // 与 projectionsForPeriods 保持一致：已有缓存直接复用，冷态仅按引用 ID 流式读取，
+    // 不把整份 claims.jsonl / events.jsonl 拖进 _journalIndexes 常驻。
+    const patches = this.journals.latestUncached(this.paths.patches, 'patchId');
+    const wanted = new Set();
+    collectStrings(raw, wanted);
+    for (const patch of patches.latest.values()) collectStrings(patch, wanted);
+    const events = this.journals.latestUncached(this.paths.events, 'eventId', wanted);
+    const wantedClaims = new Set(wanted);
+    for (const event of events.latest.values()) collectStrings(event, wantedClaims);
+    const claims = this.journals.latestUncached(this.paths.claims, 'claimId', wantedClaims);
     return resolveSemanticState({
       claims: [...claims.latest.values()],
       events: [...events.latest.values()],

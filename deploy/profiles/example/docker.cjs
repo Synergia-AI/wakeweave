@@ -24,6 +24,7 @@ module.exports = {
       allowRemote: true,
       ...(process.env.CONSOLE_PORT && { port: Number(process.env.CONSOLE_PORT) }),
       publicOrigin,
+      localOnly: !domain,
       trustedProxies: domain && proxy ? [proxy] : [],
       telegramApiBase,
       engine: { adapter: 'supervisor', socketPath: process.env.CONSOLE_SUPERVISOR_SOCKET },

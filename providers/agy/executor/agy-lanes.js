@@ -28,7 +28,7 @@ function laneOf(input) {
   return 'dm';
 }
 
-/** 心跳这一拍的种类：闹钟/追妻、手动醒来、炽欲连发、普通拍。 */
+/** 心跳这一拍的种类：闹钟/持续跟进、手动醒来、驱动力连发、普通拍。 */
 function heartbeatKind(runtime) {
   if (!runtime) return null;
   if (runtime.burst) return 'burst';
@@ -114,7 +114,7 @@ function turnEligibility(input, gate) {
 
 /**
  * 心跳这一拍能不能交给 agy：私聊是 agy、心跳车道选了 agy、车道没暂停、工具接上了（心跳要靠工具写作品发信）、
- * 合约是心跳那份、不是返工轮、不在额度冷却、不在拥挤暂缓。炽欲连发缺省走 API；
+ * 合约是心跳那份、不是返工轮、不在额度冷却、不在拥挤暂缓。驱动力连发缺省走 API；
  * 起 agyMain.heartbeat.burst 开着时，连发拍按上面同样的条件交给 agy（关着时原因仍是 'heartbeat-burst'，和以前逐字一样）。
  * 模型不可用、窗太小这两条和私聊一样，在 _firstDraftInner 里判。
  */

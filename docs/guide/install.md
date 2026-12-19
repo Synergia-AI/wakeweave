@@ -3,7 +3,7 @@
 
 [English](install.en.md)
 
-先安装 Python 3.9 或更新版本。准备一台安装了 Docker Engine 和 Compose v2 插件的 Linux 服务器，或一台已启动 Docker Desktop 的 Mac。向导需要你的 Telegram bot token、Telegram 数字编号，以及至少一个 OpenAI 兼容 API 的地址和密钥。
+先安装 Python 3.9 或更新版本与 OpenSSL（验证发行版分离签名需要 `openssl`）。准备一台安装了 Docker Engine 和 Compose v2 插件的 Linux 服务器，或一台已启动 Docker Desktop 的 Mac。向导需要你的 Telegram bot token、Telegram 数字编号，以及至少一个 OpenAI 兼容 API 的地址和密钥。
 
 桥的镜像使用 Node.js 26 和 Debian Trixie slim。HTTPS 反代使用 Caddy Alpine。镜像引用同时固定版本标签与摘要。
 
@@ -39,14 +39,18 @@ node --test --test-concurrency=1 test/offline/console/e2e-fixtures.test.cjs test
   set -e
   printf 'Release tag: '
   read -r TAG || exit 1
-  test -n "$TAG" || exit 1
+  case "$TAG" in
+    v[0-9]*)
+      case "$TAG" in *[!A-Za-z0-9._+-]*) echo 'Invalid release tag' >&2; exit 1 ;; esac ;;
+    *) echo 'Invalid release tag' >&2; exit 1 ;;
+  esac
   RELEASE_REPO=$(node -p 'new URL(require("./release/public/release.json").repositories.agent).pathname.slice(1)') || exit 1
   ASSET_DIR=$(mktemp -d "${TMPDIR:-/tmp}/release.XXXXXXXX") || exit 1
   trap 'rm -f "$ASSET_DIR/install.sh" "$ASSET_DIR/source.tar.gz" "$ASSET_DIR/SHA256SUMS"; rmdir "$ASSET_DIR"' 0
   gh release download "$TAG" --repo "$RELEASE_REPO" --dir "$ASSET_DIR" -p install.sh -p source.tar.gz -p SHA256SUMS || exit 1
   cd "$ASSET_DIR" || exit 1
   for asset in install.sh source.tar.gz SHA256SUMS; do
-    gh attestation verify "$asset" --repo "$RELEASE_REPO" || exit 1
+    gh attestation verify "$asset" --repo "$RELEASE_REPO" --source-ref "refs/tags/$TAG" --signer-workflow "$RELEASE_REPO/.github/workflows/release.yml" || exit 1
   done
   verified=$(python3 -I - <<'PYTHON'
 import hashlib, pathlib, sys

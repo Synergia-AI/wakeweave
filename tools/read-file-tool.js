@@ -101,14 +101,37 @@ function buildReadFileTool(allowedRoots = [], policy = null) {
           ...(truncated ? { note: `目录共 ${entries.length} 项，只显示前 ${DIR_LIST_MAX} 项` } : {}),
         };
       }
+      if (!stat.isFile()) {
+        return { error: '这个路径不是普通文件（设备文件、管道或套接字不能读取）' };
+      }
       if (stat.size > READ_FILE_MAX_BYTES) {
         return { error: `文件过大（${(stat.size / 1024).toFixed(0)}KB），超过 ${READ_FILE_MAX_BYTES / 1024}KB 上限` };
       }
       let content;
+      let fd = null;
       try {
-        content = fs.readFileSync(resolved, 'utf8');
+        const flags = fs.constants.O_RDONLY | (fs.constants.O_NONBLOCK || 0);
+        fd = fs.openSync(resolved, flags);
+        const fstat = fs.fstatSync(fd);
+        if (!fstat.isFile()) return { error: '这个路径不是普通文件（设备文件、管道或套接字不能读取）' };
+        if (fstat.size > READ_FILE_MAX_BYTES) {
+          return { error: `文件过大（${(fstat.size / 1024).toFixed(0)}KB），超过 ${READ_FILE_MAX_BYTES / 1024}KB 上限` };
+        }
+        const buf = Buffer.alloc(READ_FILE_MAX_BYTES + 1);
+        let offset = 0;
+        while (offset < buf.length) {
+          const n = fs.readSync(fd, buf, offset, buf.length - offset, null);
+          if (n <= 0) break;
+          offset += n;
+        }
+        if (offset > READ_FILE_MAX_BYTES) {
+          return { error: `文件过大，超过 ${READ_FILE_MAX_BYTES / 1024}KB 上限` };
+        }
+        content = buf.subarray(0, offset).toString('utf8');
       } catch (error) {
         return { error: `读取失败（可能是二进制文件，本工具只支持文本）：${error.message}` };
+      } finally {
+        if (fd !== null) { try { fs.closeSync(fd); } catch (_) {} }
       }
       // 出站脱敏兜底：denylist 万一漏了什么，这是最后一道网
       return { content: redactSensitiveText(content) };

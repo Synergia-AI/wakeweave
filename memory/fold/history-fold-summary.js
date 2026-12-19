@@ -142,8 +142,11 @@ class FoldSummary {
     const summary = String(summaryText || '').trim();
     if (!sourceText || !summary) return { status: 'no-input' };
     let lastError = null;
+    const baseDelay = Number.isFinite(Number(this.options.foldVerifyRetryBackoffMs))
+      ? Math.max(0, Number(this.options.foldVerifyRetryBackoffMs))
+      : 1500;
     for (let attempt = 1; attempt <= this.options.foldVerifyRetryLimit; attempt += 1) {
-      if (this.options._closing) break;
+      if (this.options._closing) return { status: 'aborted' };
       try {
         const verdict = await this.options.foldProofread({
           sourceText,
@@ -164,8 +167,15 @@ class FoldSummary {
       } catch (error) {
         lastError = error;
         this.options.log(`[fold-proofread] 校对失败 ${attempt}/${this.options.foldVerifyRetryLimit}：${diagnosticError(error)}`);
+        if (this.options._closing) return { status: 'aborted' };
+        if (attempt < this.options.foldVerifyRetryLimit && baseDelay > 0) {
+          const delay = Math.min(20_000, baseDelay * (2 ** (attempt - 1)));
+          await new Promise((resolve) => { const t = setTimeout(resolve, delay); t.unref?.(); });
+          if (this.options._closing) return { status: 'aborted' };
+        }
       }
     }
+    if (this.options._closing) return { status: 'aborted' };
     const detail = diagnosticError(lastError);
     await this._emitProofreadAlert(detail);
     return { status: 'unchecked', attempts: this.options.foldVerifyRetryLimit, error: detail };

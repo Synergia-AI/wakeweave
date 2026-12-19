@@ -5,7 +5,6 @@ const { runtimeName } = require('../../core/contracts/runtime-identity.cjs');
 
 const { requirePersonaSection } = require('../../core/contracts/persona-pack.js');
 const path = require('node:path');
-const { createEngineCore } = require('../engine/engine-core.js');
 const { deployPath } = require('../../core/config/deploy-root.js');
 
 function createBridgeEngine({ config, env, WORKDIR, readState, SESSION_FILE, writeState, PRIVATE_USERS, sendMessage,
@@ -14,6 +13,7 @@ function createBridgeEngine({ config, env, WORKDIR, readState, SESSION_FILE, wri
   let engine;
   switch (ENGINE_MODE) {
     case 'inprocess': {
+      const { createEngineCore } = require('../engine/engine-core.js');
       engine = createEngineCore({
         config,
         env,
@@ -41,6 +41,7 @@ function createBridgeEngine({ config, env, WORKDIR, readState, SESSION_FILE, wri
       const { createAgentEngineClient } = require('../../core/session/agent-engine-client.js');
       const { createDeliveryCheckpoint } = require('../../core/session/agent-delivery-checkpoint.cjs');
       const { CHECKPOINT_FILE } = require('../../core/session/agent-delivery-checkpoint-file.cjs');
+      let reconcileQueued = false;
       engine = createAgentEngineClient({
         socketPath: deployPath(runtimeName('engineSocketFile')),
         source: 'telegram',
@@ -64,7 +65,11 @@ function createBridgeEngine({ config, env, WORKDIR, readState, SESSION_FILE, wri
           },
           log: console.log,
         }),
-        onReconnect: () => engine.ready.then(reconcileSettledEngineAcks).catch(() => {}),
+        onReconnect: () => {
+          if (reconcileQueued) return;
+          reconcileQueued = true;
+          engine.ready.then(reconcileSettledEngineAcks).catch(() => {}).finally(() => { reconcileQueued = false; });
+        },
         log: console.log,
       });
       break;

@@ -48,7 +48,9 @@ function validateOriginEntry(entry, known) {
 function restoreOrigins(window, heartbeat) {
   const pending = new Map();
   let invalid = false;
+  let scannedCount = 0;
   const matched = scanOriginSnapshot(window, origin => {
+    scannedCount += 1;
     if (invalid) return;
     const known = pending.has(origin.turnId) ? pending : heartbeat.heartbeatPublicationOrigins;
     try {
@@ -60,7 +62,7 @@ function restoreOrigins(window, heartbeat) {
   if (invalid) heartbeat.heartbeatPublicationOriginUnavailable = true;
   else {
     for (const [id, origin] of pending) heartbeat.heartbeatPublicationOrigins.set(id, origin);
-    if (window.length > inlineLimit && pending.size > 1) heartbeat.needsMigration = true;
+    if (window.length > inlineLimit && scannedCount > 1) heartbeat.needsMigration = true;
   }
   return true;
 }

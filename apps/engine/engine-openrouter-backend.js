@@ -6,7 +6,7 @@ const { installedDeployProfile, requireDeploySection } = require('../../core/con
 const { createModelOutbound } = require('../../core/transport/model-outbound.js');
 const path = require('node:path');
 const os = require('node:os');
-const { deployPath, workspaceRoot } = require('../../core/config/deploy-root.js');
+const { deployRoot, deployPath, codeRoot, workspaceRoot } = require('../../core/config/deploy-root.js');
 const { createMemoryService } = require('../../memory/recall/memory-service.js');
 const { tetherMemoryPaths } = require('../../core/config/memory-backend.js');
 const { resolveProviderConfiguration } = require('../../providers/routing/engine-provider-registry.js');
@@ -19,7 +19,15 @@ function createOpenRouterBackend({ config, env, files, memoryRuntimeRole, memory
     resolveProviderConfiguration(config, env, { log });
   const memoryService = createMemoryService(config);
   const memoryPaths = tetherMemoryPaths(config);
+  const deployPaths = requireDeploySection('paths');
+  const wsRoot = workspaceRoot();
+  const safeWsRoot = ['/', '/home', '/Users', '/srv', '/opt', '/var', '/tmp'].includes(wsRoot) ? null : wsRoot;
+  const defaultReadRoots = safeWsRoot
+    ? [safeWsRoot, path.join(os.homedir(), '.gemini', 'GEMINI.md')]
+    : [deployRoot(), codeRoot()];
+  const defaultWorkRoots = [deployPaths.worksDir];
   return new OpenRouterClient({
+    personaPath: config.personaPath,
     modelOutbound: createModelOutbound(installedDeployProfile()?.modelOutbound, { env: { ...process.env, ...env }, log }),
     providers,
     allowProviderFailover: config.enableProviderFailover === true || providers.length > 1,
@@ -135,14 +143,11 @@ function createOpenRouterBackend({ config, env, files, memoryRuntimeRole, memory
     historyFile: files.historyFile,
     circuitFile: files.circuitFile,
     usageLogFile: files.usageLogFile,
-    readFileRoots: Array.isArray(config.readFileRoots) ? config.readFileRoots : [
-      workspaceRoot(),
-      path.join(os.homedir(), '.gemini', 'GEMINI.md'),
-    ],
+    readFileRoots: Array.isArray(config.readFileRoots) ? config.readFileRoots : defaultReadRoots,
     attachmentDir: deployPath('telegram-files'),
     agentWorkspaceRoots: Array.isArray(config.agentWorkspaceRoots)
       ? config.agentWorkspaceRoots
-      : (Array.isArray(config.readFileRoots) ? config.readFileRoots : [workspaceRoot()]),
+      : defaultWorkRoots,
     familyGroupId: Object.entries(config.allowedGroups || {})
       .find(([, group]) => group?.title === runtimeName('familyDisplay'))?.[0] || null,
     // search_memory（搜索后端 MCP 子进程）：两个键都配了才启用。

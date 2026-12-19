@@ -3,5 +3,5 @@
 AGY_PROFILE_BIN='/srv/example/bin/agy'
 AGY_PROFILE_HOME='/srv/example/agy-home'
 AGY_PROFILE_WORKSPACE='/srv/example/workspace'
-AGY_PROFILE_LOCK_FILE='/tmp/agent-agy-rewind.lock'
-AGY_PROFILE_TMUX_SOCKET='/tmp/agent-agy-rewind.tmux'
+AGY_PROFILE_LOCK_FILE='/srv/example/agy-home/run/agent-agy-rewind.lock'
+AGY_PROFILE_TMUX_SOCKET='/srv/example/agy-home/run/agent-agy-rewind.tmux'

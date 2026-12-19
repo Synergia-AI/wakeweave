@@ -42,6 +42,7 @@ function createBridgeLifecycle() {
         console.error(`Telegram 桥启动失败：${diagnosticError(error)}`);
         const closing = engine.close();
         if (engine.mode === 'daemon-client') await closing;
+        releaseSingleInstanceLock();
         process.exit(1);
       });
     }

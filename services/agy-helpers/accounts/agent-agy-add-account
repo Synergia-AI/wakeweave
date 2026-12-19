@@ -119,7 +119,12 @@ if [[ "$RESUME" == "0" ]]; then
   ( cd "$LOGIN_DIR" && ${RUN[@]+"${RUN[@]}"} env -i "${ENVV[@]}" "$AGY_BIN" ) || agy_rc=$?
   trap - INT
 
-  # ── 4 核对凭据 ──
+  # ── 4 核对凭据（逐级检查中间目录非符号链接，防符号链接劫持）──
+  for sub in ".gemini" ".gemini/antigravity-cli" ".config" ".config/antigravity"; do
+    if ! [[ -d "$LOGIN_DIR/$sub" && ! -L "$LOGIN_DIR/$sub" ]]; then
+      fail 4 "登录目录中间路径异常或为符号链接：${sub}（agy 退出码 ${agy_rc}）"
+    fi
+  done
   for rel in "${RELS[@]}"; do
     if ! [[ -f "$LOGIN_DIR/$rel" && ! -L "$LOGIN_DIR/$rel" ]]; then
       fail 4 "登录目录里缺 ${rel}（agy 退出码 ${agy_rc}），像是没登成；可以重跑 ${AGY_PROFILE_ADD_COMMAND:-agent-agy-add-account} ${ID}"

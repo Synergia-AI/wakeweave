@@ -83,10 +83,13 @@ function sharedSelection() {
   const configured = environmentValue(SHARED_ROOT_ENV);
   if (configured) return selectedShared = { root: path.resolve(configured), source: 'configured' };
 
-  const sibling = workspaceSharedRoot();
-  // 工作区链接按其目标类型判断，后续加载仍保留原链接路径。
-  if (fs.statSync(sibling, { throwIfNoEntry: false })?.isDirectory()) {
-    return selectedShared = { root: sibling, source: 'workspace' };
+  // 仅维护工作树（含私有映射清单）才隐式探测上级共享目录，防止公开安装命中仓库外目录。
+  if (fs.existsSync(path.join(codeRoot(), 'shared/SOURCES.private.json'))) {
+    const sibling = workspaceSharedRoot();
+    // 工作区链接按其目标类型判断，后续加载仍保留原链接路径。
+    if (fs.statSync(sibling, { throwIfNoEntry: false })?.isDirectory()) {
+      return selectedShared = { root: sibling, source: 'workspace' };
+    }
   }
   return selectedShared = { root: path.join(codeRoot(), 'shared'), source: 'bundled' };
 }

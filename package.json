@@ -3,6 +3,7 @@
   "private": true,
   "description": "WakeWeave is an open-source multi-backend AI agent framework with a built-in continuity memory system.",
   "scripts": {
+    "test": "npm run verify:public",
     "verify:public": "node apps/scripts/export/verify-agent-public.cjs && node --test --test-concurrency=1 test/offline/deploy/release-runtime.cjs \"test/public/*.test.cjs\" \"test/offline/**/*.test.cjs\" \"shared/**/*.test.cjs\" \"shared/**/*.test.mjs\"",
     "check:deps": "node apps/scripts/refactor/dep-graph.cjs --quiet --check --baseline apps/scripts/refactor/dep-graph.baseline.json",
     "console": "node apps/console/index.cjs"

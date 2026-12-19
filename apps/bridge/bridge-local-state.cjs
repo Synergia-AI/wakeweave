@@ -91,19 +91,26 @@ function createBridgeLocalState({ directory, config, TOKEN, PRIVATE_USERS, WORKD
     releaseSingleInstanceLock();
     throw error;
   }
-  const inbox = new DurableInbox({
-    filePath: SPOOL_FILE,
-    log: console.log,
-    maxAttempts: Number(config.inboxMaxAttempts || 6),
-    retryBaseMs: Number(config.inboxRetryBaseMs || 2000),
-    retryMaxMs: Number(config.inboxRetryMaxMs || 300000),
-    // 收件账末尾写到一半的半行另存证据、跳过并在下次追加时截掉，桥不再因此起不来或追加不了。
-    tornTailRecovery: true,
-  });
+  let inbox;
+  try {
+    inbox = new DurableInbox({
+      filePath: SPOOL_FILE,
+      log: console.log,
+      maxAttempts: Number(config.inboxMaxAttempts || 6),
+      retryBaseMs: Number(config.inboxRetryBaseMs || 2000),
+      retryMaxMs: Number(config.inboxRetryMaxMs || 300000),
+      // 收件账末尾写到一半的半行另存证据、跳过并在下次追加时截掉，桥不再因此起不来或追加不了。
+      tornTailRecovery: true,
+    });
+  } catch (error) {
+    releaseSingleInstanceLock();
+    throw error;
+  }
   if (!TOKEN || !PRIVATE_USERS.size || !WORKDIR) {
     const missing = [!TOKEN && 'BOT_TOKEN', !WORKDIR && 'WORKDIR'].filter(Boolean);
     if (missing.length) console.error(`请在部署根 .env 补齐 ${missing.join('、')} 后重启桥。`);
     if (!PRIVATE_USERS.size) console.error('请在 config.json 的 privateUserIds 填写主人编号。');
+    releaseSingleInstanceLock();
     process.exit(1);
   }
 

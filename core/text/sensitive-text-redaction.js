@@ -19,6 +19,32 @@ const { deployPath } = require('../config/deploy-root.js');
 const SECRET_NAME_PATTERN = /(KEY|TOKEN|SECRET|PASS)/i;
 const SECRET_MIN_LENGTH = 12;
 let secretValueCache = { at: 0, values: [] };
+function readSafeSmallFile(filePath, maxBytes = 512 * 1024) {
+  let fd;
+  try {
+    fd = fs.openSync(filePath, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) return null;
+    return fs.readFileSync(fd, 'utf8');
+  } catch (_) {
+    return null;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
+}
+
+function collectJsonSecrets(node, consider, depth = 0) {
+  if (!node || typeof node !== 'object' || depth > 6) return;
+  if (Array.isArray(node)) {
+    for (const item of node) collectJsonSecrets(item, consider, depth + 1);
+    return;
+  }
+  for (const [k, v] of Object.entries(node)) {
+    if (typeof v === 'string') consider(k, v);
+    else if (v && typeof v === 'object') collectJsonSecrets(v, consider, depth + 1);
+  }
+}
+
 function collectSecretValues() {
   const now = Date.now();
   if (now - secretValueCache.at < 60_000) return secretValueCache.values;
@@ -32,12 +58,21 @@ function collectSecretValues() {
     values.add(value);
   };
   for (const file of ['.env', '.env.openrouter']) {
-    try {
-      for (const line of fs.readFileSync(deployPath(file), 'utf8').split('\n')) {
-        const m = line.match(/^\s*(?:export\s+)?([A-Za-z0-9_]+)\s*=\s*(.*?)\s*$/);
-        if (m) consider(m[1], m[2]);
-      }
-    } catch (_) { /* 没有这个文件就跳过 */ }
+    const content = readSafeSmallFile(deployPath(file));
+    if (!content) continue;
+    for (const line of content.split('\n')) {
+      const m = line.match(/^\s*(?:export\s+)?([A-Za-z0-9_]+)\s*=\s*(.*?)\s*$/);
+      if (m) consider(m[1], m[2]);
+    }
+  }
+  const stationsJson = readSafeSmallFile(deployPath('secrets', 'stations.json'));
+  if (stationsJson) {
+    try { collectJsonSecrets(JSON.parse(stationsJson), consider); } catch (_) {}
+  }
+  const setupCode = readSafeSmallFile(deployPath('console', 'setup-code'), 4096);
+  if (setupCode) {
+    const trimmed = setupCode.trim();
+    if (trimmed.length >= SECRET_MIN_LENGTH && !/\s/.test(trimmed)) values.add(trimmed);
   }
   for (const [name, value] of Object.entries(process.env)) consider(name, value);
   // 长的先换，避免一个值是另一个值的子串时只遮掉一半

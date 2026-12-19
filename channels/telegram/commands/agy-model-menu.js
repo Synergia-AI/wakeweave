@@ -328,9 +328,7 @@ function createAgyModelHandlers({ engine, tg, sendMessage, privateUsers, buildEn
         text: formatPanelText(agy, status), reply_markup: buildPanelKeyboard(agy),
       }).catch(() => {});
     } catch (error) {
-      await tg('answerCallbackQuery', {
-        callback_query_id: cbq.id, show_alert: true, text: `切换失败：${diagnosticError(error)}`.slice(0, 190),
-      }).catch(() => {});
+      await sendMessage(chatId, `切换失败：${diagnosticError(error)}`.slice(0, 190)).catch(() => {});
     }
     return true;
   }
@@ -406,9 +404,7 @@ function createAgyModelHandlers({ engine, tg, sendMessage, privateUsers, buildEn
         reply_markup: buildPanelKeyboard(view),
       }).catch(() => {}); // message is not modified 之类不用管
     } catch (error) {
-      await tg('answerCallbackQuery', {
-        callback_query_id: cbq.id, show_alert: true, text: `切换失败：${diagnosticError(error)}`.slice(0, 190),
-      }).catch(() => {});
+      await sendMessage(chatId, `切换失败：${diagnosticError(error)}`.slice(0, 190)).catch(() => {});
     }
     return true;
   }

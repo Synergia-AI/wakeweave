@@ -116,7 +116,7 @@ function advanceMind(mind, now) {
   const next = structuredClone(mind);
   next.updatedAt = now;
   for (const [key, driver] of Object.entries(next.drivers)) {
-    // 炽欲高于基线的部分只由 release 降低。低于基线时仍随时间回到基线。
+    // 驱动力高于基线的部分只由 release 降低。低于基线时仍随时间回到基线。
     if (!(key === 'libido' && driver.deviation > 0)) driver.deviation *= 2 ** (-dt / DEFAULTS.driveHalfLifeMs);
     driver.habit *= .98 ** (dt / DAY);
   }

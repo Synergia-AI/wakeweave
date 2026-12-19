@@ -25,6 +25,8 @@ const path = require('node:path');
 const { createStatusCardProvider } = require('../../providers/helpers/status-card-provider.js');
 const { HelperQuotaStore } = require('../../providers/helpers/helper-quota-store.js');
 const { deployRoot } = require('../../core/config/deploy-root.js');
+const { installedDeployProfile } = require('../../core/contracts/deploy-profile.js');
+const { createModelOutbound } = require('../../core/transport/model-outbound.js');
 const { waitForRead, waitForWorkerStop } = require('../../core/transport/worker-stop.js');
 const { waitUntil } = require('../../core/session/maintenance-drain');
 
@@ -44,24 +46,17 @@ function log(line) {
   console.log(`[${new Date().toISOString()}] ${line}`);
 }
 
+const { readEnvFile } = require('../../core/config/env-file.cjs');
 function readEnv() {
-  const env = {};
-  try {
-    for (const line of fs.readFileSync(path.join(ROOT, '.env.openrouter'), 'utf8').split('\n')) {
-      const t = line.trim();
-      if (!t || t.startsWith('#') || !t.includes('=')) continue;
-      const i = t.indexOf('=');
-      env[t.slice(0, i).trim()] = t.slice(i + 1).trim().replace(/^["']|["']$/g, '');
-    }
-  } catch (_) { /* 无 env 时 generate 会失败并留在下一轮重试 */ }
-  return env;
+  return readEnvFile(path.join(ROOT, '.env.openrouter'));
 }
 
 const ENV = readEnv();
+const modelOutbound = createModelOutbound(installedDeployProfile()?.modelOutbound, { env: { ...process.env, ...ENV }, log });
 const { tierNames, generate } = createStatusCardProvider({
   env: ENV, config: CONFIG, session: runtimeName('statusSessionHeader'), log,
   stationLog: (line) => console.log(line), sharedHelperQuota, parseProposalText,
-  request: (...args) => fetch(...args),
+  request: (...args) => modelOutbound.request(...args),
 });
 const pushStatusSnapshot = profile.createStatusPush?.() || (async () => ({ status: 'not_configured' }));
 
@@ -125,9 +120,12 @@ function writeCursor(offset, directory = STATUS_DIR) {
   atomicState(path.join(directory,'spool.cursor.json'),value);
 }
 
+const STATUS_PUSH_KEEPALIVE_MS = 15 * 60 * 1000;
 let ticking = false;
 let closing = false;
 let controller;
+let lastAckedVersion = null;
+let lastAckedAt = 0;
 
 async function tick(store) {
   if (ticking || closing) return;
@@ -170,7 +168,7 @@ async function tick(store) {
       return true;
     });
     let activityStart = 0;
-    for (let i = 0; i < signals.length; i += MAX_BATCH_MESSAGES) {
+    if (tierNames.length > 0) for (let i = 0; i < signals.length; i += MAX_BATCH_MESSAGES) {
       const batch = signals.slice(i, i + MAX_BATCH_MESSAGES)
         .map((e) => ({ text: e.text, at: e.at, chatId: e.chatId, evidenceContext: e.evidenceContext }));
       // Anchor to the oldest unprocessed signal, not batch length: new arrivals
@@ -226,10 +224,21 @@ async function tick(store) {
   } catch (error) {
     log(`[tick] 异常（下一轮重试）：${diagnosticError(error)}`);
   } finally {
-    // Always retry the current snapshot, including idle ticks and provider failures.
-    // This receipt is independent of the spool cursor and never replays a chat turn.
+    // 仅在版本号递增、上次未送达或超过 15 分钟保活间隔时推送，避免无变更每分钟强推。
     try {
-      if (!signal.aborted) await waitForRead(pushStatusSnapshot(store, { signal }), signal);
+      if (!signal.aborted) {
+        let currentVersion = null;
+        try { currentVersion = JSON.parse(fs.readFileSync(store.file, 'utf8'))?.snapshotVersion ?? null; } catch (_) {}
+        const nowMs = Date.now();
+        const shouldPush = currentVersion !== lastAckedVersion || (nowMs - lastAckedAt) >= STATUS_PUSH_KEEPALIVE_MS;
+        if (shouldPush) {
+          const ack = await waitForRead(pushStatusSnapshot(store, { signal }), signal);
+          if (ack?.status === 'ack') {
+            lastAckedVersion = ack.version;
+            lastAckedAt = nowMs;
+          }
+        }
+      }
     } catch (error) {
       if (!signal.aborted) log(`[hub-push] 未送达（下轮重试）：${diagnosticError(error)}`);
     }

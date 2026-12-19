@@ -8,6 +8,10 @@ const { createHash, hash } = require('node:crypto');
 const { inflateSync, deflateSync } = require('node:zlib');
 const { fileLines } = require('../../../core/durable/file-lines');
 
+const BLOCK_PREFIX = Buffer.from('{"state":"heartbeat-publication-block"');
+const READY_PREFIX = Buffer.from('{"state":"heartbeat-publication-ready"');
+const MAX_CONTROL_ROW_BYTES = 2 * 1024 * 1024;
+
 function unpackInbox(file, write, checkEncoding = false) {
   const fd = fs.openSync(file, 'r');
   const before = fs.fstatSync(fd);
@@ -18,12 +22,17 @@ function unpackInbox(file, write, checkEncoding = false) {
     for (const { raw, offset, terminated } of fileLines(fd, before.size)) {
       if (!terminated) throw invalid();
       end = offset + raw.length + 1;
-      const row = raw.length ? JSON.parse(raw.toString('utf8')) : null;
+      const isBlockPrefix = raw.length >= BLOCK_PREFIX.length && raw.subarray(0, BLOCK_PREFIX.length).equals(BLOCK_PREFIX);
+      const isReadyPrefix = raw.length >= READY_PREFIX.length && raw.subarray(0, READY_PREFIX.length).equals(READY_PREFIX);
+      const row = (isBlockPrefix || isReadyPrefix)
+        ? (raw.length <= MAX_CONTROL_ROW_BYTES ? JSON.parse(raw.toString('utf8')) : null)
+        : null;
+      if (isBlockPrefix && !row) throw invalid();
       if (row?.state === 'heartbeat-publication-block') {
         if (committed || row.index !== count || length !== 65536 * count) throw invalid();
         digest.update(hash('sha256', raw, 'buffer'));
         const bytes = inflateSync(Buffer.from(row.heartbeatPublications, 'base64'), { maxOutputLength: 65536 });
-        if (!bytes.length) throw invalid();
+        if (!bytes.length || bytes.length > 65536) throw invalid();
         if (checkEncoding) {
           const data = deflateSync(bytes, { level: 3 }).toString('base64');
           const expected = { state: 'heartbeat-publication-block', index: count, heartbeatPublications: data };
@@ -45,7 +54,7 @@ function unpackInbox(file, write, checkEncoding = false) {
       write(Buffer.from('\n'));
     }
     const after = fs.statSync(file);
-    if (!committed || end !== before.size || ['dev', 'ino', 'size', 'mtimeMs', 'ctimeMs'].some(k => before[k] !== after[k])) throw invalid();
+    if ((count > 0 && !committed) || end !== before.size || ['dev', 'ino', 'size', 'mtimeMs', 'ctimeMs'].some(k => before[k] !== after[k])) throw invalid();
   } finally { fs.closeSync(fd); }
 }
 

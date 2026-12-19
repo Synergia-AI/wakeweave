@@ -108,6 +108,7 @@ async function downloadTelegramImages(message, {
         retryBaseMs,
         timeoutMs: 60000,
         attemptTimeoutMs: 30000,
+        maxBytes: maxImageBytes,
         log,
         stage: 'image-file-download',
       });
@@ -280,6 +281,7 @@ async function downloadTelegramFiles(message, {
         retryBaseMs,
         timeoutMs: 120000,
         attemptTimeoutMs: 60000,
+        maxBytes: maxFileBytes,
         log,
         stage: 'file-download',
       });

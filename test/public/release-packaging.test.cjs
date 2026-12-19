@@ -118,6 +118,7 @@ test('发行 workflow 从公开标签生成三件附件，安装器可读取本�
     original = f.script.replace(release.releaseSigningPublicKey.trim(), () => testPublic);
     assert.notEqual(original, f.script);
     f.write(installer, original);
+    f.write(releaseFile, JSON.stringify({ ...release, releaseSigningPublicKey: testPublic + '\n' }, null, 2) + '\n');
     f.refresh();
     f.commit();
   }
@@ -157,7 +158,17 @@ esac
     passed(f.run('openssl', ['dgst', '-sha256', '-sign', testKey, '-out', signature, path.join(f.assets, 'source.tar.gz')]));
   }
   fs.writeFileSync(path.join(bin, 'curl'), `#!/bin/sh
-for a; do shift; [ "$a" = '${signatureUrl}' ] && a='${pathToFileURL(signature).href}'; set -- "$@" "$a"; done
+skip=false
+for a; do
+  shift
+  if [ "$skip" = true ]; then skip=false; continue; fi
+  case "$a" in
+    --proto|--proto-redir) skip=true; continue ;;
+    --proto=*|--proto-redir=*|--tlsv1.2) continue ;;
+  esac
+  [ "$a" = '${signatureUrl}' ] && a='${pathToFileURL(signature).href}'
+  set -- "$@" "$a"
+done
 exec /usr/bin/curl --proto "=file" "$@"
 `, { mode: 0o700 });
   const env = { PATH: `${bin}:${process.env.PATH}` };

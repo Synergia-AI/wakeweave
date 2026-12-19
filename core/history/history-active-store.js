@@ -38,16 +38,26 @@ class ActiveHistoryStore {
 
   async _acquireStateLock() {
     const STATE_LOCK_ORPHAN_GRACE_MS = 5000;
+    const token = require('node:crypto').randomBytes(12).toString('hex');
     const startedAt = Date.now();
     while (true) {
       try {
         await fs.promises.mkdir(this.options.stateLockDir, { mode: 0o700 });
-        fs.writeFileSync(
-          path.join(this.options.stateLockDir, 'owner.json'),
-          JSON.stringify({ pid: process.pid, acquiredAt: new Date().toISOString() }),
-          { encoding: 'utf8', mode: 0o600 },
-        );
+        try {
+          fs.writeFileSync(
+            path.join(this.options.stateLockDir, 'owner.json'),
+            JSON.stringify({ pid: process.pid, token, acquiredAt: new Date().toISOString() }),
+            { encoding: 'utf8', mode: 0o600 },
+          );
+        } catch (writeError) {
+          try { fs.rmdirSync(this.options.stateLockDir); } catch (_) {}
+          throw writeError;
+        }
         return () => {
+          try {
+            const current = JSON.parse(fs.readFileSync(path.join(this.options.stateLockDir, 'owner.json'), 'utf8'));
+            if (current?.token !== token) return;
+          } catch (_) { return; }
           try { fs.unlinkSync(path.join(this.options.stateLockDir, 'owner.json')); } catch (_) {}
           try { fs.rmdirSync(this.options.stateLockDir); } catch (_) {}
         };
@@ -60,7 +70,8 @@ class ActiveHistoryStore {
           try {
             const owner = JSON.parse(fs.readFileSync(path.join(this.options.stateLockDir, 'owner.json'), 'utf8'));
             const ownerPid = Number(owner?.pid || 0);
-            if (ownerPid > 0 && ownerPid !== process.pid) {
+            if (ownerPid <= 0) ownerUnreadable = true;
+            else if (ownerPid !== process.pid) {
               try { process.kill(ownerPid, 0); } catch (ownerError) {
                 if (ownerError.code === 'ESRCH') ownerIsGone = true;
               }

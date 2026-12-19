@@ -40,14 +40,42 @@ TMUX_SOCKET="${TERMINAL_PROFILE_TMUX_SOCKET:-agent-term}"
 TMUX_SESSION="${TERMINAL_PROFILE_TMUX_SESSION:-agent-terminal}"
 TERMINAL_USER="${TERMINAL_PROFILE_USER:-agent}"
 
-INNER="env LANG=C.UTF-8 node $TERMINAL_JS"
-TMUX_CMD="tmux -L $TMUX_SOCKET new-session -A -s $TMUX_SESSION '$INNER' \; set-option -t $TMUX_SESSION status off"
+validate_ident() {
+  case "$2" in
+    ''|*[!A-Za-z0-9._-]*) printf '非法参数 %s\n' "$1" >&2; exit 2 ;;
+  esac
+}
+validate_host() {
+  case "$1" in
+    ''|-*|*[!A-Za-z0-9._:@-]*) printf '非法 SSH 主机参数\n' >&2; exit 2 ;;
+  esac
+}
+sh_quote() {
+  printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
+}
+
+validate_host "$HOST"
+validate_ident "TMUX_SOCKET" "$TMUX_SOCKET"
+validate_ident "TMUX_SESSION" "$TMUX_SESSION"
+validate_ident "TERMINAL_USER" "$TERMINAL_USER"
+case "$TERMINAL_JS" in
+  /*) ;;
+  *) printf '终端入口必须为绝对路径\n' >&2; exit 2 ;;
+esac
+
+Q_JS=$(sh_quote "$TERMINAL_JS")
+Q_SOCK=$(sh_quote "$TMUX_SOCKET")
+Q_SESS=$(sh_quote "$TMUX_SESSION")
+Q_USER=$(sh_quote "$TERMINAL_USER")
+INNER="env LANG=C.UTF-8 node $Q_JS"
+Q_INNER=$(sh_quote "$INNER")
+TMUX_CMD="tmux -L $Q_SOCK new-session -A -s $Q_SESS $Q_INNER \; set-option -t $Q_SESS status off"
 # 登录用户是服务账号时直接运行，否则仅允许 root 用 runuser 切换到该账号。
-REMOTE="if [ \"\$(id -un)\" = $TERMINAL_USER ]; then exec env LANG=C.UTF-8 SHELL=/bin/bash $TMUX_CMD; else exec runuser -u $TERMINAL_USER -- env LANG=C.UTF-8 SHELL=/bin/bash $TMUX_CMD; fi"
+REMOTE="if [ \"\$(id -un)\" = $Q_USER ]; then exec env LANG=C.UTF-8 SHELL=/bin/bash $TMUX_CMD; else exec runuser -u $Q_USER -- env LANG=C.UTF-8 SHELL=/bin/bash $TMUX_CMD; fi"
 
 if [ "${1:-}" = "--print" ]; then
-  printf 'ssh -t %s %s\n' "$HOST" "$REMOTE"
+  printf 'ssh -t -- %s %s\n' "$HOST" "$REMOTE"
   exit 0
 fi
 
-exec ssh -t -o ServerAliveInterval=30 -o ServerAliveCountMax=4 "$HOST" "$REMOTE"
+exec ssh -t -o ServerAliveInterval=30 -o ServerAliveCountMax=4 -- "$HOST" "$REMOTE"

@@ -28,7 +28,7 @@ function thoughtView(thoughts, { limit = VIEW_LIMIT, since = THOUGHT_GUIDE_SINCE
   for (const thought of Array.isArray(thoughts) ? thoughts : []) {
     if (!thought || thought.status !== 'active') continue;
     if (!(thought.updatedAt >= since)) continue;
-    // 按正文合并：他常把同一段话同时记在两维上（比如炽欲和依归），摆给他看一次就够。
+    // 按正文合并：他常把同一段话同时记在两维上（比如驱动力和依归），摆给他看一次就够。
     const key = thought.text;
     const item = merged.get(key);
     // 展示 topicKey 和别名，重提或了结可使用任一已知名字。
@@ -61,7 +61,7 @@ function thoughtView(thoughts, { limit = VIEW_LIMIT, since = THOUGHT_GUIDE_SINCE
 // 以前给他的是每一维的三个零件（底子、习惯、偏移），没加好、也没说要加，他读不出页面上那个数。
 // 现在每一维只给一个 level，和心跳页同一个算法：三者相加再夹在 0 到 1 之间。
 const DRIVE_NAMES = Object.freeze({ attachment: '依归', curiosity: '探微', expression: '倾吐', duty: '恪守', roam: '巡弋',
-  craft: '筑构', libido: '炽欲', stress: '负压', fatigue: '倦意' });
+  craft: '筑构', libido: '驱动力', stress: '负压', fatigue: '倦意' });
 const round2 = value => Math.round(value * 100) / 100;
 function driveLevels(drivers) {
   return Object.fromEntries(Object.entries(drivers || {}).map(([key, d]) => [key, {

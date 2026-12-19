@@ -33,6 +33,7 @@ function openDatabase(file) {
       observed_at INTEGER, observed_by TEXT, consumed_at INTEGER, consumed_by TEXT, receipts TEXT NOT NULL DEFAULT '[]');
     CREATE INDEX IF NOT EXISTS control_command_target ON control_command (target, seq);
     CREATE TABLE IF NOT EXISTS audit (seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, principal TEXT, host TEXT, op TEXT NOT NULL, key TEXT, outcome TEXT);
+    CREATE INDEX IF NOT EXISTS idx_audit_at ON audit (at);
   `);
   const meta = db.prepare('SELECT v FROM meta WHERE k = ?').get('schema');
   if (!meta) db.prepare('INSERT INTO meta (k, v) VALUES (?, ?)').run('schema', String(SCHEMA_VERSION));

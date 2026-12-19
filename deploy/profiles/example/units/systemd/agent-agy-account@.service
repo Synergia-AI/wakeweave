@@ -17,4 +17,6 @@ RuntimeMaxSec=40
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
+UMask=0077
+LimitCORE=0
 MemoryMax=256M

@@ -129,7 +129,7 @@ function withGuard(candidate, reclaim, run, depth = 0) {
 
 function reclaimStale(filePath, pid, isAlive) {
   const candidate = `${filePath}.candidate-${pid}-${randomUUID()}`;
-  fs.writeFileSync(candidate, ownerRecord(pid), { flag: 'wx', mode: 0o600 });
+  fs.writeFileSync(candidate, ownerRecord(pid), { flag: 'wx', mode: 0o600, flush: true });
   try {
     withGuard(candidate, `${filePath}.reclaim`, () => {
       const current = readOwner(filePath);
@@ -144,7 +144,7 @@ function acquireFilesystemLock(filePath, { pid, isAlive }) {
   const candidate = `${filePath}.candidate-${pid}-${randomUUID()}`;
   // 桥、队列等主锁仍供外部按数字读取，只有要求核验启动时间的长驻进程写启动身份。
   const record = isAlive === processAliveAtLock ? ownerRecord(pid) : String(pid);
-  fs.writeFileSync(candidate, record, { flag: 'wx', mode: 0o600 });
+  fs.writeFileSync(candidate, record, { flag: 'wx', mode: 0o600, flush: true });
   let pinned;
   try {
     pinned = pinCandidate(candidate);
@@ -195,7 +195,7 @@ function acquireDarwinLock(filePath, { pid, isAlive }) {
   const candidate = `${filePath}.candidate-${pid}-${randomUUID()}`;
   let pinned;
   try {
-    fs.writeFileSync(candidate, String(pid), { flag: 'wx', mode: 0o600 });
+    fs.writeFileSync(candidate, String(pid), { flag: 'wx', mode: 0o600, flush: true });
     pinned = pinCandidate(candidate);
     for (;;) {
       try { fs.linkSync(candidate, filePath); break; }

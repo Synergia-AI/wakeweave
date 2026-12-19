@@ -20,13 +20,13 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { redactSensitiveText, resolveRealPath } = require('../safety/safety.cjs');
-const { deployRoot, deployPath } = require('../core/config/deploy-root.js');
+const { deployRoot, deployPath, codeRoot } = require('../core/config/deploy-root.js');
 const { DEFAULTS } = require('../core/config/tool-policy-defaults.js');
 
 // ---------- 密钥类文件 ----------
 const SECRET_EXACT_NAMES = new Set([
   '.env', '.netrc', '.pgpass', '.npmrc', '.pypirc', '.git-credentials', '.dockercfg', '.mcp.json', '.htpasswd',
-  'login data', 'cookies', 'shadow', 'gshadow',
+  'login data', 'cookies', 'shadow', 'gshadow', 'setup-code',
 ]);
 const SECRET_EXT = /\.(?:pem|key|p12|pfx|jks|keystore|ppk|kdbx)$/i;
 const SECRET_PREFIX = /^id_(?:rsa|dsa|ecdsa|ed25519)/i;
@@ -85,7 +85,8 @@ const SECRET_FILE_GLOBS = Object.freeze([
   '.env', '.env.*', '*.env', '*.pem', '*.key', '*.p12', '*.pfx', '*.jks', '*.keystore', '*.ppk', '*.kdbx',
   'id_rsa*', 'id_dsa*', 'id_ecdsa*', 'id_ed25519*', '.netrc', '.pgpass', '.npmrc', '.pypirc', '.git-credentials',
   '.dockercfg', '.mcp.json', '.htpasswd', '*secret*', '*credential*', '*creds*', '*password*', '*passwd*',
-  '*apikey*', '*api_key*', '*api-key*', '*token.json', '*tokens.json', '*_token', '*-token', '*.token', 'oauth*',
+  '*apikey*', '*api_key*', '*api-key*', '*auth*', '*privkey*', '*token.*', '*tokens.*', '*token.json', '*tokens.json',
+  '*_token', '*-token', '*.token', 'oauth*', 'setup-code',
 ]);
 const SECRET_DIR_GLOBS = Object.freeze([
   '.ssh', '.gnupg', '.aws', '.azure', '.kube', '.docker', '.password-store', 'Keychains', 'tdata', 'secrets', 'credentials',
@@ -149,11 +150,26 @@ const MEMORY_SEGMENTS = new Set(['memory-cards', 'semantic-memory', runtimeName(
 // 规则本身和引擎配置：改了等于他给自己改权限
 const POLICY_FILE_NAMES = new Set(['safety.cjs', 'agent-tools.js', 'tool-policy.cjs', 'shell-policy.cjs', 'search-code-tool.cjs']);
 
+const CONTROL_PLANE_FILES = new Set(['selection.json', 'stations.json', 'bot-limits.json']);
+const CONTROL_PLANE_DIRS = new Set(['console', 'secrets', 'memory']);
+const FORBIDDEN_WORKS_DIRS = new Set(['/', '/home', '/Users', '/srv', '/opt', '/var', '/tmp', '/private/tmp']);
+
+function isDangerousWorksDir(candidate, { home, bridgeDir, codeDir }) {
+  const abs = path.resolve(candidate);
+  const r = real(abs);
+  if (FORBIDDEN_WORKS_DIRS.has(abs) || FORBIDDEN_WORKS_DIRS.has(r) || r === real(os.tmpdir())) return true;
+  // worksDir 绝不能是 home / bridgeDir / codeDir 本身或其上级祖先（否则放行整个系统或整套运行/代码目录）
+  return within(real(home), r) || within(real(bridgeDir), r) || within(real(codeDir), r);
+}
+
 function createToolPolicy(options = {}) {
   const platform = options.platform || process.platform;
   const home = path.resolve(options.home || os.homedir() || '/');
   const bridgeDir = path.resolve(options.bridgeDir || deployRoot());
-  const worksDir = path.resolve(options.worksDir || DEFAULTS.worksDir);
+  const codeDir = path.resolve(options.codeDir || codeRoot());
+  const rawWorksDir = path.resolve(options.worksDir || DEFAULTS.worksDir);
+  const worksDir = isDangerousWorksDir(rawWorksDir, { home, bridgeDir, codeDir })
+    ? path.join(bridgeDir, 'worksDir') : rawWorksDir;
   const trashDir = path.resolve(options.trashDir || DEFAULTS.trashDir);
   const backupDir = path.resolve(options.backupDir || DEFAULTS.backupDir);
   const denyLogFile = path.resolve(options.denyLogFile
@@ -180,6 +196,7 @@ function createToolPolicy(options = {}) {
     platform,
     home,
     bridgeDir,
+    codeDir,
     worksDir,
     trashDir,
     backupDir,
@@ -216,12 +233,13 @@ function protectedWriteReason(target, policy) {
   if (insideBoth(abs, policy.worksDir)) return null; // 作品目录里随便建随便改（改也会先备份）
   // 目标的「名字路径」和「真实路径」都拿来比，目录也取名字和真实两种：走符号链接还是走真实路径，判定一样
   const forms = (dir) => [...new Set([path.resolve(dir), real(dir)])];
-  const firstSegmentUnder = (c, dir) => {
+  const relSegmentsUnder = (c, dir) => {
     for (const base of forms(dir)) {
-      if (within(c, base) && c !== base) return path.relative(base, c).split(path.sep)[0];
+      if (within(c, base) && c !== base) return path.relative(base, c).split(path.sep);
     }
     return null;
   };
+  const firstSegmentUnder = (c, dir) => relSegmentsUnder(c, dir)?.[0] || null;
   for (const c of candidates) {
     for (const dir of SYSTEM_DIRS) if (within(c, dir)) return `这是系统目录（${dir}）里的东西，不写`;
     if (UNIT_EXT.test(c) || /\/systemd\//.test(c)) return '这是 systemd 服务单元文件，不写';
@@ -244,8 +262,40 @@ function protectedWriteReason(target, policy) {
     if (c.split(path.sep).some((segment) => MEMORY_SEGMENTS.has(segment.toLowerCase()))) return '这是记忆数据目录，不写';
     const base = path.basename(c);
     const parentName = path.basename(path.dirname(c));
-    if (parentName === path.basename(policy.bridgeDir) && (POLICY_FILE_NAMES.has(base) || /^config.*\.json$/i.test(base))) {
-      return '这是工具权限规则本身或引擎配置，改了等于给自己改权限，不写';
+    for (const rootDir of [...new Set([policy.bridgeDir, policy.codeDir].filter(Boolean))]) {
+      const bridgeRel = relSegmentsUnder(c, rootDir);
+      if (!bridgeRel) continue;
+      const lowerRel = bridgeRel.map((segment) => segment.toLowerCase());
+      if (rootDir === policy.codeDir && real(policy.codeDir) !== real(policy.bridgeDir)) {
+        return '这是程序代码目录里的源码与资源，不写';
+      }
+      if (lowerRel.length === 1 && (POLICY_FILE_NAMES.has(lowerRel[0]) || CONTROL_PLANE_FILES.has(lowerRel[0]) || /^config.*\.json$/i.test(lowerRel[0]))) {
+        return '这是工具权限规则、部署控制面或引擎配置，改了等于给自己改权限，不写';
+      }
+      if (CONTROL_PLANE_DIRS.has(lowerRel[0])) {
+        return '这是控制台、凭据或记忆运行目录，不写';
+      }
+      if (lowerRel[0] === 'tools' || lowerRel[0] === 'safety') {
+        return '这是工具权限规则本身或安全护栏模块，改了等于给自己改权限，不写';
+      }
+      if (lowerRel[0] === 'core' && ['config', 'contracts', 'transport'].includes(lowerRel[1])) {
+        return '这是安全护栏或部署核心模块，改了等于给自己改权限，不写';
+      }
+      if (lowerRel[0] === 'core' && lowerRel[1] === 'text' && lowerRel[2] === 'sensitive-text-redaction.js') {
+        return '这是出站脱敏核心模块，改了等于给自己改权限，不写';
+      }
+      if (lowerRel[0] === 'apps' && lowerRel[1] === 'engine') {
+        return '这是引擎核心入口或装配模块，不写';
+      }
+      if (lowerRel[0] === 'providers' && (
+        (lowerRel[1] === 'agy' && lowerRel[2] === 'tools')
+        || (lowerRel[1] === 'openai-compatible' && lowerRel[2] === 'openrouter-runtime-assembly.js')
+      )) {
+        return '这是工具通道或运行时装配核心模块，不写';
+      }
+      if (lowerRel[0] === 'deploy') {
+        return '这是 agy 的工具闸或部署护栏配置，不写';
+      }
     }
     if (parentName === 'deploy' && ['guard.py', 'hooks.json'].includes(base)) return '这是 agy 的工具闸配置，不写';
   }

@@ -21,7 +21,7 @@
 
 const deployment = require('./load-deployment.cjs');
 const fs = require('node:fs');
-const { createCoordServer } = require('./http-server.cjs');
+const { createCoordServer, loadTokens } = require('./http-server.cjs');
 const { createCoordService, DEFAULT_LEASE_MS } = require('./coord-service.cjs'); // 此入口支持 request_key 重试，列迁移由 database.cjs 执行。
 
 const DEFAULT_PORT = deployment.port;
@@ -29,13 +29,13 @@ const DEFAULT_PORT = deployment.port;
 function main() {
   const dbFile = process.env.COORD_DB || deployment.dbFile;
   const tokenFile = process.env.COORD_TOKEN_FILE || deployment.tokenFile;
+  const tokensFile = process.env.COORD_TOKENS_FILE || '';
   const port = Number(process.env.COORD_PORT || DEFAULT_PORT);
   const host = process.env.COORD_HOST || deployment.host;
-  const token = fs.readFileSync(tokenFile, 'utf8').trim();
-  if (token.length < 32) throw new Error('coord token too short');
+  const auth = loadTokens({ tokenFile, tokensFile });
   const log = (line) => console.error(`[${new Date().toISOString()}] ${line}`);
   const service = createCoordService({ dbFile, serviceName: deployment.serviceName, log });
-  const server = createCoordServer({ service, token, log });
+  const server = createCoordServer({ service, ...auth, log });
   server.listen(port, host, () => log(`[coord] listening on ${host}:${port} db=${dbFile}`));
   const stop = () => { log('[coord] stopping'); server.closeAllConnections?.(); server.close(() => { service.close(); process.exit(0); }); setTimeout(() => process.exit(0), 3000).unref(); };
   process.on('SIGTERM', stop); process.on('SIGINT', stop);

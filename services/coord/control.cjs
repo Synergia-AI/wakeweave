@@ -172,13 +172,21 @@ function createControlAgent({ client, target, controlDir, cursorFile = path.join
     await checkEvidence();
     return commands.length;
   }
+  let runningLoop = null;
   async function loop() {
-    while (!stopped) {
-      try { await tick(pollWaitMs); }
-      catch (error) { log(`[control-agent] ${target} 协调操作失败`); await sleep(client.isUnavailable(error) ? 3000 : 1000); }
-    }
+    try {
+      while (!stopped) {
+        try { await tick(pollWaitMs); }
+        catch (error) { log(`[control-agent] ${target} 协调操作失败`); await sleep(client.isUnavailable(error) ? 3000 : 1000); }
+      }
+    } finally { runningLoop = null; }
   }
-  return { start: () => { stopped = false; loop(); }, stop: () => { stopped = true; }, tick, get cursor() { return cursor; } };
+  return {
+    start: () => { stopped = false; if (!runningLoop) runningLoop = loop(); },
+    stop: () => { stopped = true; },
+    tick,
+    get cursor() { return cursor; },
+  };
 }
 
 // 发令端：先入队再等回执。返回 { command, observed, consumed, evidence }；等不到只说「未观察」，绝不说「已暂停」。

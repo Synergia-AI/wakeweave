@@ -157,7 +157,7 @@ PY
             || fail 'Incomplete release signature configuration. 发布验签配置不完整。安装器里缺公钥或签名地址，没法核对是谁发布的。安装已停止，请从项目发行页重新下载安装器。The installer is missing its public key or signature URL. Installation stopped. Download the installer again from the project release page.'
         command -v openssl >/dev/null 2>&1 || fail 'OpenSSL is required for signature verification. 验签需要 OpenSSL。'
         printf '%s\n' "$release_signing_public_key" > "$release_dir/signing-key.pem"
-        curl --fail --silent --show-error --location --url "$release_signature_url" -o "$release_dir/release.sig" \
+        curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --tlsv1.2 --connect-timeout 30 --max-filesize 536870912 --url "$release_signature_url" -o "$release_dir/release.sig" \
             || fail 'Could not download the release signature. 签名文件下载失败，没法验签。安装已停止，请检查网络后重跑。Installation stopped. Check the network and run it again.'
         openssl dgst -sha256 -verify "$release_dir/signing-key.pem" -signature "$release_dir/release.sig" "$archive" >/dev/null \
             || fail 'Release signature verification failed. 发布验签失败。签名和源码包对不上，不要安装这个包。安装已停止。The signature does not match this archive. Installation stopped. Do not install it.'
@@ -169,22 +169,37 @@ PY
     # 归档摘要只证明字节没变。再按随包清单逐个核对，清单和文件不一致时在构建前停下。
     verify_source_list() {
         verified=$(python3 -I - "$source_dir" <<'PY'
-import hashlib
-import json
-import pathlib
-import sys
-
-root = pathlib.Path(sys.argv[1])
+import hashlib, json, pathlib, sys
+root = pathlib.Path(sys.argv[1]).resolve()
 try:
     files = json.loads((root / "public-export.lock.json").read_text("utf-8"))["files"]
     if not files:
         raise ValueError("empty file list / 清单是空的")
+    expected = {"public-export.lock.json"}
     for item in files:
-        path = root / item["path"]
+        rel = item["path"]
+        parts = rel.split("/")
+        if not rel or rel.startswith("/") or "\\" in rel or any(p in ("", ".", "..") for p in parts):
+            raise ValueError(f"invalid path: {rel}")
+        if rel in expected:
+            raise ValueError(f"duplicate path: {rel}")
+        expected.add(rel)
+        path = root.joinpath(*parts)
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(rel)
         data = path.read_bytes()
         mode = format(path.stat().st_mode & 0o777, "04o")
         if (len(data), hashlib.sha256(data).hexdigest(), mode) != (item["size"], item["sha256"], item["mode"]):
-            raise ValueError(item["path"])
+            raise ValueError(rel)
+    actual = set()
+    for p in root.rglob("*"):
+        if p.is_symlink():
+            raise ValueError(f"unexpected symlink: {p.relative_to(root)}")
+        if p.is_file():
+            actual.add(p.relative_to(root).as_posix())
+    extra = sorted(actual - expected)
+    if extra:
+        raise ValueError(f"unexpected unlocked file: {extra[0]}")
 except (OSError, KeyError, TypeError, ValueError) as error:
     sys.exit(f"Source files do not match the release list / 源码和发行清单对不上: {error}\n"
              "这个包被改过或打包有误。安装已停止，没有开始构建。请从项目发行页重新下载。\n"
@@ -330,7 +345,7 @@ PY
             *[!0-9a-fA-F]*) fail 'A trusted RELEASE_SHA256 is required. 请提供可信的 RELEASE_SHA256。' ;;
         esac
         [ "${#release_sha256}" -eq 64 ] || fail 'A trusted RELEASE_SHA256 is required. 请提供可信的 RELEASE_SHA256。'
-        if curl --fail --silent --show-error --location --url "$release_url" -o "$archive"; then
+        if curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --tlsv1.2 --connect-timeout 30 --max-filesize 536870912 --url "$release_url" -o "$archive"; then
             verify_digest "$archive" "$release_sha256"
             verify_provenance
             verify_signature
@@ -379,7 +394,9 @@ PY
     esac
 
     # 先在暂存目录构建，构建失败仍可用原安装目录管理旧服务。
-    printf 'WAKEWEAVE_PROJECT=%s\nDOMAIN=%s\n' "$project" "$domain" > "$release_dir/compose.env"
+    # 一次性完整写入 compose.env（含相对构建路径），避免切换窗口半写 .env。
+    printf 'WAKEWEAVE_PROJECT=%s\nDOMAIN=%s\nTETHER_BUILD_CONTEXT=./releases/%s/%s\n' \
+        "$project" "$domain" "${release_dir##*/}" "${source_dir##*/}" > "$release_dir/compose.env"
     cp "$source_dir/deploy/docker/compose.yaml" "$release_dir/compose.yaml"
     cp "$source_dir/deploy/docker/Caddyfile" "$release_dir/Caddyfile"
     WAKEWEAVE_BUILD_CONTEXT=$source_dir
@@ -388,6 +405,12 @@ PY
     export WAKEWEAVE_BUILD_CONTEXT WAKEWEAVE_PROJECT DOMAIN
     docker compose -p "$project" --env-file "$release_dir/compose.env" -f "$release_dir/compose.yaml" build --pull app
 
+    # 升级前留存原管理文件快照；若 compose up 失败自动回退旧配置，不破坏原安装目录。
+    if [ "$upgrade" = true ]; then
+        for cfg in "$env_file" "$compose_file" "$install_dir/Caddyfile" "$install_dir/source-path"; do
+            [ -f "$cfg" ] && cp "$cfg" "$release_dir/$(basename "$cfg").bak" || :
+        done
+    fi
     # Compose 接管后保留源码及管理文件，后续可从安装目录重试启动。
     staging=false
     mv -f "$release_dir/compose.env" "$env_file"
@@ -395,10 +418,14 @@ PY
     mv -f "$release_dir/Caddyfile" "$install_dir/Caddyfile"
     printf '%s\n' "$source_dir" > "$release_dir/source-path"
     mv -f "$release_dir/source-path" "$install_dir/source-path"
-    # 持久化 Compose 的相对构建路径，同时避免把含空格的宿主绝对路径写进 .env。
-    printf 'WAKEWEAVE_BUILD_CONTEXT=./releases/%s/%s\n' "${release_dir##*/}" "${source_dir##*/}" >> "$env_file"
     if [ -f "$release_dir/release.tar.gz" ]; then unlink "$release_dir/release.tar.gz"; fi
     if ! compose up -d --wait --wait-timeout 150; then
+        if [ "$upgrade" = true ]; then
+            for cfg in "$env_file" "$compose_file" "$install_dir/Caddyfile" "$install_dir/source-path"; do
+                bak="$release_dir/$(basename "$cfg").bak"
+                [ -f "$bak" ] && mv -f "$bak" "$cfg" || :
+            done
+        fi
         retry='docker compose --env-file .env -f compose.yaml'
         if [ -f "$install_dir/compose.agy.yaml" ]; then retry="$retry -f compose.agy.yaml"; fi
         if [ -f "$install_dir/compose.memory.yaml" ]; then

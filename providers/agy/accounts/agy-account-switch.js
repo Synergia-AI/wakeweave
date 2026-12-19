@@ -51,7 +51,7 @@ const reasonText = (reason) => REASON_TEXT[reason] || String(reason || 'unknown'
 const nameOf = (id) => accountName(id) || '当前这个号';
 
 class AgyAccountSwitcher {
-  constructor({ cfg, pool, roster, connection, fallbackCooldownMs, now, log, notify, notifyOnce, modelId, isBusy, isStopped, afterSwitched, busyPause = null, authFallback = () => {}, recordSwitch = null }) {
+  constructor({ cfg, pool, roster, connection, fallbackCooldownMs, now, log, notify, notifyOnce, modelId, isBusy, isStopped, afterSwitched, busyPause = null, authFallback = () => {}, recordSwitch = null, networkReachable = null }) {
     this.cfg = cfg;
     this.pool = pool;
     this.roster = roster;
@@ -63,6 +63,7 @@ class AgyAccountSwitcher {
     this.notify = notify;
     this.notifyOnce = notifyOnce;
     this.modelId = modelId;
+    this.networkReachable = typeof networkReachable === 'function' ? networkReachable : null;
     this.isBusy = isBusy;
     this.isStopped = isStopped;
     this.afterSwitched = afterSwitched;
@@ -119,6 +120,7 @@ class AgyAccountSwitcher {
       recordSwitch: ex.switchJournal && ((event) => ex.switchJournal.record(event)),
       busyPause: (error) => ex.connection.pauseForBusy(error),
       authFallback: () => require('../executor/agy-turn-settle.js').authToApi(ex),
+      networkReachable: typeof ex.host?.networkReachable === 'function' ? () => ex.host.networkReachable() : null,
       notifyOnce: (key, text) => ex._notifyOnce(key, text),
       modelId: () => ex._modelId(),
       isBusy: () => Boolean(ex.connection.isBusy()),
@@ -307,14 +309,26 @@ class AgyAccountSwitcher {
   onAuth(error) {
     if (this.handled.has(error)) return true;
     this.handled.add(error);
+    if (this.running || this.isStopped()) return false;
     const recorded = this.pool.active();
-    if (this.running || this.isStopped() || !this.pool.pickNext(this.modelId(), this.now())) {
+    const hasNext = Boolean(this.pool.pickNext(this.modelId(), this.now()));
+    if (!hasNext && !this.networkReachable) {
       this.pool.markAuth(recorded, error, this.now());
       this.log(`${nameOf(recorded)} 登录失效，池里没有别的号能换`);
       return false;
     }
     this.hold();
     this.track((async () => {
+      // 先查外网通不通：断网期间 agy 无法验票会吐 -32000，绝不可把全池账号连环标成 needsLogin。
+      if (this.networkReachable) {
+        let reachable;
+        try { reachable = await this.networkReachable(); } catch (_) { reachable = undefined; }
+        if (reachable === false) {
+          this.connection.clearQuotaCooldown();
+          this.log(`${nameOf(recorded)} 收到认证报错但外网不可达，按断网暂退：不标 needsLogin、不换号、不降级 API`);
+          return;
+        }
+      }
       await this.syncActive();
       const from = this.pool.active();
       this.pool.markAuth(from, error, this.now());

@@ -12,7 +12,8 @@ const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: '
 const files = tracked.split('\0').filter(file => file && file !== lockName).sort().map(file => {
   const absolute = plainPath(root, file);
   const bytes = fs.readFileSync(absolute);
-  const mode = (fs.statSync(absolute).mode & 0o777).toString(8).padStart(4, '0');
+  const rawMode = fs.statSync(absolute).mode;
+  const mode = (rawMode & 0o111) ? '0755' : '0644';
   return { path: file, mode, size: bytes.length, sha256: sha256(bytes) };
 });
 const expected = `${JSON.stringify({ version: 1, files }, null, 2)}\n`;

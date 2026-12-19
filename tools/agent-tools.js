@@ -440,7 +440,14 @@ function buildWebSearchTool(fetchImpl = null, options = {}) {
       const term = String(query || '').trim();
       if (!term) return { error: 'query 不能为空' };
       try {
-        const url = `${requireDeploySection('endpoints').webSearchPrefix}${encodeURIComponent(term.slice(0, 500))}`;
+        const prefix = String(requireDeploySection('endpoints').webSearchPrefix || '');
+        if (!fetchImpl) {
+          const host = new URL(prefix).hostname.toLowerCase();
+          if (host === 'invalid' || host.endsWith('.invalid')) {
+            return { error: '搜索服务尚未配置有效的 webSearchPrefix' };
+          }
+        }
+        const url = `${prefix}${encodeURIComponent(term.slice(0, 500))}`;
         const { body } = await fetchText(url, fetchImpl, 20_000, heartbeatRuntime(context)?.readSignal, options);
         const items = [...body.matchAll(/<item>([\s\S]*?)<\/item>/gi)].slice(0, 10).map((match) => {
           const field = (name) => decodeEntities(match[1].match(new RegExp(`<${name}>([\\s\\S]*?)<\\/${name}>`, 'i'))?.[1] || '');

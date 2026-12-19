@@ -1,17 +1,18 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-# WakeWeave v0.1.1
+# WakeWeave v0.1.2
 
 [中文](release-notes.md)
 
-This is the second public release, and the first with a signed source archive. WakeWeave is an open-source multi-backend AI agent framework with seamless backend switching and a built-in continuity memory system. It runs on your own machine and uses your own model stations.
+This third public release focuses on runtime stability, security policy boundaries, and release/installer hardening. WakeWeave is an open-source multi-backend AI agent framework with seamless backend switching and a built-in continuity memory system. It runs on your own machine and uses your own model stations.
 
 One persona, one continuous history across private chats, groups and the terminal. Backends and sessions can change.
 
 ## What changed
 
-- The installer checks the source archive signature with the project release key and stops if the signature is missing or does not match. Signature checks require OpenSSL.
-- Signature URLs are pinned per release, so older installers keep verifying after new releases.
-- The project homepage moved to https://non-standard-protocol.space/wakeweave/.
+- Large heartbeat delivery snapshots now use compressed blocks and archives/logs/cards/sessions stream line-by-line to prevent startup OOM on large ledgers; includes `inbox-v1.cjs` for downgrading safely.
+- Tightened tool and shell boundaries: blocks dangerous work roots, separated code trees, and control-plane state files across raw and resolved paths, with archive pre-scans and shell-policy bypass fixes.
+- Improved standalone and multi-model runtime: falls back to local flow control when coordination is unconfigured, wires `modelOutbound` into status/event workers, supports switching non-Gemini models in `/model`, and hardens refusal retry handling.
+- Hardened installer and release verification: `install.sh` enforces HTTPS/TLS 1.2, strict locked-file checks, atomic `.env` writes, and upgrade rollback; `verify-agent-public.cjs` adds `--strict-files --tag`; Docker Compose, systemd, and launchd templates use tighter defaults.
 
 ## Names and continuity
 

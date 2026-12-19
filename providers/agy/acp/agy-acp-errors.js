@@ -70,16 +70,22 @@ function classifyText(text) {
   return null;
 }
 
+// 断网/DNS/连接中断特征：即使 agy acp 同时吐出 -32000 或 Authentication required，也绝不能当成登录失效。
+const NETWORK_ERROR_PATTERN = /ENOTFOUND|EAI_AGAIN|ETIMEDOUT|ECONNRESET|ECONNREFUSED|ENETUNREACH|EHOSTUNREACH|fetch failed|dial tcp|socket hang up|network (?:is )?unreachable|could not resolve host|tls handshake timeout|temporary failure in name resolution/i;
+
 function classifyAgyError({ code, message, data } = {}, stderrText = '') {
+  let text = String(message || '');
+  if (data !== undefined && data !== null) {
+    try { text += ' ' + (typeof data === 'string' ? data : JSON.stringify(data)); } catch (_) {}
+  }
+  if (NETWORK_ERROR_PATTERN.test(text) || (stderrText && NETWORK_ERROR_PATTERN.test(stderrText))) {
+    return null;
+  }
   const hasCode = code !== undefined && code !== null;
   if (hasCode) {
     for (const rule of ERROR_RULES) {
       if (rule.rpcCodes && !rule.last && rule.rpcCodes.includes(code)) return rule.kind;
     }
-  }
-  let text = String(message || '');
-  if (data !== undefined && data !== null) {
-    try { text += ' ' + (typeof data === 'string' ? data : JSON.stringify(data)); } catch (_) {}
   }
   const fromText = classifyText(text) || (stderrText ? classifyText(stderrText) : null);
   if (fromText) return fromText;

@@ -86,8 +86,9 @@ class DurableInbox {
         const separator = require('./jsonl-append-separator');
         const damaged = separator.tornJsonlTail(fd, size, this.recordType.completeRow);
         if (damaged) {
-          const evidence = separator.saveTornTailEvidence(this.filePath, damaged.tail);
-          this.log(`[spool] ${path.basename(this.filePath)} 末尾有一段没写完的半行（${damaged.tail.length} 字节），原样存到 ${evidence}，这次加载跳过它`);
+          const bytes = damaged.tail ? damaged.tail.length : damaged.length;
+          const evidence = separator.saveTornTailEvidence(this.filePath, damaged.tail || { fd, start: damaged.start, length: bytes });
+          this.log(`[spool] ${path.basename(this.filePath)} 末尾有一段没写完的半行（${bytes} 字节），原样存到 ${evidence}，这次加载跳过它`);
           size = damaged.start;
         }
       }

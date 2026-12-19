@@ -21,6 +21,7 @@ try {
 const deployment = require(companion);
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
 // 各请求方由同一运行器串行处理。配置用账号和目录对指定服务对象，未设时只服务默认账号。响应文件跟随请求方属主。
@@ -74,12 +75,34 @@ function refreshInstructions() {
   writeAtomic(path.join(HOME, 'card-writer-instructions.md'), `${breaker}\n\n${ROLE}\n`, account(deployment.writerUser));
 }
 
+function readSafeRegularText(file, maxBytes = 64 * 1024 * 1024) {
+  let fd;
+  try {
+    fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) return '';
+    return fs.readFileSync(fd, 'utf8').trim();
+  } catch (_) {
+    return '';
+  } finally {
+    if (fd !== undefined) { try { fs.closeSync(fd); } catch (_) {} }
+  }
+}
+
 function runSol(prompt, effort) {
-  const outName = `out-${process.pid}-${Date.now()}.txt`;
-  const outFile = path.join(HOME, 'tmp', outName);
-  fs.mkdirSync(path.join(HOME, 'tmp'), { recursive: true });
+  const tmpDir = path.join(HOME, 'tmp');
+  fs.mkdirSync(tmpDir, { recursive: true, mode: 0o700 });
+  const writerOwner = account(deployment.writerUser);
+  if (!fs.lstatSync(tmpDir).isDirectory()) throw new Error(`写手临时目录不是真目录：${tmpDir}`);
+  const dirFd = fs.openSync(tmpDir, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW);
+  try { fs.fchownSync(dirFd, writerOwner.uid, writerOwner.gid); fs.fchmodSync(dirFd, 0o700); } finally { fs.closeSync(dirFd); }
+  const outName = `out-${process.pid}-${crypto.randomBytes(16).toString('hex')}.txt`;
+  const outFile = path.join(tmpDir, outName);
+  const outFd = fs.openSync(outFile, fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_WRONLY | fs.constants.O_NOFOLLOW, 0o600);
+  try { fs.fchownSync(outFd, writerOwner.uid, writerOwner.gid); } finally { fs.closeSync(outFd); }
   const args = ['--quiet', '--pipe', '--wait', '--collect', `--uid=${deployment.writerUser}`, `--gid=${deployment.writerUser}`,
     '-p', 'ProtectSystem=strict', '-p', 'ProtectHome=yes', '-p', 'PrivateTmp=yes', '-p', 'NoNewPrivileges=yes',
+    '-p', 'MemoryHigh=1536M', '-p', 'MemoryMax=2G',
     '-p', 'TemporaryFileSystem=/srv:ro', '-p', `BindReadOnlyPaths=${RUNTIME}`,
     '-p', `BindPaths=${HOME}`, '-E', `HOME=${HOME}`, '-E', `CODEX_HOME=${HOME}`,
     '/usr/bin/node', CODEX, 'exec', '--ephemeral', '--skip-git-repo-check', '-C', '/tmp', '-s', 'read-only',
@@ -88,8 +111,8 @@ function runSol(prompt, effort) {
   const res = spawnSync('systemd-run', args, {
     input: prompt, encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024,
   });
-  let text = '';
-  try { text = fs.readFileSync(outFile, 'utf8').trim(); } catch (_) {}
+  // root 读取低权限目录内回执必须强制 O_NOFOLLOW + 普通文件核对，防符号链接任意文件读提权。
+  const text = readSafeRegularText(outFile, 64 * 1024 * 1024);
   try { fs.unlinkSync(outFile); } catch (_) {}
   const stderr = `${res.stderr || ''}${res.stdout || ''}`;
   const tokens = Number(((stderr.match(/tokens used\s*\n([\d,]+)/) || [])[1] || '').replace(/,/g, '')) || null;
@@ -134,6 +157,20 @@ function receiptBytes(file, id, staged) {
   }
 }
 
+const THROTTLED_LOGS = new Map();
+const LOG_THROTTLE_MS = 5 * 60 * 1000;
+function logThrottled(key, message) {
+  const now = Date.now();
+  const last = THROTTLED_LOGS.get(key) || 0;
+  if (now - last < LOG_THROTTLE_MS) return;
+  if (THROTTLED_LOGS.size >= 512) {
+    const oldest = THROTTLED_LOGS.keys().next().value;
+    if (oldest !== undefined) THROTTLED_LOGS.delete(oldest);
+  }
+  THROTTLED_LOGS.set(key, now);
+  log(message);
+}
+
 // Stage before publishing. A content-free marker survives the consumer taking
 // its reply while an old request is still present. Rename consumes the staged
 // pathname atomically, so a restart never republishes a consumed receipt.
@@ -142,7 +179,7 @@ function finishReceipt(name, client, owner, response) {
   const stage = dest + '.ready', marker = dest + '.committed';
   if (response !== undefined) writeAtomic(stage, JSON.stringify(response), owner);
   const id = name.slice(0, -5);
-  const conflict = () => log(`${id} 正式回包异常或与暂存回包字节不符；保留原件和请求`);
+  const conflict = () => logThrottled(`conflict:${client.user}:${id}`, `${id} 正式回包异常或与暂存回包字节不符；保留原件和请求`);
   const staged = receiptBytes(stage, id, true);
   let formal = receiptBytes(dest, id, false);
   if (staged === null || formal === null || (staged && formal && !formal.equals(staged))) {
@@ -246,13 +283,22 @@ function loop() {
             try { handle(n, client); } catch (e) { log(`完成回执等待清理：${n} ${e.code || 'io'}`); }
             continue;
           }
-          pending.push({ client, n, t: fs.statSync(path.join(client.requestDir, n)).mtimeMs });
+          try {
+            const lst = fs.lstatSync(path.join(client.requestDir, n));
+            if (!lst.isFile()) {
+              logThrottled(`nonfile:${client.user}:${n}`, `跳过非普通文件请求（可能是符号链接）：${client.user}/${n}`);
+              continue;
+            }
+            pending.push({ client, n, t: lst.mtimeMs });
+          } catch (statErr) {
+            logThrottled(`stat:${client.user}:${n}`, `读取请求元数据失败：${client.user}/${n} ${statErr.code || 'io'}`);
+          }
         }
       }
       pending.sort((a, b) => a.t - b.t);
       if (pending.length) handle(pending[0].n, pending[0].client);
     } catch (error) {
-      log(`轮询出错，请检查请求目录和权限`);
+      logThrottled(`poll:${error?.code || 'err'}`, `轮询出错，请检查请求目录和权限`);
     }
     if (!stopping) timer = setTimeout(tick, 2000);
   };

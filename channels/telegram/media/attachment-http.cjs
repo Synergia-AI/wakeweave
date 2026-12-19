@@ -78,6 +78,7 @@ async function withBoundedFetchRetry(operation, {
       return await operation({ signal: AbortSignal.timeout(Math.min(perAttemptMs, remainingMs)) });
     } catch (error) {
       lastError = Object.assign(new Error(describeFetchError(error)), {
+        ...(error?.code ? { code: error.code } : {}),
         telegramStage: stage, networkRetry: isRetryableFetchError(error),
         status: Number.isInteger(error?.status) ? error.status : undefined,
         retryAfter: Number(error?.retryAfter) || 0,
@@ -174,9 +175,11 @@ async function fetchTelegramFile(url, {
   retryBaseMs = DEFAULT_RETRY_BASE_MS,
   timeoutMs,
   attemptTimeoutMs,
+  maxBytes = 0,
   log = () => {},
   stage = 'file-download',
 } = {}) {
+  const limit = Number(maxBytes) > 0 ? Number(maxBytes) : 0;
   return withBoundedFetchRetry(async ({ signal }) => {
     const response = await fetchImpl(url, { signal });
     if (!response.ok) {
@@ -186,8 +189,40 @@ async function fetchTelegramFile(url, {
         `download failed: ${response.status} ${response.statusText}`,
       );
     }
+    const contentLength = Number(response.headers?.get?.('content-length') || 0);
+    if (limit > 0 && Number.isFinite(contentLength) && contentLength > limit) {
+      try { await response.body?.cancel?.(); } catch (_) {}
+      throw Object.assign(new Error(`attachment exceeds ${limit} bytes`), { code: 'ATTACHMENT_TOO_LARGE', retryable: false });
+    }
+    let buffer;
+    if (limit > 0 && response.body && typeof response.body.getReader === 'function') {
+      const reader = response.body.getReader();
+      const chunks = [];
+      let total = 0;
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = Buffer.from(value);
+          total += chunk.length;
+          if (total > limit) {
+            await reader.cancel().catch(() => {});
+            throw Object.assign(new Error(`attachment exceeds ${limit} bytes`), { code: 'ATTACHMENT_TOO_LARGE', retryable: false });
+          }
+          chunks.push(chunk);
+        }
+      } finally {
+        try { reader.releaseLock?.(); } catch (_) {}
+      }
+      buffer = Buffer.concat(chunks, total);
+    } else {
+      buffer = Buffer.from(await response.arrayBuffer());
+      if (limit > 0 && buffer.length > limit) {
+        throw Object.assign(new Error(`attachment exceeds ${limit} bytes`), { code: 'ATTACHMENT_TOO_LARGE', retryable: false });
+      }
+    }
     return {
-      buffer: Buffer.from(await response.arrayBuffer()),
+      buffer,
       mimeType: response.headers.get('content-type')?.split(';')[0] || '',
     };
   }, { stage, timeoutMs, attemptTimeoutMs, maxAttempts, retryBaseMs, log });

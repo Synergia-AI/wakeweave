@@ -46,8 +46,8 @@
     {
       "path": ".github/workflows/release.yml",
       "mode": "0644",
-      "size": 2344,
-      "sha256": "53458792a92773a624eff73a70908137d5c13e1f93ae513df8cf812633e40096"
+      "size": 2625,
+      "sha256": "ee56ba576b5a95e59275a258063d66cbc98013817a36f4fd264c4bf41f1eb5c3"
     },
     {
       "path": ".github/workflows/verify.yml",
@@ -64,8 +64,8 @@
     {
       "path": "CHANGELOG.md",
       "mode": "0644",
-      "size": 5440,
-      "sha256": "8060cd2857a45ccc25b8e5fbab400ed61d3944856c856ee0741c696555b4998f"
+      "size": 7904,
+      "sha256": "05e0cdbbfef46d1d1ee837fc5293537b48071349626dd985d112f988d238fd1c"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -88,14 +88,14 @@
     {
       "path": "README.en.md",
       "mode": "0644",
-      "size": 12570,
-      "sha256": "aa11d9f7089622781c366200fd08da9d1b4d13beec32909fa411613140d88492"
+      "size": 12830,
+      "sha256": "3cdf8dc2e2378a201fc938ac0e8fb072ca902f66a9c3c2c5eff440363b6e48e8"
     },
     {
       "path": "README.md",
       "mode": "0644",
-      "size": 11485,
-      "sha256": "55390ac594a0a2bde2316d4c752316e063f2579e322abb242d8c408f4889e1da"
+      "size": 11729,
+      "sha256": "5ba909bb36ccde8c8a21622b56314a8d8e40d0f6ffc126f94fbc23d744992c9a"
     },
     {
       "path": "SECURITY.md",
@@ -154,14 +154,14 @@
     {
       "path": "apps/bridge/bridge-delivery-review.cjs",
       "mode": "0644",
-      "size": 16295,
-      "sha256": "3956649d94a451134ae8c8616fc757d5ce1737576aa1f500caef5a49e4a822a3"
+      "size": 17849,
+      "sha256": "c1d16da7d8b1819a9bf6421f9e57a33cab0e93aaedb186f74390c3e84cf4624f"
     },
     {
       "path": "apps/bridge/bridge-engine-host.cjs",
       "mode": "0644",
-      "size": 5363,
-      "sha256": "581e31e435ca239717cbac1cbeac000bf7ae5e9e9503316a410405a44b68654f"
+      "size": 5544,
+      "sha256": "e0208281b9ccdc1c29add7b4d55f7ed7aa83930e517d348c6a28dcf768722e6c"
     },
     {
       "path": "apps/bridge/bridge-engine-receipts.cjs",
@@ -190,14 +190,14 @@
     {
       "path": "apps/bridge/bridge-lifecycle.cjs",
       "mode": "0644",
-      "size": 5180,
-      "sha256": "1c9b540177dabb5946914dfd3cb7502ab850d0aad3a05a5d9bd9338faffcdd1e"
+      "size": 5217,
+      "sha256": "18f02f87fbf269cffae0f494dd0805cf8d234e27d47a705c146f77b37cdf8719"
     },
     {
       "path": "apps/bridge/bridge-local-state.cjs",
       "mode": "0644",
-      "size": 7410,
-      "sha256": "808dfe69c226aa50721a914df15f7be69b95e22f66786d97b8350bd8efbe56bd"
+      "size": 7550,
+      "sha256": "a227a03b8aa0b927f9b3adbbff5db3b5b69f024b19bc54391001c60588656a46"
     },
     {
       "path": "apps/bridge/bridge-lottie-renderer.cjs",
@@ -226,8 +226,8 @@
     {
       "path": "apps/bridge/coord-wiring.js",
       "mode": "0644",
-      "size": 2320,
-      "sha256": "a8e13e93aa994a320b3ef12f7f69c31650d259d9b90935a90b836e4440a27598"
+      "size": 4675,
+      "sha256": "2e81210ac0fe5080397b8d390120be498ba46c52cb8a35c63deba88f833ad723"
     },
     {
       "path": "apps/bridge/held-group-offer-ledger.cjs",
@@ -250,8 +250,8 @@
     {
       "path": "apps/console/index.cjs",
       "mode": "0644",
-      "size": 7572,
-      "sha256": "274f5f82cc48d137abf305116bebec64e989b98895b2f7dcdfc62bd15957cd0c"
+      "size": 7593,
+      "sha256": "965c827fa174b8a5ddc3c9febc593c5803fbd24ab7535ea6d2580f9ab7258ca6"
     },
     {
       "path": "apps/engine/agent-engine-ask.js",
@@ -298,8 +298,8 @@
     {
       "path": "apps/engine/agent-engine-process.js",
       "mode": "0644",
-      "size": 4314,
-      "sha256": "c9b6e5d11ade509cbca54aa16ea8f95bfa857b5f67d65c1f98f49b6901294e37"
+      "size": 3807,
+      "sha256": "1a7e4d98a3eec7abcff4944e2e4079d4b826e9fa927a0eefb53415a46adaa7e8"
     },
     {
       "path": "apps/engine/agent-engine-reservation.js",
@@ -310,8 +310,8 @@
     {
       "path": "apps/engine/agent-engine-rpc.js",
       "mode": "0644",
-      "size": 15404,
-      "sha256": "2f1829dff3adbeb5e4ab66089c352410c01d7f87319341fc151b8f2dbcb8e917"
+      "size": 15569,
+      "sha256": "0357fedf38642647a29d2fa0b5b6247732de1067acef2ee9adffe0b96d83b81c"
     },
     {
       "path": "apps/engine/agent-engine.js",
@@ -364,14 +364,14 @@
     {
       "path": "apps/engine/composition/openrouter-foreground-adapter.js",
       "mode": "0644",
-      "size": 6817,
-      "sha256": "5417621810c1862b8b392c9b818a8e97bcb24cefdf1821d8e3c34c726b0ad0c3"
+      "size": 6848,
+      "sha256": "38adc3c7faa139c55693e8b312962ae50e53f3499cf4241e1e4ca6bcb9b09b68"
     },
     {
       "path": "apps/engine/composition/openrouter-runtime-assembly.js",
       "mode": "0644",
-      "size": 13396,
-      "sha256": "ecd7010b23e0c7d5c275521c626199a34910beb8cfa07dc0423bba0456e78884"
+      "size": 13509,
+      "sha256": "e1a88d71428adc5d43270f8d83e488f2cb4da46ee763669769819de0e5d3a774"
     },
     {
       "path": "apps/engine/composition/openrouter-tool-loop-adapter.js",
@@ -424,8 +424,8 @@
     {
       "path": "apps/engine/engine-openrouter-backend.js",
       "mode": "0644",
-      "size": 12990,
-      "sha256": "71c6762b2017b14e31134c96e5a7daa0cfbdb4f478135aca877e95244b0250cb"
+      "size": 13306,
+      "sha256": "e073e75ec4306cbdb6e67fd421c1c640afe7131d3fc4840ece2da172f186475a"
     },
     {
       "path": "apps/scripts/agy/backfill-switch-journal.cjs",
@@ -460,8 +460,8 @@
     {
       "path": "apps/scripts/cutover/inbox-v1.cjs",
       "mode": "0644",
-      "size": 3084,
-      "sha256": "19abff53ccfe3301794c0180b0dceaeefe6a446c5acdfad9f8b35fbbfb74d459"
+      "size": 3706,
+      "sha256": "6066799c5fd89d1b7d2084e415ce5a9e7a2e358c57be7add9c8e1819bdd5a0af"
     },
     {
       "path": "apps/scripts/export/agent-public-lock.cjs",
@@ -484,8 +484,8 @@
     {
       "path": "apps/scripts/export/refresh-public-lock.cjs",
       "mode": "0644",
-      "size": 1944,
-      "sha256": "4fb9a868868dfa27acc13be8143e28216790af2b56a204aa3525978cfa7eda9b"
+      "size": 1960,
+      "sha256": "239d0a79199dd02107f8aa230a08d7f807fbc362e50971df21a8c5066cdcb889"
     },
     {
       "path": "apps/scripts/export/release-repositories.cjs",
@@ -496,8 +496,8 @@
     {
       "path": "apps/scripts/export/verify-agent-public.cjs",
       "mode": "0644",
-      "size": 3289,
-      "sha256": "d5c585429167d5783db74a4922207b0a65a0a7e226a9c3b7118f397bd92a4904"
+      "size": 4265,
+      "sha256": "b6ce2ca3a5fc82975728e539087770edcb4d491ca94fefa585fdaa0526b01cc4"
     },
     {
       "path": "apps/scripts/fixtures/console-e2e-peers.cjs",
@@ -532,8 +532,8 @@
     {
       "path": "apps/scripts/refactor/check-source-lines.cjs",
       "mode": "0644",
-      "size": 1059,
-      "sha256": "002ade8e66a32c09854c45fe8fd96a36f1fee98cd1b963292f5e7a5d24094aa3"
+      "size": 1961,
+      "sha256": "031878f7d43848668f75f9f901744b09e2d6c9c1c2304df9609ad145065c387f"
     },
     {
       "path": "apps/scripts/refactor/dep-graph.baseline.json",
@@ -544,8 +544,8 @@
     {
       "path": "apps/scripts/refactor/dep-graph.cjs",
       "mode": "0644",
-      "size": 26579,
-      "sha256": "c49ef95231574f9146c7b22506cf81d48ed3746f5fdaaeff33242de417e68a31"
+      "size": 27264,
+      "sha256": "eea488571b944cef466aefb53d66f9f6d9402271a120146009b0098141de9d9b"
     },
     {
       "path": "apps/scripts/refactor/javascript-source.cjs",
@@ -562,8 +562,8 @@
     {
       "path": "apps/scripts/release/package-tag.sh",
       "mode": "0644",
-      "size": 4854,
-      "sha256": "c9e7b9100de53b46f366b7bbb7dc80df952c3f07c745e6a7c6b60fa184e21ac5"
+      "size": 5125,
+      "sha256": "5be48f4717943c99ec5a0a01e22be06205d71fea43ea29cb5aeed2a668db6665"
     },
     {
       "path": "apps/scripts/release/scan-names.cjs",
@@ -628,8 +628,8 @@
     {
       "path": "apps/terminal/agent-terminal",
       "mode": "0755",
-      "size": 2530,
-      "sha256": "b112496b99c3c0ea5cd49ab642fa3664ccae18a5cb2fdb414e76f0fb0040197a"
+      "size": 3242,
+      "sha256": "67a0ad5c03c96b3bbbf2301f55e4bf585445eb4cfd8258d6a9c32cb9a01eea70"
     },
     {
       "path": "apps/terminal/agent-terminal.js",
@@ -640,20 +640,20 @@
     {
       "path": "apps/workers/agent-event-worker.js",
       "mode": "0644",
-      "size": 10567,
-      "sha256": "90d4b88b1f67e31dd02c5c80b2b7a87433a7c41095b233947bc170d6b25df97c"
+      "size": 10641,
+      "sha256": "e030a82e39fab832a67c7ebfbd25f0f679e536d92d72f977346a03537faa724f"
     },
     {
       "path": "apps/workers/agent-memory-worker.js",
       "mode": "0644",
-      "size": 13575,
-      "sha256": "aaa7b719f64a1098a5278b0564bfcc8824c979c26b7bbabd0c7482cf12888e7d"
+      "size": 13281,
+      "sha256": "85d57fa411b9f901b5dc41744572e0c3af54e00ab9084c7a200a412d0f0d9628"
     },
     {
       "path": "apps/workers/agent-status-worker.js",
       "mode": "0644",
-      "size": 13900,
-      "sha256": "a40503a42021a37633ca37daf7f9f57d37365aeb4a0802aef391996f74b62cb4"
+      "size": 14480,
+      "sha256": "62b913ece41fc6e020fe3b9321d792169db97a8bc9156701136b6d044eb95318"
     },
     {
       "path": "bridge.js",
@@ -676,14 +676,14 @@
     {
       "path": "channels/telegram/commands/agy-model-menu.js",
       "mode": "0644",
-      "size": 21263,
-      "sha256": "75cda4232ce395109b73ec800ae5037ec75989420d61741d00139deae35faf41"
+      "size": 21111,
+      "sha256": "320a75a187d6676b551cdf56c7b6cf149951e896e788a9dad9aa27acf72debe0"
     },
     {
       "path": "channels/telegram/commands/bridge-admin-commands.cjs",
       "mode": "0644",
-      "size": 7338,
-      "sha256": "946374fec00a263b588bf3fb19b6ad8d244fa24c28e0bbc43bfa151708056be2"
+      "size": 7826,
+      "sha256": "030e32a06f7461ee0de120444cc6a76c48c566ac47539591faec2943497b8286"
     },
     {
       "path": "channels/telegram/commands/bridge-backend-command.cjs",
@@ -706,8 +706,8 @@
     {
       "path": "channels/telegram/commands/bridge-model-commands.cjs",
       "mode": "0644",
-      "size": 15620,
-      "sha256": "df194b0028eea5c88a33db37c105698c91c01c6946f59f9a92141fb4c7c0ed03"
+      "size": 15878,
+      "sha256": "40c024309ad19b56555784d0960d6b3830d27f23900aa43d57bb00bd17fdb6ec"
     },
     {
       "path": "channels/telegram/commands/bridge-model-settings.cjs",
@@ -754,8 +754,8 @@
     {
       "path": "channels/telegram/group/bridge-group-delivery.cjs",
       "mode": "0644",
-      "size": 8991,
-      "sha256": "b610666dd5a68fafdabdaed0dc784a00e46973e970b338e50562dd90d2a78486"
+      "size": 9171,
+      "sha256": "91f1ececee317661be37734521fddadcf71cd37f59fce04ffb193ee40d340a9b"
     },
     {
       "path": "channels/telegram/group/bridge-group-generation.cjs",
@@ -790,8 +790,8 @@
     {
       "path": "channels/telegram/group/group-bot-run-state.cjs",
       "mode": "0644",
-      "size": 3183,
-      "sha256": "420b7b28cafb02699c0070681df6e9bfa550194573440bc3500ee3b004c59af9"
+      "size": 3215,
+      "sha256": "310ab246362f0e3e43aa06890196a4f18d2e1388557beaf8027bbe825bad118b"
     },
     {
       "path": "channels/telegram/group/group-carry.js",
@@ -850,8 +850,8 @@
     {
       "path": "channels/telegram/media/attachment-bot-api.cjs",
       "mode": "0644",
-      "size": 13797,
-      "sha256": "1f11a219426ceff01987b35a2b96936c34058454a68451fc9d5fe7c4e42e7434"
+      "size": 13862,
+      "sha256": "8d3035bb864f3474838d98841bd9ebb79930130987078459821dbcf7141988c2"
     },
     {
       "path": "channels/telegram/media/attachment-budget.cjs",
@@ -862,14 +862,14 @@
     {
       "path": "channels/telegram/media/attachment-cache.cjs",
       "mode": "0644",
-      "size": 13534,
-      "sha256": "183dcde42ff653095bc6bef9d660d57806544036306ada2e6fd6d79cdcf05b72"
+      "size": 15936,
+      "sha256": "2802f33cd23114028380e5c68f61931155e628f9c8fe284dfa1492bf1aab53a2"
     },
     {
       "path": "channels/telegram/media/attachment-http.cjs",
       "mode": "0644",
-      "size": 7890,
-      "sha256": "6d86ace1995b70845b86832ae37576e6bceb9e68e163d0dc9c1cbf67fb038fee"
+      "size": 9373,
+      "sha256": "895fa29e5f85e9e830735548be2faf640650edec3e840c546e82eb3e2bbac0b5"
     },
     {
       "path": "channels/telegram/media/attachment-message.cjs",
@@ -934,8 +934,8 @@
     {
       "path": "channels/telegram/transport/bridge-owner-edits.cjs",
       "mode": "0644",
-      "size": 14164,
-      "sha256": "3b8eef2b2f16180e9c96b4dbcf676d6fe1696db5f121f4ff0c86a64f03ff4008"
+      "size": 14291,
+      "sha256": "c893d2e4498cf8c78d9335fc2e9066a02cff24067ab545bb0f9a418e823395e8"
     },
     {
       "path": "channels/telegram/transport/bridge-private-message.cjs",
@@ -952,8 +952,8 @@
     {
       "path": "channels/telegram/transport/bridge-telegram-poller.cjs",
       "mode": "0644",
-      "size": 16408,
-      "sha256": "5eb74207862ff68f2aaf509bad290bfe3900cd49f2d67caed9b96a38dbd568c6"
+      "size": 16625,
+      "sha256": "c61a1dfcea21e3a097485e46f5b3c93a4348508569ea9897d48aae1f69bc26ce"
     },
     {
       "path": "channels/telegram/transport/bridge-telegram-transport.cjs",
@@ -1084,8 +1084,8 @@
     {
       "path": "core/config/bridge-config.cjs",
       "mode": "0644",
-      "size": 2868,
-      "sha256": "38b1715d4073a74a07903a985dcfca0aa0c10ae438efe6abb45f7c2f13528fa8"
+      "size": 2430,
+      "sha256": "9d33f5e5eb47f439e0ba43bfbb235565896bc5dac89f9576c1f8a46d4cfd7435"
     },
     {
       "path": "core/config/chain-settings.js",
@@ -1108,8 +1108,8 @@
     {
       "path": "core/config/deploy-root.js",
       "mode": "0644",
-      "size": 6071,
-      "sha256": "11eee8593bfa0688c9af880d1465579e529e01a5a38e9114b3590c7905972f8e"
+      "size": 6291,
+      "sha256": "471d2faa1a75ada746f9d0cb4b7550034af8335aa35ef5a654a284ac08ab302b"
     },
     {
       "path": "core/config/deployment-environment-aliases.cjs",
@@ -1128,6 +1128,12 @@
       "mode": "0644",
       "size": 2036,
       "sha256": "5b6b5c95ca2b8691c121aa62f930f6572f19ac7f9050ed381c3df175baa6e920"
+    },
+    {
+      "path": "core/config/env-file.cjs",
+      "mode": "0644",
+      "size": 1425,
+      "sha256": "cce8e886a20118c1e1afadffe27b2d1655d6083a37dfb05f175036199c0aea6f"
     },
     {
       "path": "core/config/memory-backend.js",
@@ -1384,8 +1390,8 @@
     {
       "path": "core/durable/durable-inbox.js",
       "mode": "0644",
-      "size": 17082,
-      "sha256": "4a145d5cd268d394eed95acd20151583fcf85d31b57b952572c05c779fe7236b"
+      "size": 17192,
+      "sha256": "dd2aa84b20649c2a2979b2aff8bd1edf8982e09a956cd34322f7789ef75e91ae"
     },
     {
       "path": "core/durable/durable-outbound.js",
@@ -1462,14 +1468,14 @@
     {
       "path": "core/durable/inbox-transitions.js",
       "mode": "0644",
-      "size": 16280,
-      "sha256": "838ef3f578bd4d51f9e5f26308c8aa8cc6382409a41744c2d3b727822a6a794c"
+      "size": 16307,
+      "sha256": "8010dcfa989daa7d043edc5472b862fb7dcfa081790fe4385af40a807e1dcdde"
     },
     {
       "path": "core/durable/instance-lock.js",
       "mode": "0644",
-      "size": 9989,
-      "sha256": "2ffc105c2221d505836c2c1918c737ae6ae56b58aa99ea13429f31f856efa3c2"
+      "size": 10028,
+      "sha256": "2422434961bcb075073836cd9a8fb71b4d83a8ce1089154a85edc9645047bccc"
     },
     {
       "path": "core/durable/journal-checkpoint.js",
@@ -1480,8 +1486,8 @@
     {
       "path": "core/durable/jsonl-append-separator.js",
       "mode": "0644",
-      "size": 3667,
-      "sha256": "84a8f60864644bac9f14e21a495c91dacbe846277e8aac92db7d8cfa912013c0"
+      "size": 4965,
+      "sha256": "985962b0148e70dda0065b7009e89c86bfae68123b2a75ee29883087414c86ba"
     },
     {
       "path": "core/durable/source-revision-json.js",
@@ -1504,8 +1510,8 @@
     {
       "path": "core/history/history-active-store.js",
       "mode": "0644",
-      "size": 8029,
-      "sha256": "e1230cee277e9c28f2b44a88cf3bf1b33a80dc3e52b0ec62211076222751c516"
+      "size": 8536,
+      "sha256": "cf2745f857a83ad3862783215312ff72148a6077b90a5a2d0de7ef60c071161e"
     },
     {
       "path": "core/history/history-causal-index.js",
@@ -1588,8 +1594,8 @@
     {
       "path": "core/session/agent-delivery-checkpoint-retry.cjs",
       "mode": "0644",
-      "size": 8105,
-      "sha256": "a0fb5bed61e21628436a67564212631e98c73249e5615d23b76807581308833f"
+      "size": 8989,
+      "sha256": "89e14a1bf3f95c516ce89124225b8c84deb07cbe5b91fcc49c385b6d74a7eb71"
     },
     {
       "path": "core/session/agent-delivery-checkpoint-sources.cjs",
@@ -1612,20 +1618,20 @@
     {
       "path": "core/session/agent-delivery-checkpoint.cjs",
       "mode": "0644",
-      "size": 22350,
-      "sha256": "b7d43dc670108da7da9f06255967eb7ce55a7473f85894d055101483c7507471"
+      "size": 23274,
+      "sha256": "96facfccd24a8915168fbeef680c0d1c4d790862c0948fb5e7c2e212cde2814b"
     },
     {
       "path": "core/session/agent-engine-client.js",
       "mode": "0644",
-      "size": 29363,
-      "sha256": "bfd85c11cec348130ab5992c37639dbfb932d239218502fd83b80e3c5123893e"
+      "size": 29090,
+      "sha256": "54de9fca521afb8774914012b24e549cc84dfabfc3362b817d4c8513fae161b0"
     },
     {
       "path": "core/session/agent-engine-receipts.js",
       "mode": "0644",
-      "size": 2434,
-      "sha256": "18e051bdd86e9a4e3ed44bd75c5f953151e7b6728493c097cf66bbdd628cc911"
+      "size": 3240,
+      "sha256": "279c9036795632bed13b8041e7ee04f0ca2ae37f71b13101e57c1669b24521de"
     },
     {
       "path": "core/session/agent-replay-ranges.cjs",
@@ -1678,8 +1684,8 @@
     {
       "path": "core/text/sensitive-text-redaction.js",
       "mode": "0644",
-      "size": 5209,
-      "sha256": "2310330c004a6075b0ab56879075c7aebb15be6db07dab29e43db953f2a6d71e"
+      "size": 6450,
+      "sha256": "ab12afa84623c09a5863126fe9f4939b7a362ccc9c0777fce164c73a92b5f379"
     },
     {
       "path": "core/text/token-estimate.js",
@@ -1906,14 +1912,14 @@
     {
       "path": "deploy/docker/Caddyfile",
       "mode": "0644",
-      "size": 82,
-      "sha256": "054a19513221b5a2c0db33e15b11886a8bda02dfdfc64d23851e1d7da0d6ea28"
+      "size": 264,
+      "sha256": "1d86b6b80d8f9884fe439599d7e6733832c30e1a1ebd0e61f6e929dfd322b8d5"
     },
     {
       "path": "deploy/docker/Dockerfile",
       "mode": "0644",
-      "size": 1139,
-      "sha256": "2dc7500e2a63f962d6273425771353a3f5864584539603f45d852927959a0131"
+      "size": 1154,
+      "sha256": "c8123d4c2b9fa69616d927ea5cc02cbe54bfb0fdda100bd75eb22482c7d5f3e9"
     },
     {
       "path": "deploy/docker/compose.agy.yaml",
@@ -1930,8 +1936,8 @@
     {
       "path": "deploy/docker/compose.yaml",
       "mode": "0644",
-      "size": 1308,
-      "sha256": "245f08e8d8d9fd88f05ed75f2aa3759ef4cb0b4b7e55c8246dcd40795e1b1300"
+      "size": 1496,
+      "sha256": "9ecc854931c1987dc30803f958c2a912b613e539c807a167251266bc9209bfa9"
     },
     {
       "path": "deploy/docker/verify-runtime.sh",
@@ -1948,8 +1954,8 @@
     {
       "path": "deploy/install/install.sh",
       "mode": "0755",
-      "size": 24344,
-      "sha256": "9146fcb0332ce816aba2d6cf2c9d8092929480f2334f69546c4a4dad9bcb2af3"
+      "size": 25939,
+      "sha256": "84fd511fc42a860e8c76af95cb87a686a22acf52616b1a9d5d9062d7f03a0c6e"
     },
     {
       "path": "deploy/profiles/example/README.md",
@@ -1966,8 +1972,8 @@
     {
       "path": "deploy/profiles/example/agy-rewind.sh",
       "mode": "0644",
-      "size": 319,
-      "sha256": "8fd4b5101687e828050406ac450eb1c4c3cd385c1135ca8890b0f2b5d8039416"
+      "size": 361,
+      "sha256": "a6e2491e1ac65817027c74fe8e7bb37b051acf77506b6475a14f4b1508132ada"
     },
     {
       "path": "deploy/profiles/example/companions.json",
@@ -1990,8 +1996,8 @@
     {
       "path": "deploy/profiles/example/docker.cjs",
       "mode": "0644",
-      "size": 1297,
-      "sha256": "12858cfaedd59b06213684573396fabbb032c70c049f360f1cf3e650865b1a00"
+      "size": 1323,
+      "sha256": "d0e67ddd0f169224dfbb431382d0ea1d9f093855222a73061a7ed915ba78f082"
     },
     {
       "path": "deploy/profiles/example/drawing.cjs",
@@ -2002,8 +2008,8 @@
     {
       "path": "deploy/profiles/example/index.cjs",
       "mode": "0644",
-      "size": 2894,
-      "sha256": "946a793674bab81df7ee2c4f038e3d3fc5b3a967b884900b8bf47e94881597d1"
+      "size": 2845,
+      "sha256": "36526377811d7cfa650696f4751866a6a63f166a29fb1b7d9c9bc93defd8770f"
     },
     {
       "path": "deploy/profiles/example/solRunner.cjs",
@@ -2020,8 +2026,8 @@
     {
       "path": "deploy/profiles/example/units/coord/org.example.coord-tunnel.plist",
       "mode": "0644",
-      "size": 1093,
-      "sha256": "893b01754fab61cbbc8f92241718407151a23e27df06910c4d8d33f536cfdfdd"
+      "size": 1094,
+      "sha256": "0240b54a38befaaf28d089d31160ad52fc0c554d592c1802f1e96eaf236b120b"
     },
     {
       "path": "deploy/profiles/example/units/coord/org.example.peer-b-coord-agent.plist",
@@ -2038,8 +2044,8 @@
     {
       "path": "deploy/profiles/example/units/coord/project-coord.service",
       "mode": "0644",
-      "size": 968,
-      "sha256": "a8755fdfb8a9744e5ce46140989f20f98f74fb1bf9b598c1ae54c32668a5224b"
+      "size": 997,
+      "sha256": "b562a0f9e6becff8a5151494144b89fe565b22e7761c3d079fa5570577d9313d"
     },
     {
       "path": "deploy/profiles/example/units/systemd/agent-agy-account.socket",
@@ -2050,8 +2056,8 @@
     {
       "path": "deploy/profiles/example/units/systemd/agent-agy-account@.service",
       "mode": "0644",
-      "size": 532,
-      "sha256": "50048dc155e8ebd98d70c2c2858a1de693703428700c292d871f5d78bffb1a4d"
+      "size": 555,
+      "sha256": "ab20900c41a305545b4412a78ba34f1bd9ce0aed6b0b99001a45299db6cf9587"
     },
     {
       "path": "deploy/profiles/example/units/systemd/agent-agy-acp.socket",
@@ -2116,8 +2122,8 @@
     {
       "path": "deploy/profiles/example/units/systemd/project-coord.service",
       "mode": "0644",
-      "size": 902,
-      "sha256": "c917b0b3c799241208e7801e526c435d900053ebda1b10c06089b282c8c5b151"
+      "size": 931,
+      "sha256": "80a28a46bf89dac4306af92405fe0c41a2693d7f7a1add9ce14d23cc89be160f"
     },
     {
       "path": "deploy/profiles/example/units/systemd/project-drawing.service",
@@ -2254,14 +2260,14 @@
     {
       "path": "docs/guide/install.en.md",
       "mode": "0644",
-      "size": 29346,
-      "sha256": "76722c7d0f2197659562b2133ed5e30875405a0a4079514c0db9a048e1e1e8a0"
+      "size": 29664,
+      "sha256": "86548aa2fe1023b12a0f04958d6cb56c68ee84722b9469adca855feaa7c36954"
     },
     {
       "path": "docs/guide/install.md",
       "mode": "0644",
-      "size": 26751,
-      "sha256": "1c70dc11138a9a5d7984007045ed98752129885a663fc5c35a701ae6d5c927cc"
+      "size": 27055,
+      "sha256": "ee61669831dd80aef724fcb956f525d8eed60c2c2d2f5e33422bf1c26f0588c5"
     },
     {
       "path": "docs/guide/modules/apps.en.md",
@@ -2494,38 +2500,38 @@
     {
       "path": "docs/release-notes.en.md",
       "mode": "0644",
-      "size": 3718,
-      "sha256": "f0f1d882a04d93be323f2ef1fd8a9704e691d8b10584fd9a98bf604e3c78b705"
+      "size": 4347,
+      "sha256": "1308a172ebed3500ca124e0eeeab663a77f0da0ce9be5e7ff4f0e0ea4fcbe033"
     },
     {
       "path": "docs/release-notes.md",
       "mode": "0644",
-      "size": 3518,
-      "sha256": "f2b04682003282764d84c6fff34cab223581d73bba923a687f00b326c3642d13"
+      "size": 4171,
+      "sha256": "9fe874b441e1429fe8d19d1bc608dba5f481079a3b008463fa2778f1bc2790ac"
     },
     {
       "path": "docs/release.en.md",
       "mode": "0644",
-      "size": 12357,
-      "sha256": "58d53ddb6cc5a23c9c1fd5fc805b08342a9608b19945d3b6fd50e8ef50d22af7"
+      "size": 12401,
+      "sha256": "252f5bb1dd35c2acdbcf45dbb18e2bd12503881e93e2c44e6566fdebb8c09498"
     },
     {
       "path": "docs/release.md",
       "mode": "0644",
-      "size": 10819,
-      "sha256": "7080e3dc2c4b7121f6dd7342abfe04117278e67a5b6823c9b8f65236049b5fdb"
+      "size": 10899,
+      "sha256": "2ea67a533542117621412a326489892dd551c9e2adbd3e8e76f9aba01456d3a8"
     },
     {
       "path": "docs/setup-with-ai.en.md",
       "mode": "0644",
-      "size": 3367,
-      "sha256": "7afb505114dc98c3b52fd64fb55d051221f8fd6d12c2a078315fd2bb3f662c63"
+      "size": 3442,
+      "sha256": "a52f0bf4b69eabb3817e1a6d6189a74c571e2e593ce5b3a2846dd6a49ac2b652"
     },
     {
       "path": "docs/setup-with-ai.md",
       "mode": "0644",
-      "size": 3205,
-      "sha256": "41f427f702cf9db9b83e82e7fe05ec5514df8802649f192a4c6ed7d685feebc4"
+      "size": 3265,
+      "sha256": "6b2feaa56c10a347caca72baa9d8e8e7e69cfc8f0ca13411dc5f9a5b12462370"
     },
     {
       "path": "heartbeat/alarm/heartbeat-alarm.js",
@@ -2548,8 +2554,8 @@
     {
       "path": "heartbeat/controller/engine-heartbeat.js",
       "mode": "0644",
-      "size": 4885,
-      "sha256": "0da00df31863bfaf29cd6f60bc33e0c66ebf513b30f7e5eb7f273c5890ef6b80"
+      "size": 6275,
+      "sha256": "0ea9eafa875e9feb9468bf1aa68d94f2c5d48fdd7c318527124e02b802386584"
     },
     {
       "path": "heartbeat/controller/heartbeat-activity-source.js",
@@ -2572,8 +2578,8 @@
     {
       "path": "heartbeat/controller/heartbeat-controller.js",
       "mode": "0644",
-      "size": 28320,
-      "sha256": "d928c3db37c9ecdde0769319c9f4becac60f1f01a632013160f494180dea5552"
+      "size": 28329,
+      "sha256": "28babc068a07b079d72e0ec6f15186c7b842fbe815dd62226270fb334d11c23b"
     },
     {
       "path": "heartbeat/controller/heartbeat-diagnostics.js",
@@ -2626,20 +2632,20 @@
     {
       "path": "heartbeat/core/heartbeat-core.js",
       "mode": "0644",
-      "size": 23889,
-      "sha256": "b77d55166a99c6f183dec5f5882653480d3ebb8d25ea34e91cd1f20663d0075a"
+      "size": 23892,
+      "sha256": "3d1b5f50a69a2d7fb8a98a33550c0e011cb3213896e3edcd444a358058a9fd22"
     },
     {
       "path": "heartbeat/core/heartbeat-experience-fields.js",
       "mode": "0644",
-      "size": 3201,
-      "sha256": "3040b4acee23633f3745d058d0775c9ca38b047b2c4985e0fda9fe25828eb32c"
+      "size": 3219,
+      "sha256": "2689761bc56c3d1a4670b18555532faad0f6e36838742a2fb9771b0bc77cf4da"
     },
     {
       "path": "heartbeat/core/heartbeat-experience-reducer.js",
       "mode": "0644",
-      "size": 4354,
-      "sha256": "9a4c10171dac820fe818f2272a7aef261dc582929b03f8fee86100b904a6a5ec"
+      "size": 4360,
+      "sha256": "ea9682fe207e2288be78f550b3b9df0e8da8716fc185ff3bceadef2fd44977e4"
     },
     {
       "path": "heartbeat/core/heartbeat-record-source.js",
@@ -2656,8 +2662,8 @@
     {
       "path": "heartbeat/experience/heartbeat-experience-notice.js",
       "mode": "0644",
-      "size": 4160,
-      "sha256": "76e0d4c6012defdf09fd741a95a9e2b62f32209ef77c256f8be2dc4cb08193d2"
+      "size": 4163,
+      "sha256": "df384359286ffe62808f1ad009a3ed80cc6c12a71692d436103445d5c34e33b0"
     },
     {
       "path": "heartbeat/experience/heartbeat-experience.js",
@@ -2692,8 +2698,8 @@
     {
       "path": "heartbeat/mind/heartbeat-thought-view.js",
       "mode": "0644",
-      "size": 6788,
-      "sha256": "e105eb61c0c69b9e47bc804547981c5fbbabcd8f74bac838d0af91882d8d620f"
+      "size": 6794,
+      "sha256": "1d08ccc7a9a7f63aa2ef8b081febddd46729105d57035d45e215ac8510db7cb0"
     },
     {
       "path": "heartbeat/policy/heartbeat-credentials.js",
@@ -2728,8 +2734,8 @@
     {
       "path": "heartbeat/policy/heartbeat-ingress.js",
       "mode": "0644",
-      "size": 7148,
-      "sha256": "ebf9add704657bc251774ad4d6e64b7deeaea2fde95c8c2c1016319b487492a3"
+      "size": 7506,
+      "sha256": "e763fbfda2f522529b9cc2fbd65aeeb1ad6fb9bf8b45450844e37b0709831a4a"
     },
     {
       "path": "heartbeat/policy/heartbeat-owner-presence.js",
@@ -2800,8 +2806,8 @@
     {
       "path": "heartbeat/publication/heartbeat-publication-origin.js",
       "mode": "0644",
-      "size": 4277,
-      "sha256": "806c65ba485a067fff062f4a7d857501696e967a8633bb8c616ab815eb5767ef"
+      "size": 4324,
+      "sha256": "87a89357240fa9a8d71ef63eebd82e25be207b26ac83c05d220f5cadf638b2af"
     },
     {
       "path": "heartbeat/publication/heartbeat-publication-preflight.js",
@@ -2860,8 +2866,8 @@
     {
       "path": "heartbeat/publication/inbox-publication-index.js",
       "mode": "0644",
-      "size": 6308,
-      "sha256": "8bb20a17ee59d0a6dcf2162753e93b7f005d86ec01e42ea932f7c9b4700c26ec"
+      "size": 6677,
+      "sha256": "65262c32d5918b4343eeb3aa09a5c5ec27f6a2d54b9dff9f7c707dc0230bf738"
     },
     {
       "path": "heartbeat/publication/inbox-publication-snapshot.js",
@@ -2902,8 +2908,8 @@
     {
       "path": "heartbeat/round/heartbeat-contract.js",
       "mode": "0644",
-      "size": 23002,
-      "sha256": "903ae52990b8d9a4b5c1234871df5ee85b11c550d16582772936bafd8200515d"
+      "size": 23011,
+      "sha256": "c00382954f6bcfa14c9a7e94a0aae64e32e306939fd3f295cc57e90f479b53ff"
     },
     {
       "path": "heartbeat/round/heartbeat-foreground.js",
@@ -2926,8 +2932,8 @@
     {
       "path": "heartbeat/round/heartbeat-round-executor.js",
       "mode": "0644",
-      "size": 21256,
-      "sha256": "081d215013f6e6d1c6ef2b03cb7f6764526033a328dac167de044d5c7464a241"
+      "size": 21262,
+      "sha256": "496ebb3fb1c8810cba52d9eb9a45879b9bc55857865e30bcc8c036189a12db8c"
     },
     {
       "path": "heartbeat/round/heartbeat-round-receipts.js",
@@ -2992,8 +2998,8 @@
     {
       "path": "memory/cards/event/event-card-store.js",
       "mode": "0644",
-      "size": 19910,
-      "sha256": "4affc51320dc46b247971e8091ec300998b81124a19b2b06a9d8b110c12754a9"
+      "size": 20680,
+      "sha256": "70287e576affd3bda731bb78cebc6795de04a1255ad3a0491f41864b722037df"
     },
     {
       "path": "memory/cards/event/memory-card-event-planning.js",
@@ -3064,8 +3070,8 @@
     {
       "path": "memory/cards/period/memory-card-files.js",
       "mode": "0644",
-      "size": 12728,
-      "sha256": "193d28069e211d5e37c3630a6e400f5bff5104cecdcdd7f8ac3b175704f2bbdd"
+      "size": 13866,
+      "sha256": "7ebee08bb37fcb85fa85b304486366d45c5b668b9a7f5376bbf9d4a0c644bf31"
     },
     {
       "path": "memory/cards/period/memory-card-generation-route.js",
@@ -3106,8 +3112,8 @@
     {
       "path": "memory/cards/period/memory-card-store.js",
       "mode": "0644",
-      "size": 16836,
-      "sha256": "49dcb2cc9dd6d11308b3e456d58567e7a4ca49e4a4b928034231075f9f3eef6c"
+      "size": 17748,
+      "sha256": "5ecad7118f63d6039ae48a82c297661650ce6c8b44a8b0fe71837a6246969a8a"
     },
     {
       "path": "memory/cards/period/memory-card-today-brief.js",
@@ -3286,8 +3292,8 @@
     {
       "path": "memory/context/turn-observations.js",
       "mode": "0644",
-      "size": 3136,
-      "sha256": "7ff2db0bf7b1e148674b096005e2161daf9ae50613cb330cf07dae569e1116b8"
+      "size": 3130,
+      "sha256": "f07f563664546e8cb0dbf9abec6582d989be5bfa9741f01c03e413aee0d4965c"
     },
     {
       "path": "memory/context/verified-memory-pages.js",
@@ -3298,8 +3304,8 @@
     {
       "path": "memory/context/watch-block.js",
       "mode": "0644",
-      "size": 2057,
-      "sha256": "5258a5bdc6492b9e562012fbcf116ec14e2db4ce49548a8a01f6551ad208e0df"
+      "size": 3043,
+      "sha256": "d51c4edefc554c410c8b01876a5e8b37ff592b97a9a21d53e442e9089def3fe9"
     },
     {
       "path": "memory/fold/fold-output-contract.js",
@@ -3334,8 +3340,8 @@
     {
       "path": "memory/fold/history-fold-cycle.js",
       "mode": "0644",
-      "size": 14013,
-      "sha256": "e27b8cdfbd90c1a299fdb064bdeaa593f9bd23b7666d0750922d949941ee6d8a"
+      "size": 14103,
+      "sha256": "c2be7b3e8f9724bf95393b96bcb3478f19025b5c9e61a3cf4658aa479792dbeb"
     },
     {
       "path": "memory/fold/history-fold-port.js",
@@ -3352,8 +3358,8 @@
     {
       "path": "memory/fold/history-fold-summary.js",
       "mode": "0644",
-      "size": 15858,
-      "sha256": "4728f54a69be150f194bf06ffdb774d119df05eaed86cb70317128fd301748a8"
+      "size": 16500,
+      "sha256": "a47e0ff9ece370b68b516ccfc71988dd404e41c6f5c5824be9fd6dc335eebd37"
     },
     {
       "path": "memory/fold/production-fold-messages.js",
@@ -3394,8 +3400,8 @@
     {
       "path": "memory/recall/hub-memory-transport.js",
       "mode": "0644",
-      "size": 5454,
-      "sha256": "64d672d6cf0e180fdfbc7faa94085ce3f229de86df8cd6e6d011a41f9e45c2ae"
+      "size": 5653,
+      "sha256": "a98f676bd21fc0fbce3fe7ead154bdaf7ee5b73044d7996aa5c3e703f1633e89"
     },
     {
       "path": "memory/recall/hub-memory-watch.js",
@@ -3496,8 +3502,8 @@
     {
       "path": "memory/semantic/semantic-journal-index.js",
       "mode": "0644",
-      "size": 9635,
-      "sha256": "717a90521f8caa96f7ed4843cd87ba37dac445a1a763ddbb79bdfbcc72a44399"
+      "size": 10566,
+      "sha256": "778369d4e27d86964de9838c43931b49f3f13ab55f7c0734757be2c17f71c44d"
     },
     {
       "path": "memory/semantic/semantic-journal-io.js",
@@ -3520,8 +3526,8 @@
     {
       "path": "memory/semantic/semantic-memory-manager.js",
       "mode": "0644",
-      "size": 19336,
-      "sha256": "c54d103d4aec3c70ebff84e17c3fb4b751df2c0468c8a503cdabec95c0f639c2"
+      "size": 19556,
+      "sha256": "ffb62023f3167bd26e6f2406a185324a047174c52930e9f19751817889d64817"
     },
     {
       "path": "memory/semantic/semantic-memory-model-adapter.js",
@@ -3556,8 +3562,8 @@
     {
       "path": "memory/semantic/semantic-memory-store.js",
       "mode": "0644",
-      "size": 15637,
-      "sha256": "f2d8dac8d0e041865f9d5ae2cb49650be98d7ab6f9c3392bc2ea9dbf277db554"
+      "size": 16089,
+      "sha256": "f56335070ff53e7f14c404ccd22e4ae93c8dab83f3edd0a79e1bf9665d6bda5a"
     },
     {
       "path": "memory/semantic/semantic-memory-validators.js",
@@ -3610,8 +3616,8 @@
     {
       "path": "memory/semantic/semantic-projection-reader.js",
       "mode": "0644",
-      "size": 3816,
-      "sha256": "c4acb6e994a22d2e0ceb5aa25dfe62457298526a445881330d31138fdcd481cc"
+      "size": 4329,
+      "sha256": "3d1aa650eaaae207d9f1be3ff22c48b852aae46c8ec4559f005ff2d3484b359f"
     },
     {
       "path": "memory/semantic/semantic-projection-readout.js",
@@ -3670,8 +3676,8 @@
     {
       "path": "memory/semantic/semantic-resolved-view.js",
       "mode": "0644",
-      "size": 9023,
-      "sha256": "87b7937cc44cc40d770be280e0c5e347aea9a6484890bfd19246b4e93a28c5cf"
+      "size": 10157,
+      "sha256": "97170ecc9f1015bd8e33ce949b71e13926e40dcee1382bf28a338ef4e2f7aa94"
     },
     {
       "path": "memory/semantic/semantic-source-entities.js",
@@ -3694,8 +3700,8 @@
     {
       "path": "memory/semantic/semantic-store-lock.js",
       "mode": "0644",
-      "size": 2169,
-      "sha256": "a5e4a82c476e9bda43bc7eb74fa4be7987a830acd34dbc8caf2d2d2a86fde140"
+      "size": 3798,
+      "sha256": "c60481aa110ac12b90aecb3b676c8a5f770d682400bc8c5a965aa991fb4c3c37"
     },
     {
       "path": "memory/semantic/semantic-turn-packet.js",
@@ -3766,8 +3772,8 @@
     {
       "path": "package.json",
       "mode": "0644",
-      "size": 700,
-      "sha256": "5be1873d1bdafef16f04b67cfb801f4832605e3a4355ec9a41dd2a7a7d7583a9"
+      "size": 737,
+      "sha256": "ea2293c144449b206f68a26325ff76e9012f7b9aa8b9f9c84acdce5c1b24dda1"
     },
     {
       "path": "persona/example/agy.js",
@@ -3898,8 +3904,8 @@
     {
       "path": "providers/agy/accounts/agy-account-switch.js",
       "mode": "0644",
-      "size": 23911,
-      "sha256": "77fc90b39a77649737df114802307387ebcb9e36057a40ae275d0acfcbfac5e5"
+      "size": 24777,
+      "sha256": "f0d8d05c6f8049a7435527f8a44bfc32084dff74530ccd6538fdb30bfb835530"
     },
     {
       "path": "providers/agy/accounts/agy-account-usage-policy.js",
@@ -3958,20 +3964,20 @@
     {
       "path": "providers/agy/acp/agy-acp-client.js",
       "mode": "0644",
-      "size": 7135,
-      "sha256": "7de20613138f7209dfc98df0f6646355de0222d54a63b2426d7ffe3b01a64e59"
+      "size": 7193,
+      "sha256": "0adb5f4443e29714435230e04d804c5794480b06ff751b5676b1f612ed087b57"
     },
     {
       "path": "providers/agy/acp/agy-acp-connection.js",
       "mode": "0644",
-      "size": 13985,
-      "sha256": "abd99e368779ec80c0a686f4d131d927c6166cde531a222df9925234cbd3588d"
+      "size": 14300,
+      "sha256": "1c0fed916875e8eef0e6ef134dcb146ac5dda23b00ab55711734cfe3256ee93e"
     },
     {
       "path": "providers/agy/acp/agy-acp-errors.js",
       "mode": "0644",
-      "size": 5657,
-      "sha256": "540db2655a77d82f767565af37b5204e1f451a891c69d8cf43651ac0da3a3632"
+      "size": 6173,
+      "sha256": "f11a9261c5a8235afef2d11079248c6fbc687741e52b5a9df3907ed1a4173513"
     },
     {
       "path": "providers/agy/acp/agy-acp-rpc.js",
@@ -3982,14 +3988,14 @@
     {
       "path": "providers/agy/acp/agy-acp-sessions.js",
       "mode": "0644",
-      "size": 13432,
-      "sha256": "6a34a4350f6194d08f86fe73408e37825ba1bb855ec96f5f1ed3db495f6edb95"
+      "size": 13538,
+      "sha256": "a3f54c03de93da696aeefb394418f38d95566c5722194d49058a1a60f2d6fb3f"
     },
     {
       "path": "providers/agy/acp/agy-acp-turns.js",
       "mode": "0644",
-      "size": 10247,
-      "sha256": "ffcef6c571628127910b181e46ad0a6bd111eb10e93e81bf39912d6bf190b12c"
+      "size": 11146,
+      "sha256": "4a0491c1993f5eafbb42ea1e98197d1df60191bbc532770eaf46c081a18ba6d5"
     },
     {
       "path": "providers/agy/acp/agy-acp-wire-types.js",
@@ -4012,8 +4018,8 @@
     {
       "path": "providers/agy/executor/agy-lanes.js",
       "mode": "0644",
-      "size": 10922,
-      "sha256": "3165f58920c4d9a203f2d88ed78b56a5691cd62eb3dcffaf57484992c3c46ef7"
+      "size": 10934,
+      "sha256": "30834407cf30e3e871e34b5eeffb94de8bdb1cb0cdc9fcab6271a93d5bc8065a"
     },
     {
       "path": "providers/agy/executor/agy-main-config.js",
@@ -4024,8 +4030,8 @@
     {
       "path": "providers/agy/executor/agy-main-executor.js",
       "mode": "0644",
-      "size": 26914,
-      "sha256": "88c17d8cff82a72665ff697791fab68031b24095d730f457127ab11f742cea82"
+      "size": 26923,
+      "sha256": "e48d78214ebd58edee6a1d6cee88f45fda6b42625800e09dc9c4c2e660d02727"
     },
     {
       "path": "providers/agy/executor/agy-model-gate.js",
@@ -4048,8 +4054,8 @@
     {
       "path": "providers/agy/executor/agy-prompt-blocked.js",
       "mode": "0644",
-      "size": 1610,
-      "sha256": "e457ffd163449f65512c945c91c9cfb1c4ba68a087b843d4302c6603c34de0aa"
+      "size": 2271,
+      "sha256": "58fcde754e0f2e43793f9cc6ac796d29e00d374539fdc340b476e48ffd0092cb"
     },
     {
       "path": "providers/agy/executor/agy-prompt-blocks.js",
@@ -4108,8 +4114,8 @@
     {
       "path": "providers/agy/executor/agy-turn-result.js",
       "mode": "0644",
-      "size": 3661,
-      "sha256": "75cc59e025b4b320f29cc6403e90930a1c4794487039dec42633f2a65a3a20b9"
+      "size": 5198,
+      "sha256": "6b36fefa47816ac733ba913c03db0b26dcee6f067198b749faa52ac1c374b639"
     },
     {
       "path": "providers/agy/executor/agy-turn-run.js",
@@ -4120,8 +4126,8 @@
     {
       "path": "providers/agy/executor/agy-turn-settle.js",
       "mode": "0644",
-      "size": 12943,
-      "sha256": "a6ecf40146f31a37e03936223f160f3bdfedb55784dcbec1fec926712b1da1d3"
+      "size": 13708,
+      "sha256": "387003be355fd54e8bb67758f6cb8eb339af6aa2dba7b744a7bd9fa298c5b292"
     },
     {
       "path": "providers/agy/handoff/agy-handoff-cursor.js",
@@ -4222,8 +4228,8 @@
     {
       "path": "providers/agy/tools/agy-tool-bridge.js",
       "mode": "0644",
-      "size": 11086,
-      "sha256": "0881f02950bbe518b33b7c3ea12d452c1c3f4474012f2f1976ebe6de1ac1aaf1"
+      "size": 13081,
+      "sha256": "b665086b717be16b72bd552a97d6a2fe7507546c4e5beaecd6d1f860c6bc2a4b"
     },
     {
       "path": "providers/agy/tools/agy-tool-catalog.js",
@@ -4246,8 +4252,8 @@
     {
       "path": "providers/agy/window/agy-reseed.js",
       "mode": "0644",
-      "size": 25528,
-      "sha256": "da89b407013ef89c85fffe0c6869eaad409dd2d81c66098fed3c392741f1da60"
+      "size": 26412,
+      "sha256": "c19bd692a9e3eb2ba61f5821453567e74bc439de0edb5c6d8457e38b75ba79de"
     },
     {
       "path": "providers/agy/window/agy-window-input.js",
@@ -4276,8 +4282,8 @@
     {
       "path": "providers/helpers/event-card-provider.js",
       "mode": "0644",
-      "size": 5901,
-      "sha256": "fe1d03aa9a652b80e9ccf6f309643958ee6cb67e4a1edb5cab8ea679ef65a11e"
+      "size": 7447,
+      "sha256": "ad2ea8d530bdb047586ce6a6a6e065bedd08ed8220029a93971177d883ae3d83"
     },
     {
       "path": "providers/helpers/fold-configured-transport.js",
@@ -4318,20 +4324,20 @@
     {
       "path": "providers/helpers/fold-request.js",
       "mode": "0644",
-      "size": 1589,
-      "sha256": "2dc9250abc288ada2cf1eeb68561a99aca6c82fffec85f5fd31967aa95b22a10"
+      "size": 1735,
+      "sha256": "80f906f826cbea4a8f01bf72af4616f52e2a5190888c42c3f1829861dacec7bf"
     },
     {
       "path": "providers/helpers/fold-route-health.js",
       "mode": "0644",
-      "size": 2586,
-      "sha256": "3b0aecc224b8cd5b4ec28824c5290fc0f973b40d219a136f2ad4b67a84de48ee"
+      "size": 2762,
+      "sha256": "c96d7f260fd54829f83983447b3d445b9f06ea30835fb4b99e770d7a73ae929a"
     },
     {
       "path": "providers/helpers/helper-quota-runtime.js",
       "mode": "0644",
-      "size": 6637,
-      "sha256": "3c0d0314e3801d3a21ef3ac0865f10e4471460daf759b1bb5416f8bd5d21dce8"
+      "size": 6776,
+      "sha256": "baa1756c4e7b1598873371ec17b85826159b76ac5517f4b88d9ba10ae1ad6eda"
     },
     {
       "path": "providers/helpers/helper-quota-store.js",
@@ -4366,8 +4372,8 @@
     {
       "path": "providers/helpers/status-card-provider.js",
       "mode": "0644",
-      "size": 4946,
-      "sha256": "35a43aa6408856904b5a0687b9dedc55676a3324def30aa82a43a84b9bf2f359"
+      "size": 5180,
+      "sha256": "b9f5fac881b9767b2801214637c096663a87a9456b4130e5b3cec8a294e6fd67"
     },
     {
       "path": "providers/openai-compatible/openai-compatible-turn-provider.js",
@@ -4486,8 +4492,8 @@
     {
       "path": "providers/routing/provider-configuration.js",
       "mode": "0644",
-      "size": 14107,
-      "sha256": "13d34b64a59fe98c789cd68dbf432206b8eb9beab5437fe147f2f3bb8a271668"
+      "size": 14228,
+      "sha256": "4b776deb8657fda7b24750b5ab0a965efca01aac8fdb4b4a1471f2fe97ad1b03"
     },
     {
       "path": "providers/routing/provider-group-route-health.js",
@@ -4504,8 +4510,8 @@
     {
       "path": "providers/routing/provider-request-accounting.js",
       "mode": "0644",
-      "size": 5538,
-      "sha256": "a475daa49fb3ba909e885d4b3a5a21c8670ca3df914469e9204ce97e8d731223"
+      "size": 5889,
+      "sha256": "4031da94e77f28407e2cc058e35a8b89b74b06c9dc427f2e23dce34965c6913b"
     },
     {
       "path": "providers/routing/provider-route-selection.js",
@@ -4516,14 +4522,14 @@
     {
       "path": "providers/routing/provider-stations.js",
       "mode": "0644",
-      "size": 10859,
-      "sha256": "7b014af3131f38efba3f78ebcfd1932fc7ce5df363fb8158acca82fe537e61a7"
+      "size": 10967,
+      "sha256": "113841e724bffe8af50fd1aebc5c1a58c802a4803bd03e2eb838b0f4e2aa8083"
     },
     {
       "path": "providers/routing/provider-usage-log.js",
       "mode": "0644",
-      "size": 2688,
-      "sha256": "5fff724eade28611d3c3750ad22bce2315bbe9451016ee900d75ec9a7ea97d36"
+      "size": 3652,
+      "sha256": "67262d343dadeede7725b3126b3b41383f2bdd15bc180cba2168acbfb274baa9"
     },
     {
       "path": "providers/routing/station-library/address.js",
@@ -4594,14 +4600,14 @@
     {
       "path": "safety/candidate-output.js",
       "mode": "0644",
-      "size": 29415,
-      "sha256": "819a8aae779d0d61e307e2857b78868dbfde9d853f6fc9372337b905d342b0cd"
+      "size": 29721,
+      "sha256": "05d77032a857b2b8ffaf9cb8f4577939641045e1eb6bc1d6ef53ffa01b16cd51"
     },
     {
       "path": "safety/delivery-review-command.js",
       "mode": "0644",
-      "size": 33949,
-      "sha256": "6048a389ded5dfa42b09bc97793fb7bce51e9b3546f1a42f6e2988557732e513"
+      "size": 34362,
+      "sha256": "aadb080dc87416e300ea8c99b25c94f4cc5489abad7f93f69fadf83597679621"
     },
     {
       "path": "safety/delivery-review-parts.js",
@@ -4666,14 +4672,14 @@
     {
       "path": "services/agy-helpers/accounts/agent-agy-add-account",
       "mode": "0755",
-      "size": 8716,
-      "sha256": "2c58f159a76c350ac8b8d558fdf4ef73de9fdbf3d63da032ffa6958eb7426697"
+      "size": 9053,
+      "sha256": "7d8725fdc704181e8a8120be966bc13ed8596213d4c5801c14700c28a956f855"
     },
     {
       "path": "services/agy-helpers/accounts/enroll_account.sh",
       "mode": "0755",
-      "size": 2550,
-      "sha256": "7592d8b6f7e66e4883a2bfa0ae8a3c4c993ac8ed591998de476a659bff8e8c1a"
+      "size": 5786,
+      "sha256": "7bcfe5b65f0cc8f16f4edfb58d5aa99fde3fefda986108bd29389f0a85572770"
     },
     {
       "path": "services/agy-helpers/accounts/enrollment_helper.py",
@@ -4726,8 +4732,8 @@
     {
       "path": "services/console/server/auth.cjs",
       "mode": "0644",
-      "size": 8447,
-      "sha256": "86c8410376b8dd9a8a5ad000527e3229498845d667d70c98e812b661c13c3890"
+      "size": 9381,
+      "sha256": "15754326636de725dcd20f58576668b1db01f71ffb4a01ad79f1886c4d720b65"
     },
     {
       "path": "services/console/server/bot-limits-routes.cjs",
@@ -4768,8 +4774,8 @@
     {
       "path": "services/console/server/index.cjs",
       "mode": "0644",
-      "size": 7519,
-      "sha256": "2fa168107261edc3f9af3a960d3a07b2f8c4f2ffd01640ba70977ae966fdd807"
+      "size": 7549,
+      "sha256": "90843fd3986bf1c68f752e2ca56bde3cc3f0b1f693cb9a31fd63de465fc8b346"
     },
     {
       "path": "services/console/server/memory-status.cjs",
@@ -4996,26 +5002,26 @@
     {
       "path": "services/coord/control.cjs",
       "mode": "0644",
-      "size": 13315,
-      "sha256": "97f868ebb37fd7e9c3bcb558d13b25aa2e4bd2e866abc01a43691eebe430b404"
+      "size": 13448,
+      "sha256": "11b1010b658a2e99e14b7bbe3daf42dbf4a41caad02a6f9eb5503c6835c47cf1"
     },
     {
       "path": "services/coord/coord-service.cjs",
       "mode": "0644",
-      "size": 32931,
-      "sha256": "c1ad8fb4230f284151ab4cddabad31777be2218f7b2748811a8f48dfd3e49b5f"
+      "size": 34736,
+      "sha256": "8503831f2b6b7b395d330285bc0037a389333489608abeaaaecca15954d44f94"
     },
     {
       "path": "services/coord/database.cjs",
       "mode": "0644",
-      "size": 2827,
-      "sha256": "6a55e2ab188317434ff9d11a7786128962b1b0a8770bb92314a43a1834cef682"
+      "size": 2886,
+      "sha256": "f3db38b7c47a3150c38bb83b914cf03d2a754cf452a7bc3ddf50ac8f90d8f953"
     },
     {
       "path": "services/coord/fault.cjs",
       "mode": "0644",
-      "size": 269,
-      "sha256": "89e212a871b85e0d253c843f7e8b7128407718885bbed938d445f815551d7e97"
+      "size": 1639,
+      "sha256": "d2063e2cf0ae192fc7ac09ff30f5497e67fba27370d76478d5bc8710f18664de"
     },
     {
       "path": "services/coord/flow.cjs",
@@ -5026,8 +5032,8 @@
     {
       "path": "services/coord/http-server.cjs",
       "mode": "0644",
-      "size": 5602,
-      "sha256": "4abe9dde5ee1d04c0051cb64a3e153b31575cc4cfa5061ecf4e90648826a0733"
+      "size": 8813,
+      "sha256": "29aa33a1f8922ddab4110829bd6360cd5e5b53323b61f5f24ec8cea1108760c5"
     },
     {
       "path": "services/coord/load-deployment.cjs",
@@ -5038,20 +5044,20 @@
     {
       "path": "services/coord/migration.cjs",
       "mode": "0644",
-      "size": 6884,
-      "sha256": "ddfefa9a3fbe3ee8f8377816cc9af2ecafdf53e50cb0810338caf23093d5ff57"
+      "size": 7249,
+      "sha256": "995071758f096bc495abe471cda4d2ab0bbcb8564a6b00392a8d24ec36442f17"
     },
     {
       "path": "services/coord/rate-limit.cjs",
       "mode": "0644",
-      "size": 6335,
-      "sha256": "47acb758cf2433dcc8a8170bcc47e74700b6b73f2a33c43114baa03a4b11040b"
+      "size": 7057,
+      "sha256": "7d822ded95755f0c77993a2fbe556e69fa6b9fb18cc27383f49a60ed0e42ad30"
     },
     {
       "path": "services/coord/server.cjs",
       "mode": "0644",
       "size": 3168,
-      "sha256": "4908d7d62c451d07c60fddea681e94fb637059d78ea9ffb61bc29af6cf471186"
+      "sha256": "3f05560965dfd8f263efdb7e20aa5ee89a6586ca6439fc0a3f192869d517ea8b"
     },
     {
       "path": "services/downtime-gate.mjs",
@@ -5152,8 +5158,8 @@
     {
       "path": "services/sol-runner/agent-sol-runner.js",
       "mode": "0644",
-      "size": 13721,
-      "sha256": "4e8b3c897cce821d9f0980e6134ba9040bc015bce5866bff88c547dcd2dbbfdc"
+      "size": 16007,
+      "sha256": "74f1fa967b56229c4b7f419d970af2864ef07c6dba2b7c890463bb367e1ce4ea"
     },
     {
       "path": "services/telegram-group-rate-limit.cjs",
@@ -5200,8 +5206,8 @@
     {
       "path": "shared/downtime/downtime-control.mjs",
       "mode": "0644",
-      "size": 29257,
-      "sha256": "e5271b4bccf8ba40b84e22481b6b8ef2bb85319b920c2fcb2569961193fc6f0a"
+      "size": 29252,
+      "sha256": "1230cdcef2331456c42932e42b5e0724096009c3ecbf87b2300cb8c6e8a5f1fb"
     },
     {
       "path": "shared/downtime/downtime-control.test.mjs",
@@ -5330,7 +5336,7 @@
       "sha256": "ba3b9415ce22d0940669a0e8630b9248d7bd0b622e6d77c1da7f6e00dee640e3"
     },
     {
-      "path": "shared/owner-care/owner-care-empty-words-20261119.test.cjs",
+      "path": "shared/owner-care/owner-care-empty-words.test.cjs",
       "mode": "0644",
       "size": 1978,
       "sha256": "fbf6de95f09bc730a96df12073b9c636a80136b9b6e1ce468771775571fc4884"
@@ -5374,20 +5380,20 @@
     {
       "path": "site/en/index.html",
       "mode": "0644",
-      "size": 9993,
-      "sha256": "444fea4c185a5566f040639c962ae49fec24f710eeab4b7aa67749746118a930"
+      "size": 10306,
+      "sha256": "fe2fee50cdc12519375d6bf6ee099e8bf5da45a45bb3648e01a97f238333ec6a"
     },
     {
       "path": "site/index.html",
       "mode": "0644",
-      "size": 9665,
-      "sha256": "4adbbf15477cc3d78b7efa3af5569935c1ec2aefc08a60d084c9defe3bba1aef"
+      "size": 9979,
+      "sha256": "81ea1f9d7a9b132f04e31fd350420e6893436c955e238ddadaeb5a114a9a8426"
     },
     {
       "path": "site/site.json",
       "mode": "0644",
-      "size": 2614,
-      "sha256": "2eaceb7390b3f84ba7cd6777522ffc9b58814253dabf6075fbe7c5e0dc0f9107"
+      "size": 2868,
+      "sha256": "b4bdbc3fa2534390664f46c0ec281687ff4168d57d029adb51bf3d9503484817"
     },
     {
       "path": "site/style.css",
@@ -5398,8 +5404,8 @@
     {
       "path": "site/templates/copy.json",
       "mode": "0644",
-      "size": 9859,
-      "sha256": "a601b6449c8fa5887c2a6a26ed8091bee7087a2cde9537164e25b6c8acfac9de"
+      "size": 9878,
+      "sha256": "3331b38d3de8573210e8e1ee911ac1b6167f4b5acc8d6a58e4cd33cd02186384"
     },
     {
       "path": "site/templates/index.html",
@@ -5560,8 +5566,8 @@
     {
       "path": "test/offline/channels/telegram/group-bot-run-state.test.cjs",
       "mode": "0644",
-      "size": 3336,
-      "sha256": "578e05f16582c4eea952903ecaed27c5cbd42b36147b2d455c4abc5aef44bb42"
+      "size": 3342,
+      "sha256": "63a6afd3aabe974d8dc20f5b95d7afb994791b35f1306bde11568be0223332d7"
     },
     {
       "path": "test/offline/console/agy-port.test.cjs",
@@ -5974,14 +5980,14 @@
     {
       "path": "test/public/release-names.test.cjs",
       "mode": "0644",
-      "size": 2643,
-      "sha256": "96241f3ff54dfebad53b4bd3355043ec102278921d539d7f4a443975c8108fc6"
+      "size": 2873,
+      "sha256": "57ccc2976f10e191020ccedfe995f36fe060dc9c0ea6d4f36f64c5ba4c529831"
     },
     {
       "path": "test/public/release-packaging.test.cjs",
       "mode": "0644",
-      "size": 18153,
-      "sha256": "b96e76019d2fba3281ddcfbf54b92f0cc2cfeba25dab15baa0550a75d0c64b00"
+      "size": 18465,
+      "sha256": "3a79b30b827c74db0fa0fff093893ef84de21f233abae2117978ed7db19c3976"
     },
     {
       "path": "test/public/repository-policy.test.cjs",
@@ -6028,20 +6034,20 @@
     {
       "path": "tools/agent-tools.js",
       "mode": "0644",
-      "size": 23523,
-      "sha256": "83ce1a89792fbe4546bc11c97d0883e9ef1153fb9efb636a5736a9b13015c339"
+      "size": 23827,
+      "sha256": "e90c731b190d12c5a92309a8f3f1b2ea45a14f3aba1d3d20b5c3366ec9880c02"
     },
     {
       "path": "tools/baoer-search-client.js",
       "mode": "0644",
-      "size": 13131,
-      "sha256": "a865e63478a70f6e2d619d808d4296d7f9f3a3a7ab2ff911c748e56f91ec9187"
+      "size": 14408,
+      "sha256": "0ad3617f967f9bca3e1f58e3948f67f1ae978b2f99b74ca066d287280f4db03e"
     },
     {
       "path": "tools/bridge-tool-registration.js",
       "mode": "0644",
-      "size": 7228,
-      "sha256": "233bdd8c518056c0d3a3ef05e13ae5178a2f5daff65ca4b2d31751612e89e385"
+      "size": 7672,
+      "sha256": "caae3eb55ec93ccc661e6458e194364a560494df24ac4f0512c7db105afbfce8"
     },
     {
       "path": "tools/drawing/DRAWING_USAGE.md",
@@ -6087,7 +6093,7 @@
     },
     {
       "path": "tools/drawing/drawing-wake.cjs",
-      "mode": "0755",
+      "mode": "0644",
       "size": 3106,
       "sha256": "d9613efef95cb24bf803c0968f1c2c4c0cdeabfda653661c6f4e5a499f0c6b3e"
     },
@@ -6100,8 +6106,8 @@
     {
       "path": "tools/drawing/resident.cjs",
       "mode": "0644",
-      "size": 2704,
-      "sha256": "a66c51eefc6bbf9660b6d8318efaa2b541683baa7cf31533377486b260b26fff"
+      "size": 3088,
+      "sha256": "76b9a3f7f32c38bd0fce07e71c319c86bdded8ff338f53cda554dccdd4f3b795"
     },
     {
       "path": "tools/drawing/rpc.cjs",
@@ -6124,8 +6130,8 @@
     {
       "path": "tools/read-file-tool.js",
       "mode": "0644",
-      "size": 5743,
-      "sha256": "65b3beba7cb2d40abbbd31879af930924764394e1cb3447d0337980ed277eeed"
+      "size": 6894,
+      "sha256": "e1c7a557f7c9ff0ade86293657f84e61866700d325626f0455d238a1ad2c4d08"
     },
     {
       "path": "tools/search-code-tool.cjs",
@@ -6136,8 +6142,8 @@
     {
       "path": "tools/shell-policy-command-rules.cjs",
       "mode": "0644",
-      "size": 32116,
-      "sha256": "9e88426df40b6d64735a356964ce7ed7d801a782885442634590067fb2a843a9"
+      "size": 34589,
+      "sha256": "a8d0a799c40c3f4b29c3eef8dbe1d0e9a5d461809beccc0036fb763a1eb9bdbd"
     },
     {
       "path": "tools/shell-policy-diagnostics.cjs",
@@ -6148,8 +6154,8 @@
     {
       "path": "tools/shell-policy-file-rules.cjs",
       "mode": "0644",
-      "size": 9617,
-      "sha256": "0438482cc1cf5481ae1749b062e48a3ac91996d281b9a7975e58e2e8224db49a"
+      "size": 14792,
+      "sha256": "1da3d82834907b92481fb8a5d715290512700cbcfe598d35e19859ebf4090175"
     },
     {
       "path": "tools/shell-policy-paths.cjs",
@@ -6172,8 +6178,8 @@
     {
       "path": "tools/tool-policy.cjs",
       "mode": "0644",
-      "size": 22161,
-      "sha256": "1f6c57623dc31f1b4871cbb2b8249c7cfb0f44f0a66f3b2088385fa3a455cb92"
+      "size": 25052,
+      "sha256": "b4e1c07568679fb34509bac092c41f1d006f8c3b9837326b4c36caa7ed00cbee"
     },
     {
       "path": "tools/tool-result-ledger.js",

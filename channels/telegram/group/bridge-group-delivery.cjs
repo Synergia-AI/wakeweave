@@ -19,6 +19,7 @@ function createGroupDelivery({ tg, inbox, confirmGroupContextCursor, acknowledge
   failedGroupChats, batchPublicationPlans, publicationGroupGuards, notifyHeartbeatExperience,
   batchExperienceNotes, groupTitleFor, heartbeatForegroundOutbox, groupCarry, PRIVATE_USERS,
   sendMessage, GROUP_REPLY_DELIVERY_UNKNOWN_RETRY_AFTER_MS, offerHeldGroupReply = () => {} }) {
+  const deliveredPlans = new WeakSet();
   async function sendGroupReaction(chatId, messageId, emoji) {
     const chosen = normalizeReactionEmoji(emoji);
     await tg('setMessageReaction', {
@@ -79,6 +80,7 @@ function createGroupDelivery({ tg, inbox, confirmGroupContextCursor, acknowledge
   async function sendGroupReply(chatId, reply, batch, shouldSend, replyIndex) {
     const plan = batchPublicationPlans.get(batch);
     if (plan?.currentEffectId) {
+      if (Number(replyIndex) > 0 && deliveredPlans.has(batch)) return true;
       publicationGroupGuards.set(plan.currentEffectId, shouldSend);
       let result, outbox;
       try {
@@ -94,12 +96,13 @@ function createGroupDelivery({ tg, inbox, confirmGroupContextCursor, acknowledge
           catch (error) { console.log(`[group-carry] ACK 统计暂未投影：${diagnosticError(error)}`); }
         }
       }
-      if (result.current?.status === 'abandoned') return true;
+      if (result.current?.status === 'abandoned') { deliveredPlans.add(batch); return true; }
       if (result.current?.status !== 'acked') {
         const error = require('../../../core/durable/delivery-failure-metadata').publicationFailureError('群当前入口稿件尚未全部送达', result.current, plan.currentEffectId);
         error.holdDeliveryUnknown = result.current?.status === 'delivery_unknown';
         throw error;
       }
+      deliveredPlans.add(batch);
       return true;
     }
       // key 由回复正文而不是“本次 batch 恰好包含哪些 update”决定。崩溃恢复时原 batch

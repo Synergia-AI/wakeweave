@@ -19,18 +19,7 @@ const { withCardWriterResume, clearCardWriterResume, recoverCardWriterResume } =
 const { WORKER_STOP_LIMIT_MS, waitForWorkerStop } = require('../../core/transport/worker-stop.js');
 const { relayOwnerFor, recoverRelayTemporaries } = require('../../providers/helpers/relay-request-files.js');
 
-function readEnvFiles(rootDir) {
-  const env = {};
-  for (const name of ['.env', '.env.openrouter']) {
-    try {
-      for (const line of fs.readFileSync(path.join(rootDir, name), 'utf8').split('\n')) {
-        const match = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
-        if (match) env[match[1]] = match[2];
-      }
-    } catch (_) {}
-  }
-  return env;
-}
+const { readEnvFiles } = require('../../core/config/env-file.cjs');
 
 function acquireWorkerLock(lockFile) {
   fs.mkdirSync(path.dirname(lockFile), { recursive: true, mode: 0o700 });

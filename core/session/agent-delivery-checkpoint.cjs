@@ -11,7 +11,7 @@ const { createOutboxCleanup } = require('./agent-delivery-checkpoint-cleanup.cjs
 const { retainReceipts, checkAnchor, restoreReceipt, upgradeReceipts, createRecoveryEvidence } = require('./agent-delivery-checkpoint-recovery.cjs');
 const { createCheckpointSources } = require('./agent-delivery-checkpoint-sources.cjs');
 const { acceptVoid, remainingMissing } = require('./agent-delivery-checkpoint-void.cjs');
-const { unresolvedFailure, retryPolicy, recordFailure, retryDue, retryDeadline, INVALID_FAILURE_SINCE, pendingSchedule, describePending } =
+const { unresolvedFailure, retryPolicy, recordFailure, retryDue, retryDeadline, INVALID_FAILURE_SINCE, pendingSchedule, describePending, listManualRows, findManualRow } =
   require('./agent-delivery-checkpoint-retry.cjs');
 
 const REPLAY_INTERVAL_MS = 5000;
@@ -39,15 +39,8 @@ function createDeliveryCheckpoint({ file, eventLog, onNotify, log, uniqueWriter 
   let replayAt = 0, throttledUntil = 0;
   let recovering = false, seedInventoryDigest;
 
-  function markRecoveryQueue() {
-    recovering = true;
-    for (const row of pending.values()) if (row.state === 'pending') row.replay = true;
-  }
-
-  function acceptOutbox(row, ledger) {
-    if (row.ledgerId === ledgerId) evidence.checkOutbox(row, ledger, markObserved);
-    enqueue(row, true);
-  }
+  function markRecoveryQueue() { recovering = true; for (const row of pending.values()) if (row.state === 'pending') row.replay = true; }
+  function acceptOutbox(row, ledger) { if (row.ledgerId === ledgerId) evidence.checkOutbox(row, ledger, markObserved); enqueue(row, true); }
 
   async function snapshot() {
     const ticket = generation;
@@ -129,15 +122,9 @@ function createDeliveryCheckpoint({ file, eventLog, onNotify, log, uniqueWriter 
 
   function checkBoundary(ledger, outbox, currentId, previousId) {
     retainedFrom = ledger.first;
-    if (!checkAnchor({ ledger, outbox, currentId, previousId, boundary, receipts, pending, unidentified, through, log })) {
-      boundary = EMPTY_BOUNDARY;
-      writer.dirty();
-    }
+    if (!checkAnchor({ ledger, outbox, currentId, previousId, boundary, receipts, pending, unidentified, through, log })) { boundary = EMPTY_BOUNDARY; writer.dirty(); }
   }
-
-  function reconcileEvidence(ledger, outbox, anchor) {
-    evidence.reconcile({ ledger, ledgerId, receipts, pending, damagedKeys, outbox, anchor, markObserved, settle });
-  }
+  function reconcileEvidence(ledger, outbox, anchor) { evidence.reconcile({ ledger, ledgerId, receipts, pending, damagedKeys, outbox, anchor, markObserved, settle }); }
 
   function requestReplay(replay, sendReplay, dropConnection) {
     if (replay && sendReplay) {
@@ -272,19 +259,8 @@ function createDeliveryCheckpoint({ file, eventLog, onNotify, log, uniqueWriter 
     }
   }
 
-  function advanceBoundary() {
-    if (!degraded && ahead[0]?.start === boundary.eventId + 1) {
-      boundary = ahead.shift().end;
-      writer.dirty();
-    }
-  }
-
-  function settleObserved(row, key) {
-    if (row.ledgerId === ledgerId && observed.get(row.eventId) === key) {
-      observed.delete(row.eventId);
-      settle(row);
-    }
-  }
+  function advanceBoundary() { if (!degraded && ahead[0]?.start === boundary.eventId + 1) { boundary = ahead.shift().end; writer.dirty(); } }
+  function settleObserved(row, key) { if (row.ledgerId === ledgerId && observed.get(row.eventId) === key) { observed.delete(row.eventId); settle(row); } }
 
   function enqueue(row, replay) {
     const key = identity(row);
@@ -452,29 +428,9 @@ function createDeliveryCheckpoint({ file, eventLog, onNotify, log, uniqueWriter 
     abandonReplay();
   }
 
-  function abandonReplay() {
-    clearTimeout(replayDeadline);
-    if (!activeReplay) return;
-    activeReplay = null;
-    if (receipts.size > RETAINED_EVENTS) writer.dirty();
-  }
-
-  function disconnect() {
-    generation++;
-    if (acceptedVoid) {
-      ahead.length = 0;
-      acceptedVoid = undefined;
-    }
-    sources.stop();
-    abandonReplay();
-  }
-
-  function stopIntake() {
-    stopping = true;
-    clearTimeout(timer);
-    sources.stop();
-    clearTimeout(replayDeadline);
-  }
+  function abandonReplay() { clearTimeout(replayDeadline); if (!activeReplay) return; activeReplay = null; if (receipts.size > RETAINED_EVENTS) writer.dirty(); }
+  function disconnect() { generation++; if (acceptedVoid) { ahead.length = 0; acceptedVoid = undefined; } sources.stop(); abandonReplay(); }
+  function stopIntake() { stopping = true; clearTimeout(timer); sources.stop(); clearTimeout(replayDeadline); }
 
   function close() {
     stopIntake();
@@ -493,8 +449,31 @@ function createDeliveryCheckpoint({ file, eventLog, onNotify, log, uniqueWriter 
     return closing;
   }
 
-  return { start, observe: (msg, line) => ingest(msg, line, false),
-    notify: (msg, line) => ingest(msg, line, true), finishReplay, disconnect, stopIntake, close };
+  function listManual() {
+    return listManualRows(pending, { replayAt, throttledUntil }, now());
+  }
+
+  async function resolveManual(eventId, { reason = 'operator-resolved', ledgerId: targetLedger = null } = {}) {
+    if (closed) throw new Error('检查点已关闭');
+    const row = findManualRow(pending, eventId, targetLedger);
+    if (!row) return { resolved: false, eventId: Number(eventId), boundary: { ...boundary } };
+    const key = identity(row);
+    row.state = 'resolved';
+    row.resolvedAt = now();
+    row.resolvedReason = String(reason || 'operator-resolved').slice(0, 200);
+    receipts.set(key, restoreReceipt(row, 2));
+    if (row.ledgerId === ledgerId) {
+      observed.delete(row.eventId);
+      settle(row);
+    }
+    writer.dirty();
+    const committed = await writer.commit();
+    log(`[engine-checkpoint] event=${row.eventId} 已人工核销（${row.resolvedReason}），boundary=${boundary.eventId}`);
+    return { resolved: true, committed, eventId: row.eventId, boundary: { ...boundary } };
+  }
+
+  return { start, observe: (msg, line) => ingest(msg, line, false), notify: (msg, line) => ingest(msg, line, true),
+    finishReplay, disconnect, stopIntake, close, listManual, resolveManual };
 }
 
 module.exports = { createDeliveryCheckpoint, REPLAY_INTERVAL_MS, UNKNOWN_INTERVAL_MS };

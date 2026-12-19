@@ -31,20 +31,11 @@ const {
 const { acquireInstanceLock } = require('../../core/durable/instance-lock.js');
 const { eventActivityWriter, EVENT_ACTIVITY_UNAVAILABLE, EVENT_ACTIVITY_RECOVERED } = require('../../core/durable/background-worker-state.js');
 const { deployRoot } = require('../../core/config/deploy-root.js');
+const { tetherMemoryPaths } = require('../../core/config/memory-backend.js');
+const { readEnvFile } = require('../../core/config/env-file.cjs');
 const { waitForWorkerStop, WORKER_STOP_LIMIT_MS } = require('../../core/transport/worker-stop.js');
 
 const { createEventProviderCall, dropLoneSurrogates } = require('../../providers/helpers/event-card-provider.js');
-
-function readEnvFile(file) {
-  const env = {};
-  try {
-    for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-      const match = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
-      if (match) env[match[1]] = match[2];
-    }
-  } catch (_) {}
-  return env;
-}
 
 // 只读历史：与 ConversationHistory._load/_normalizeLoaded 同形，但绝不写盘。
 function createReadOnlyHistory(historyFile) {
@@ -198,10 +189,13 @@ function startEventWorker() {
   const lock = acquireInstanceLock(path.join(stateDir, 'worker.lock'));
   const log = console.log;
   const memoryPolicy = normalizeMemoryPolicy(config.memoryPolicy || createProductionMemoryPolicy(requirePersonaSection('names')));
+  const memoryPaths = tetherMemoryPaths(config);
+  const resolvedFoldLogDir = config.memoryFoldLogDir || memoryPaths.memoryFoldLogDir || null;
+  const resolvedCardDir = config.memoryCardDir || memoryPaths.memoryCardDir || null;
   const manager = new MemoryCardManager({
     history: createReadOnlyHistory(historyFile),
-    foldLogDir: config.memoryFoldLogDir || null,
-    directory: config.memoryCardDir,
+    foldLogDir: resolvedFoldLogDir,
+    directory: resolvedCardDir,
     generateCard: createEventProviderCall({ ...firstEventTier, fallbacks: restEventTiers, log }),
     policy: config.memoryIntimacyPolicy || 'pending',
     autoGenerate: true,
@@ -215,7 +209,7 @@ function startEventWorker() {
     log,
   });
   let baoer = null;
-  if (config.searchMemoryCommand && config.searchMemoryCwd && config.memoryFoldLogDir) {
+  if (config.searchMemoryCommand && config.searchMemoryCwd && resolvedFoldLogDir) {
     const { BaoerSearchClient } = require('../../tools/baoer-search-client.js');
     const { createEventHistorySearch } = require('../../memory/recall/event-history-search.js');
     baoer = new BaoerSearchClient({
@@ -226,7 +220,7 @@ function startEventWorker() {
     });
     manager.searchEventHistory = createEventHistorySearch({
       baoerSearch: baoer,
-      foldLogDir: config.memoryFoldLogDir,
+      foldLogDir: resolvedFoldLogDir,
       memoryPolicy,
       log,
     });

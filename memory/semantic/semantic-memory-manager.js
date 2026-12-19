@@ -364,8 +364,10 @@ class SemanticMemoryManager {
 
   invalidatePacket(packetId, reason = 'source_turn_rewound') {
     if (!this.enabled() || !packetId) return { status: 'disabled', patches: [] };
-    const targetClaims = this.store.claims({ applyPatches: false })
-      .filter((claim) => String(claim.packetId) === String(packetId));
+    // 按需流式筛选该 packet 的 claims，不在引擎进程内把整份大 claims.jsonl 常驻进 _journalIndexes。
+    const targetClaims = typeof this.store.claimsForPacket === 'function'
+      ? this.store.claimsForPacket(packetId)
+      : this.store.claims({ applyPatches: false }).filter((claim) => String(claim.packetId) === String(packetId));
     const patches = [];
     for (const claim of targetClaims) {
       const patch = {

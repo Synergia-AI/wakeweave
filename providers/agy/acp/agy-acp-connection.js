@@ -101,7 +101,7 @@ function defaultAgyClientFactory({ config, log, onPermission }) {
 }
 
 class AgyAcpConnection {
-  constructor({ config, clientFactory, log, now, onPermission, isStopped, isBusy, interruptedError, agyVersion, save, onQuota = null }) {
+  constructor({ config, clientFactory, log, now, onPermission, isStopped, isBusy, interruptedError, agyVersion, save, onQuota = null, onDispose = null }) {
     this.config = config;
     this.clientFactory = typeof clientFactory === 'function' ? clientFactory : defaultAgyClientFactory;
     this.log = log;
@@ -113,6 +113,7 @@ class AgyAcpConnection {
     this.agyVersion = agyVersion;
     this.save = save;
     this.onQuota = onQuota; // 多号自动换号（agy-account-switch.js）：额度报错交给号池；返回 true = 号池接管，不设全局冷却
+    this.onDispose = typeof onDispose === 'function' ? onDispose : null;
     this.client = null;
     this.clientPromise = null;
     this.attachedSessionId = null;
@@ -156,6 +157,10 @@ class AgyAcpConnection {
       this.log(`客户端已停（${reason}）`);
     } catch (error) {
       this.log(`停客户端没在时限内完成（${reason}）：${diagnosticError(error)}`);
+    } finally {
+      if (this.onDispose) {
+        try { await this.onDispose(reason); } catch (_) {}
+      }
     }
   }
 
@@ -226,6 +231,9 @@ class AgyAcpConnection {
       agyVersion: () => ex.state.agyVersion,
       save: (patch) => ex._save(patch),
       onQuota: (error) => (ex.accounts ? ex.accounts.onQuota(error) : false),
+      onDispose: (reason) => {
+        if (reason === '闲置') return ex._closeToolBridge?.('闲置');
+      },
     });
   }
 

@@ -277,6 +277,7 @@ function createEngineRpc({ getEngine, managementOwners, respond, handleAsk }) {
     ['set_main_backend', handleSetMainBackend],
     ['set_agy_model', handleSetAgyModel],
     ['set_lane_backend', handleSetLaneBackend],
+    ['ask', handleAsk],
     ['set_agy_account', (socket, msg) => require('./agy-account-engine-op.js').handleSetAgyAccount({ realEngine: getEngine(), authorizeManagement, respond }, socket, msg)],
     ['refresh_agy_usage', (socket, msg) => require('./agy-account-engine-op.js').handleRefreshAgyUsage({ realEngine: getEngine(), authorizeManagement, respond }, socket, msg)],
     ['import_turns', handleImportTurns],
@@ -300,7 +301,11 @@ function createEngineRpc({ getEngine, managementOwners, respond, handleAsk }) {
       } catch (error) { respond(socket, msg.requestId, false, serializeEngineError(error)); }
       return;
     }
-    const handle = commands.get(op) || handleAsk;
+    const handle = commands.get(op);
+    if (!handle) {
+      respond(socket, msg.requestId, false, { code: 'UNKNOWN_ENGINE_OP', message: `未知引擎操作：${op}` });
+      return;
+    }
     return handle(socket, msg);
   }
 

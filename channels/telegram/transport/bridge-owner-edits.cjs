@@ -173,11 +173,15 @@ function createOwnerEditHandlers({ inbox, PRIVATE_USERS, TOKEN, IMAGE_CACHE_DIR,
       if (tracked) inbox.markDone(editUpdateId);
     } catch (error) {
       // 上一轮已撤回且重答失败时，把编辑后的原文按自身 update 号写入收件档并自动重试。只有收件档也不可写时才请用户重发。
-      if (beforeEffect && uncertainOwnerEdit(error)) throw error;
+      if (beforeEffect && uncertainOwnerEdit(error)) {
+        if (tracked) inbox.inflight?.delete?.(editUpdateId);
+        throw error;
+      }
       let requeued = false;
       if (tracked) {
         try { requeued = !['operator-paused', 'dead-letter', 'delivery-held'].includes(applyDurableFailure(inbox, editUpdateId, error)?.state); }
         catch (_) { /* 照下面那条路 */ }
+        inbox.inflight?.delete?.(editUpdateId);
       }
       if (!requeued) { try { requeued = inbox.receive(durableEdit) === true; } catch (_) { /* 收件档不可写 */ } }
       console.error(`[rewind] 撤回后重答失败 chat=${logChatId} messageId=${msg.message_id} requeued=${requeued}: ${diagnosticError(error)}`);

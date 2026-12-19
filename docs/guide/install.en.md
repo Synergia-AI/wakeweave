@@ -3,7 +3,7 @@
 
 [中文](install.md)
 
-Install Python 3.9 or later. Use a Linux server with Docker Engine and the Compose v2 plugin or a Mac running Docker Desktop. Have your Telegram bot token, your numeric Telegram ID and the URL and key for at least one OpenAI-compatible API ready. The bridge image uses Node.js 26 on Debian Trixie slim. The HTTPS proxy uses Caddy Alpine. Image references pin both the tag and digest.
+Install Python 3.9 or later and OpenSSL (`openssl` is required to verify detached release signatures). Use a Linux server with Docker Engine and the Compose v2 plugin or a Mac running Docker Desktop. Have your Telegram bot token, your numeric Telegram ID and the URL and key for at least one OpenAI-compatible API ready. The bridge image uses Node.js 26 on Debian Trixie slim. The HTTPS proxy uses Caddy Alpine. Image references pin both the tag and digest.
 
 ## Try it offline
 
@@ -37,14 +37,18 @@ From the public source root with Node.js 24 or 26 and an authenticated GitHub CL
   set -e
   printf 'Release tag: '
   read -r TAG || exit 1
-  test -n "$TAG" || exit 1
+  case "$TAG" in
+    v[0-9]*)
+      case "$TAG" in *[!A-Za-z0-9._+-]*) echo 'Invalid release tag' >&2; exit 1 ;; esac ;;
+    *) echo 'Invalid release tag' >&2; exit 1 ;;
+  esac
   RELEASE_REPO=$(node -p 'new URL(require("./release/public/release.json").repositories.agent).pathname.slice(1)') || exit 1
   ASSET_DIR=$(mktemp -d "${TMPDIR:-/tmp}/release.XXXXXXXX") || exit 1
   trap 'rm -f "$ASSET_DIR/install.sh" "$ASSET_DIR/source.tar.gz" "$ASSET_DIR/SHA256SUMS"; rmdir "$ASSET_DIR"' 0
   gh release download "$TAG" --repo "$RELEASE_REPO" --dir "$ASSET_DIR" -p install.sh -p source.tar.gz -p SHA256SUMS || exit 1
   cd "$ASSET_DIR" || exit 1
   for asset in install.sh source.tar.gz SHA256SUMS; do
-    gh attestation verify "$asset" --repo "$RELEASE_REPO" || exit 1
+    gh attestation verify "$asset" --repo "$RELEASE_REPO" --source-ref "refs/tags/$TAG" --signer-workflow "$RELEASE_REPO/.github/workflows/release.yml" || exit 1
   done
   verified=$(python3 -I - <<'PYTHON'
 import hashlib, pathlib, sys

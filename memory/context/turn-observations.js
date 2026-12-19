@@ -45,7 +45,7 @@ function readStatusBlock(statusCardDir) {
 }
 
 function readWatchBlock(context, ownerIds, autonomous) {
-  // 用户的手表块（外部健康数据服务提供）：私聊、心跳、自家人的群才有内容，外群拿到空串；
+  // 用户的手表块（外部健康数据服务提供）：私聊、心跳、内部群才有内容，外群拿到空串；
   // 每轮现取不进 history，跟状态卡一样放在 memoryBlock 之后，不打断前缀缓存。
   return fetchWatchBlock(watchChatFor(context, ownerIds, autonomous), runtimeName('agentKey'));
 }

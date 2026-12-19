@@ -17,14 +17,23 @@ class SemanticResolvedView {
     this.storeVersion = storeVersion;
     this.testHooks = testHooks;
     this._resolvedStateCache = null;
+    this._resolvedEvidenceCache = null;
   }
 
-  invalidate() { this._resolvedStateCache = null; }
+  invalidate() {
+    this._resolvedStateCache = null;
+    this._resolvedEvidenceCache = null;
+  }
+
+  invalidateResolvedState() {
+    this._resolvedStateCache = null;
+  }
 
   afterAppend(prior, unchangedIndex, type, records, revision) {
+    if (type !== 'projections') this._resolvedEvidenceCache = null;
     const incremented = prior && unchangedIndex && prior === this._resolvedStateCache
       && this._incrementResolvedUnique(type, records, revision);
-    if (!incremented) this.invalidate();
+    if (!incremented) this._resolvedStateCache = null;
   }
 
   journalType(filePath) {
@@ -236,13 +245,37 @@ class SemanticResolvedView {
     const claims = this.journals.index(this.paths.claims, 'claimId');
     const events = this.journals.index(this.paths.events, 'eventId');
     const patches = this.journals.index(this.paths.patches, 'patchId');
-    const entities = this.entitiesSnapshot();
-    return resolveSemanticState({
+    const entities = this.journals.stableJsonSnapshot(
+      this.paths.entities,
+      { schemaVersion: this.storeVersion, entities: [] },
+    );
+    const revisions = {
+      claims: claims.revision,
+      events: events.revision,
+      patches: patches.revision,
+      entities: entities.revision,
+    };
+    if (
+      this._resolvedEvidenceCache
+      && Object.entries(revisions).every(
+        ([key, revision]) => this._resolvedEvidenceCache.revisions[key] === revision,
+      )
+    ) {
+      return this._resolvedEvidenceCache.state;
+    }
+    const state = resolveSemanticState({
       claims: [...claims.latest.values()],
       events: [...events.latest.values()],
       patches: [...patches.latest.values()],
-      entities: entities.entities || [],
+      entities: entities.value.entities || [],
     });
+    if (Array.isArray(state.claims)) Object.freeze(state.claims);
+    if (Array.isArray(state.events)) Object.freeze(state.events);
+    if (Array.isArray(state.projections)) Object.freeze(state.projections);
+    if (Array.isArray(state.entities)) Object.freeze(state.entities);
+    Object.freeze(state);
+    this._resolvedEvidenceCache = { revisions, state };
+    return state;
   }
 }
 

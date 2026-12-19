@@ -135,5 +135,27 @@ function describePending(row, state, at = Date.now()) {
     elapsedMs: Number.isFinite(deadline) ? Math.max(0, at - row.failureSince) : undefined };
 }
 
+function listManualRows(pending, state, at = Date.now()) {
+  const rows = [];
+  for (const row of pending.values()) {
+    if (row.state !== 'manual') continue;
+    const desc = describePending(row, state, at);
+    rows.push({ ledgerId: row.ledgerId ?? null, eventId: row.eventId, reason: desc.reason || row.manualReason || '待人工处理',
+      attempts: Number(row.attempts || 0), failureSince: row.failureSince ?? null });
+  }
+  return rows.sort((a, b) => a.eventId - b.eventId);
+}
+
+function findManualRow(pending, eventId, targetLedger = null) {
+  const id = Number(eventId);
+  if (!Number.isSafeInteger(id) || id < 1) return null;
+  for (const row of pending.values()) {
+    if (row.state !== 'manual' || row.eventId !== id) continue;
+    if (targetLedger != null && row.ledgerId !== targetLedger) continue;
+    return row;
+  }
+  return null;
+}
+
 module.exports = { unresolvedFailure, retryPolicy, recordFailure, retryDue, retryDeadline, INVALID_FAILURE_SINCE,
-  pendingSchedule, describePending };
+  pendingSchedule, describePending, listManualRows, findManualRow };

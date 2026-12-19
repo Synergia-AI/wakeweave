@@ -54,7 +54,8 @@ class FoldRouteHealth {
     if (!until) return false;
     if (Date.now() < until) return true;
     this.#tierCooldownUntil.delete(spec);
-    this.#tierFailures.set(spec, 0);
+    // 半开单次探测：不把失败数清零，仅放行 1 次；再失败立即回冷却，避免每 10 分钟连撞满轮。
+    this.#tierFailures.set(spec, Math.max(0, this.#config.tierThreshold() - 1));
     this.#config.log(`[provider] 折叠链档位 ${spec} 冷却结束，放行一次探测`);
     return false;
   }

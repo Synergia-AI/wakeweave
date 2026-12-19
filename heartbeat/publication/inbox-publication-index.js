@@ -138,7 +138,17 @@ class PublicationIndex {
     for (const [slot, record] of this.positions.hot) {
       Object.defineProperty(record, 'payload', { enumerable: true, configurable: true,
         get: () => this.positions.readCold(slot).payload });
-      next.hot.set(slot, record);
+      const page = next.pages[Math.floor(slot / pageSize)];
+      const hasCold = Boolean(page && page.lengths[slot % pageSize] > 0);
+      if (hasCold) {
+        if (!this.exposed.has(slot)) {
+          const ref = new WeakRef(record);
+          this.exposed.set(slot, ref);
+          this.collected.register(record, { slot, ref });
+        }
+      } else {
+        next.hot.set(slot, record);
+      }
     }
     this.positions = next;
   }

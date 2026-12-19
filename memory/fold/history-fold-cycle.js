@@ -182,6 +182,9 @@ class HistoryFoldCycle {
     if (generated) {
       // 摘要刚出炉、原文还在手上，就地跟原文对一遍。一次请求。
       const proofread = await this.operations._proofreadFoldSummary(plan.toFold, generated.text);
+      if (proofread.status === 'aborted') {
+        return { status: 'aborted' };
+      }
       if (proofread.status === 'corrected' && proofread.text) {
         generated.metadata = {
           ...generated.metadata,

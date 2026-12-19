@@ -27,8 +27,6 @@ function fallback(ex, reason, error, { keepWindow = null, lane = 'dm' } = {}) {
   if (ex.connection.isBusyFailure(error)) return busyFallback(ex, reason, error);
   const at = new Date(ex.now()).toISOString();
   const laneState = lane !== 'dm' ? ex.lanes[lane] : null;
-  if (laneState) laneState.consecutiveFailures += 1;
-  else ex.consecutiveFailures += 1;
   ex.pending = null;
   // keepWindow（阶段 2 超时软处理）：不标脏，改为落调用方给的游标等字段
   const patch = keepWindow
@@ -37,12 +35,34 @@ function fallback(ex, reason, error, { keepWindow = null, lane = 'dm' } = {}) {
   if (keepWindow) ex.log(`这一轮 agy 超时，cancel 已确认收尾：窗不作废，这一轮交给 API，下一轮补课时说明草稿没被采用（${reason}）`);
   ex.log(`这一轮 agy 的稿子不用，整轮交给 API 重做：${reason}${error ? `（${diagnosticError(error)}）` : ''}`);
   if (ex.connection.isAuthFailure(error) && ex.accounts && ex.accounts.onAuth(error)) {
-    // 号池接管：这个号标「需要重新登录」并冷却，后台换到别的号；不切回 API，下面照普通失败落账
+    // 号池已接管（查网＋后台换号）：不累加 consecutiveFailures，免得中途把 owner 强切成 API 打断换号。
     ex.log('登录失效，交给号池换号');
-  } else if (ex.connection.isAuthFailure(error)) {
+    ex._save(patch);
+    return;
+  }
+  if (ex.connection.isAuthFailure(error)) {
+    const probe = typeof ex.networkReachable === 'function'
+      ? ex.networkReachable
+      : (typeof ex.config?.networkReachable === 'function' ? ex.config.networkReachable : null);
+    if (probe && !ex.stopped) {
+      ex._save(patch);
+      Promise.resolve().then(() => probe()).then((reachable) => {
+        if (ex.stopped) return;
+        if (reachable === false) {
+          ex.log('收到认证报错但外网不可达，按断网暂退：不永久切回 API');
+          return;
+        }
+        authToApi(ex, patch);
+      }, () => {
+        if (!ex.stopped) authToApi(ex, patch);
+      });
+      return;
+    }
     authToApi(ex, patch);
     return;
   }
+  if (laneState) laneState.consecutiveFailures += 1;
+  else ex.consecutiveFailures += 1;
   // 额度 → 冷却；起不来、断了、超时 → 停掉客户端（agy-acp-connection.js handleFailure）
   ex.connection.handleFailure(error);
   if (laneState && laneState.consecutiveFailures >= ex.config.maxConsecutiveFailures) {
@@ -57,6 +77,7 @@ function fallback(ex, reason, error, { keepWindow = null, lane = 'dm' } = {}) {
     recordLaneSwitch(ex, 'dm', laneOwner(ex.state, 'dm'), 'api', 'consecutive-failures', ex._save(patch));
     ex._notifyOnce('failures', requirePersonaSection('ui').agyReplyFailures(requirePersonaSection('names'), ex.consecutiveFailures, reason));
     void ex._disposeClient('连续失败');
+    void ex._closeToolBridge?.('连续失败切回 api');
     return;
   }
   ex._save(patch);
@@ -67,6 +88,7 @@ function authToApi(ex, patch = {}) {
   recordLaneSwitch(ex, 'dm', laneOwner(ex.state, 'dm'), 'api', 'auth', ex._save({ ...patch, owner: 'api' }));
   ex._notifyOnce('auth', requirePersonaSection('ui').AGY_AUTH_FAILURE);
   void ex._disposeClient('认证失败');
+  void ex._closeToolBridge?.('认证失败切回 api');
 }
 
 /**

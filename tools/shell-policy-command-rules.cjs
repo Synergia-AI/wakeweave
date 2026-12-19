@@ -10,7 +10,7 @@ const { isPublicAddress, isLocalHostname, bareHost } = require('../core/transpor
 const { reject, HINT_TRASH, HINT_ASK_HUMAN, HINT_NO_WRAP, HINT_WRITE_FILE } = require('./shell-policy-diagnostics.cjs');
 const { splitOptions, shortCluster } = require('./shell-policy-syntax.cjs');
 const { readArgs } = require('./shell-policy-paths.cjs');
-const { validateFileCommand } = require('./shell-policy-file-rules.cjs');
+const { validateFileCommand, directoryContainsSecret, checkFileFlagValues } = require('./shell-policy-file-rules.cjs');
 
 // ---------- 3. 逐段判定 ----------
 const STD_BIN_DIRS = new Set(['/bin', '/usr/bin', '/usr/local/bin', '/sbin', '/usr/sbin']);
@@ -141,10 +141,22 @@ const GIT_READ_SUBS = new Set(['status', 'log', 'diff', 'show', 'blame', 'annota
 
 function validateGit(ctx, words, args) {
   let k = 0;
+  let gitCwd = ctx.cwd;
   while (k < args.length && args[k].startsWith('-')) {
     const a = args[k];
-    if (a === '-C') { ctx.readCheck(args[k + 1]); k += 2; continue; }
-    if (a === '--no-pager' || a === '-P' || a === '--no-optional-locks' || a === '--literal-pathspecs' || a.startsWith('--git-dir=') || a.startsWith('--work-tree=')) { k += 1; continue; }
+    if (a === '-C') {
+      const target = path.resolve(gitCwd, args[k + 1] || '');
+      ctx.readCheck(target);
+      gitCwd = target;
+      k += 2;
+      continue;
+    }
+    if (a.startsWith('--git-dir=') || a.startsWith('--work-tree=')) {
+      ctx.readCheck(path.resolve(gitCwd, a.slice(a.indexOf('=') + 1)));
+      k += 1;
+      continue;
+    }
+    if (a === '--no-pager' || a === '-P' || a === '--no-optional-locks' || a === '--literal-pathspecs') { k += 1; continue; }
     reject('git', `git 全局选项 ${a} 不支持（-c、--exec-path 这类能让 git 去执行别的程序）`, '只用 -C <目录>。');
   }
   const sub = args[k];
@@ -157,8 +169,20 @@ function validateGit(ctx, words, args) {
   }
   if (sub === 'grep' && rest.some((a) => /^-O/.test(a))) reject('git', 'git grep -O 会启动外部程序', '');
   if (GIT_READ_SUBS.has(sub)) {
+    if (sub === 'diff' && rest.includes('--no-index') && ctx.policy.secretReadGuard) {
+      for (const arg of rest) {
+        if (arg.startsWith('-')) continue;
+        const resolved = path.resolve(gitCwd, arg);
+        ctx.readCheck(resolved);
+        try {
+          if (fs.statSync(resolved).isDirectory()) {
+            reject('secret-read', `git diff --no-index 作用于目录 ${arg} 会绕过密钥路径排除`, '只对单个普通文件做对比。');
+          }
+        } catch (error) { if (error?.name === 'Rejection' || error?.rule) throw error; }
+      }
+    }
     gitRevPathCheck(ctx, rest);
-    readArgs(ctx, rest.filter((a) => !a.includes(':')));
+    readArgs(ctx, rest.filter((a) => !a.includes(':')).map((a) => (a.startsWith('-') ? a : path.resolve(gitCwd, a))));
     guardGitContent(ctx, words, k + 1, sub, rest);
     return;
   }
@@ -173,6 +197,8 @@ function validateGit(ctx, words, args) {
   if (sub === 'tag') { if (rest.length === 0 || rest.includes('-l') || rest.includes('--list')) { if (rest.every((a) => !/^-[adfsum]$|^--(?:delete|force|sign|annotate|message)/.test(a))) return; } reject('git', 'git tag 只能列标签', ''); }
   if (sub === 'remote') { if (rest.length === 0 || listOnly(['-v', '--verbose']) || ['show', 'get-url'].includes(rest[0])) return; reject('git', 'git remote 只能看，不能改', ''); }
   if (sub === 'config') {
+    if (has('--blob')) reject('secret-read', 'git config --blob 会绕过密钥文件检查', '');
+    checkFileFlagValues(ctx, rest);
     if (rest.some((a) => ['--get', '--get-all', '--get-regexp', '--list', '-l', '--show-origin', '--show-scope', '--name-only'].includes(a))
       && rest.every((a) => !['--add', '--unset', '--unset-all', '--replace-all', '--rename-section', '--remove-section', '--edit', '-e'].includes(a))) return;
     reject('git', 'git config 只能读（--get / --list）', '');
@@ -221,9 +247,9 @@ function validateGrep(ctx, words, args) {
   if (args.some((a) => /^--(?:devices|directories)(?:=|$)|^-[dD]$/.test(a))) reject('not-allowed', 'grep 的 -d/-D 不支持', '递归用 -r。');
   const recursive = args.some((a) => a === '--recursive' || a === '--dereference-recursive' || shortCluster(a, 'r') || shortCluster(a, 'R'));
   const { options, positionals } = splitOptions(args);
-  const patternGiven = options.some((a) => a === '-e' || a === '-f' || a.startsWith('--regexp') || a.startsWith('--file') || /^-[A-Za-z]*[ef]$/.test(a));
+  const patternGiven = options.some((a) => a === '-e' || a === '-f' || a.startsWith('--regexp') || a.startsWith('--file') || /^-[A-Za-z]*[ef]/.test(a) && !a.startsWith('--'));
   readArgs(ctx, patternGiven ? positionals : positionals.slice(1));
-  for (let k = 0; k < args.length; k += 1) if (args[k] === '-f' || args[k] === '--file') ctx.readCheck(args[k + 1]);
+  checkFileFlagValues(ctx, args);
   if (recursive && ctx.policy.secretReadGuard) {
     words.splice(1, 0, ...SECRET_FILE_GLOBS.map((g) => `--exclude=${g}`), ...SECRET_DIR_GLOBS.map((g) => `--exclude-dir=${g}`));
   }
@@ -233,8 +259,24 @@ function validateFind(ctx, args) {
   const bad = args.find((a) => ['-delete', '-exec', '-execdir', '-ok', '-okdir', '-fprint', '-fprint0', '-fprintf', '-fls'].includes(a));
   if (bad === '-delete') reject('delete', 'find -delete 会删文件', HINT_TRASH);
   if (bad) reject('wrapper', `find ${bad} 会替你执行别的命令或写文件`, 'find 只用来列文件；拿到列表后再一条条处理。');
+  if (args.some((a) => a === '-files0-from' || a.startsWith('-files0-from='))) {
+    reject('secret-read', 'find -files0-from 会从外部文件读路径清单，绕过密钥路径检查', '');
+  }
   const starts = [];
-  for (const a of args) { if (a.startsWith('-') || a === '!' || a === '(') break; starts.push(a); }
+  let i = 0;
+  // 跳过 POSIX 前置选项（-H/-L/-P/-O*/-D <arg>）与 --，再收集起始路径。
+  while (i < args.length) {
+    const a = args[i];
+    if (a === '-H' || a === '-L' || a === '-P' || /^-O\d*$/.test(a)) { i += 1; continue; }
+    if (a === '-D') { i += 2; continue; }
+    if (a === '--') { i += 1; break; }
+    break;
+  }
+  for (; i < args.length; i += 1) {
+    const a = args[i];
+    if (a.startsWith('-') || a === '!' || a === '(') break;
+    starts.push(a);
+  }
   readArgs(ctx, starts);
 }
 
@@ -244,7 +286,8 @@ function validateSed(ctx, words, args) {
   }
   if (ctx.policy.platform !== 'linux') reject('not-allowed', '这台机器的 sed 没有沙盒模式，不执行', '读文件片段用 head/tail/grep。');
   const { options, positionals } = splitOptions(args);
-  const scriptGiven = options.some((a) => a === '-e' || a === '-f' || /^--(?:expression|file)/.test(a));
+  const scriptGiven = options.some((a) => a === '-e' || a === '-f' || /^--(?:expression|file)/.test(a) || (/^-[A-Za-z]*[ef]/.test(a) && !a.startsWith('--')));
+  checkFileFlagValues(ctx, args);
   readArgs(ctx, scriptGiven ? positionals : positionals.slice(1));
   words.splice(1, 0, '--sandbox'); // GNU sed：禁掉 e / w / r 这几条能执行命令、写读文件的指令
 }
@@ -422,10 +465,25 @@ function validateSegment(ctx, words) {
   if (name === 'ip' && !['a', 'addr', 'address', 'r', 'route', 'l', 'link', '-br', '-s', '-4', '-6', 'neigh', 'n'].includes(args[0]) && args.length) reject('process-system', 'ip 只能看（ip addr / ip route / ip link）', '');
   if (name === 'ip' && args.some((a) => ['add', 'del', 'delete', 'set', 'change', 'replace', 'flush'].includes(a))) reject('process-system', 'ip 只能看，不能改', '');
   if ((name === 'timedatectl' || name === 'hostnamectl') && args.length && !['status', 'show'].includes(args[0])) reject('process-system', `${name} 只能看`, '');
-  if (name === 'lsof' && args.some((a) => a.startsWith('+'))) return undefined;
   if (!NO_SECRET_ARG_CHECK.has(name)) {
     const { positionals, options } = splitOptions(args);
-    if (name === 'jq') readArgs(ctx, positionals.slice(1)); else readArgs(ctx, positionals);
+    if (name === 'jq') {
+      checkFileFlagValues(ctx, args, ['--from-file', '--rawfile', '--slurpfile', '--argfile']);
+      const fromFile = options.some((o) => o === '-f' || o === '--from-file' || o.startsWith('--from-file=') || (/^-[A-Za-z]*f/.test(o) && !o.startsWith('--')));
+      readArgs(ctx, fromFile ? positionals : positionals.slice(1));
+    } else if (name === 'file') {
+      checkFileFlagValues(ctx, args, ['--files-from', '-m', '--magic-file']);
+      readArgs(ctx, positionals);
+    } else {
+      readArgs(ctx, positionals);
+    }
+    if (name === 'diff' && ctx.policy.secretReadGuard && options.some((o) => o === '--recursive' || shortCluster(o, 'r'))) {
+      for (const p of positionals) {
+        const abs = ctx.resolve(p);
+        try { if (fs.statSync(abs).isDirectory() && directoryContainsSecret(abs)) reject('secret-read', `diff -r 作用于含密钥文件的目录 ${p}`, ''); }
+        catch (err) { if (err?.rule) throw err; }
+      }
+    }
     readArgs(ctx, options.filter((o) => o.includes('=')));
   }
   return undefined;

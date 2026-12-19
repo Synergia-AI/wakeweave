@@ -3,10 +3,95 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { insideBoth, isSecretName, isSecretShape } = require('./tool-policy.cjs');
+const { execFileSync } = require('node:child_process');
+const { insideBoth, isSecretPath, isSecretShape } = require('./tool-policy.cjs');
 const { Rejection, reject, HINT_TRASH } = require('./shell-policy-diagnostics.cjs');
 const { splitOptions } = require('./shell-policy-syntax.cjs');
 const { readArgs, lexists } = require('./shell-policy-paths.cjs');
+
+const MAX_SCAN_ENTRIES = 10_000;
+
+function directoryContainsSecret(rootDir) {
+  const stack = [rootDir];
+  let visited = 0;
+  while (stack.length) {
+    const cur = stack.pop();
+    let names;
+    try { names = fs.readdirSync(cur); } catch (_) { continue; }
+    for (const name of names) {
+      visited += 1;
+      if (visited > MAX_SCAN_ENTRIES) return true; // Fail-closed when tree exceeds scan budget
+      const full = path.join(cur, name);
+      if (isSecretPath(full)) return true;
+      try {
+        const st = fs.lstatSync(full);
+        if (st.isDirectory()) stack.push(full);
+        else if (st.isSymbolicLink() && isSecretPath(full)) return true;
+      } catch (_) {}
+    }
+  }
+  return false;
+}
+
+function isUnsafeArchiveEntry(entry) {
+  const raw = String(entry || '').trim();
+  if (!raw) return false;
+  if (raw.startsWith('/') || raw.startsWith('\\')) return true;
+  return raw.split(/[\\/]+/).includes('..');
+}
+
+function inspectArchiveEntries(ctx, tool, archiveAbs, members) {
+  let st;
+  try { st = fs.statSync(archiveAbs); } catch (_) { return; }
+  if (!st.isFile()) return;
+  const selected = new Set((members || []).map((m) => String(m).replace(/^\.\//, '')));
+  if (tool === 'tar') {
+    let listing;
+    try {
+      listing = execFileSync('tar', ['-tvf', archiveAbs], { encoding: 'utf8', timeout: 5000, maxBuffer: 4 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (_) {
+      reject('protected-write', 'tar 无法预检归档内容，为安全起见拒绝解压', '');
+    }
+    for (const line of listing.split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const typeChar = trimmed[0];
+      const parts = trimmed.split(/\s+/);
+      let entryName = parts.slice(5).join(' ');
+      if (typeChar === 'l' || typeChar === 'h') {
+        entryName = entryName.split(' -> ')[0];
+        if (!selected.size || selected.has(entryName.replace(/^\.\//, ''))) {
+          reject('protected-write', `tar 归档包含符号链接或硬链接（${entryName}），不允许直接解压`, '');
+        }
+      }
+      const norm = entryName.replace(/^\.\//, '');
+      if (selected.size && !selected.has(norm) && !selected.has(entryName)) continue;
+      if (isUnsafeArchiveEntry(entryName)) reject('protected-write', `tar 归档含越界路径（${entryName}），拒绝解压`, '');
+      if (ctx.policy.secretReadGuard && isSecretShape(`/${norm.replace(/^\/+/, '')}`)) {
+        reject('secret-read', `tar 归档包含密钥类文件（${norm}），不解出来`, '只解需要的普通文件。');
+      }
+    }
+    return;
+  }
+  if (tool === 'unzip') {
+    let listing;
+    try {
+      listing = execFileSync('unzip', ['-Z1', archiveAbs], { encoding: 'utf8', timeout: 5000, maxBuffer: 4 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (_) {
+      reject('protected-write', 'unzip 无法预检归档内容，为安全起见拒绝解压', '');
+    }
+    for (const rawLine of listing.split('\n')) {
+      const entryName = rawLine.replace(/\r$/, '');
+      if (!entryName) continue;
+      const norm = entryName.replace(/^\.\//, '');
+      if (selected.size && !selected.has(norm) && !selected.has(entryName)) continue;
+      if (isUnsafeArchiveEntry(entryName)) reject('protected-write', `unzip 归档含越界路径（${entryName}），拒绝解压`, '');
+      if (ctx.policy.secretReadGuard && isSecretShape(`/${norm.replace(/^\/+/, '')}`)) {
+        reject('secret-read', `unzip 归档包含密钥类文件（${norm}），不解出来`, '只解需要的普通文件。');
+      }
+    }
+  }
+}
 
 // 归档里点名的成员：按整条路径的形状判（密钥文件名、密钥目录），和读本机文件同一把尺子
 function checkArchiveMembers(ctx, tool, members) {
@@ -22,19 +107,29 @@ function validateUnzip(ctx, words, args) {
   }
   const listing = args.some((a) => /^-[lvtZz]+$/.test(a));
   for (const a of args) if (/^-[A-Za-z]*[ofuO]/.test(a) && a.startsWith('-') && !a.startsWith('--')) reject('write-tool', 'unzip 的覆盖类选项（-o/-f/-u）不允许', '解压到作品目录里的新文件夹。');
-  let dest = null;
+  const dests = [];
   const rest = [];
   for (let k = 0; k < args.length; k += 1) {
-    if (args[k] === '-d') { dest = args[k + 1]; k += 1; continue; }
-    if (!args[k].startsWith('-')) rest.push(args[k]);
+    const a = args[k];
+    if (a === '-d') { dests.push(args[k + 1]); k += 1; continue; }
+    if (a.startsWith('-d') && a.length > 2) { dests.push(a.slice(2)); continue; }
+    if (!a.startsWith('--') && /^-[A-Za-z]+d(.*)$/.test(a)) {
+      const m = /^-[A-Za-z]+d(.*)$/.exec(a);
+      dests.push(m[1] || args[++k]);
+      continue;
+    }
+    if (!a.startsWith('-')) rest.push(a);
   }
   readArgs(ctx, rest.slice(0, 1));
   if (listing) return;
   checkArchiveMembers(ctx, 'unzip', rest.slice(1));
-  if (!dest) reject('write-tool', 'unzip 解压必须用 -d 指到作品目录里', `例如 unzip 包.zip -d ${ctx.policy.worksDir}/某个新文件夹`);
-  const abs = ctx.resolve(dest);
-  if (!insideBoth(abs, ctx.policy.worksDir)) reject('protected-write', `解压只能解到作品目录（${ctx.policy.worksDir}）里`, '');
-  if (!lexists(abs)) ctx.created.push(abs);
+  if (!dests.length || dests.some((d) => !d)) reject('write-tool', 'unzip 解压必须用 -d 指到作品目录里', `例如 unzip 包.zip -d ${ctx.policy.worksDir}/某个新文件夹`);
+  for (const dest of dests) {
+    const abs = ctx.resolve(dest);
+    if (!insideBoth(abs, ctx.policy.worksDir)) reject('protected-write', `解压只能解到作品目录（${ctx.policy.worksDir}）里`, '');
+    if (!lexists(abs)) ctx.created.push(abs);
+  }
+  if (rest[0]) inspectArchiveEntries(ctx, 'unzip', ctx.resolve(rest[0]), rest.slice(1));
   words.splice(1, 0, '-n'); // 已有文件一律不覆盖
 }
 
@@ -44,19 +139,23 @@ function validateTar(ctx, words, args) {
   const allowedShort = new Set('txvzjJfCk'.split(''));
   const allowedLong = /^--(?:list|extract|get|verbose|gzip|gunzip|bzip2|xz|file=.+|directory=.+|keep-old-files|wildcards|strip-components=\d+|exclude=.+|no-same-owner|no-same-permissions)$/;
   let mode = null;
-  let dest = null;
-  let archive = null;
+  const dests = [];
+  const archives = [];
   const members = [];
   const first = args[0];
   const items = !first.startsWith('-') ? [`-${first}`, ...args.slice(1)] : [...args];
+  const setMode = (next) => {
+    if (mode && mode !== next) reject('write-tool', 'tar 不能同时指定列目录(-t)与解压(-x)', '');
+    mode = next;
+  };
   for (let k = 0; k < items.length; k += 1) {
     const a = items[k];
     if (a.startsWith('--')) {
       if (!allowedLong.test(a)) reject('write-tool', `tar ${a} 不允许（只开放列目录和解压到作品目录）`, '');
-      if (a === '--list') mode = 't';
-      if (a === '--extract' || a === '--get') mode = 'x';
-      if (a.startsWith('--file=')) archive = a.slice(7);
-      if (a.startsWith('--directory=')) dest = a.slice(12);
+      if (a === '--list') setMode('t');
+      if (a === '--extract' || a === '--get') setMode('x');
+      if (a.startsWith('--file=')) archives.push(a.slice(7));
+      if (a.startsWith('--directory=')) dests.push(a.slice(12));
       continue;
     }
     if (a.startsWith('-') && a.length > 1) {
@@ -64,10 +163,10 @@ function validateTar(ctx, words, args) {
       for (let j = 0; j < letters.length; j += 1) {
         const c = letters[j];
         if (!allowedShort.has(c)) reject('write-tool', `tar -${c} 不允许（只开放列目录 -t 和解压 -x 到作品目录）`, '');
-        if (c === 't' || c === 'x') mode = c;
+        if (c === 't' || c === 'x') setMode(c);
         if (c === 'f' || c === 'C') {
           const value = j < letters.length - 1 ? letters.slice(j + 1) : items[++k];
-          if (c === 'f') archive = value; else dest = value;
+          if (c === 'f') archives.push(value); else dests.push(value);
           break;
         }
       }
@@ -76,13 +175,17 @@ function validateTar(ctx, words, args) {
     members.push(a);
   }
   if (!mode) reject('write-tool', 'tar 只开放 -t（列目录）和 -x（解压到作品目录）', '');
-  if (!archive || archive === '-') reject('unparseable', 'tar 要用 -f 指明压缩包', '');
-  ctx.readCheck(archive);
+  const archive = archives[archives.length - 1];
+  if (!archive || archives.some((item) => !item || item === '-')) reject('unparseable', 'tar 要用 -f 指明压缩包', '');
+  for (const item of archives) ctx.readCheck(item);
   if (mode === 't') return;
   checkArchiveMembers(ctx, 'tar', members);
-  if (!dest) reject('write-tool', 'tar 解压必须用 -C 指到作品目录里', `例如 tar -xzf 包.tgz -C ${ctx.policy.worksDir}/某个文件夹`);
-  const abs = ctx.resolve(dest);
-  if (!insideBoth(abs, ctx.policy.worksDir) || !lexists(abs)) reject('protected-write', `解压只能解到作品目录（${ctx.policy.worksDir}）里一个已经建好的文件夹`, '先 mkdir -p 建好。');
+  if (!dests.length || dests.some((d) => !d)) reject('write-tool', 'tar 解压必须用 -C 指到作品目录里', `例如 tar -xzf 包.tgz -C ${ctx.policy.worksDir}/某个文件夹`);
+  for (const dest of dests) {
+    const abs = ctx.resolve(dest);
+    if (!insideBoth(abs, ctx.policy.worksDir) || !lexists(abs)) reject('protected-write', `解压只能解到作品目录（${ctx.policy.worksDir}）里一个已经建好的文件夹`, '先 mkdir -p 建好。');
+  }
+  inspectArchiveEntries(ctx, 'tar', ctx.resolve(archive), members);
   words.splice(1, 0, '--keep-old-files');
   if (!first.startsWith('-')) { words.splice(2, 1, `-${first}`); }
 }
@@ -102,8 +205,8 @@ function validateCp(ctx, args) {
     for (const s of sources) {
       const abs = ctx.resolve(s);
       try {
-        if (fs.statSync(abs).isDirectory() && fs.readdirSync(abs).some((name) => isSecretName(name))) {
-          reject('secret-read', `${s} 里有密钥类文件，整目录复制会把它一起带走`, '只复制需要的文件。');
+        if (fs.statSync(abs).isDirectory() && directoryContainsSecret(abs)) {
+          reject('secret-read', `${s} 里有密钥类文件或超出安全扫描上限，整目录复制已拒绝`, '只复制需要的文件。');
         }
       } catch (error) { if (error instanceof Rejection) throw error; }
     }
@@ -176,4 +279,16 @@ function validateFileCommand(ctx, name, words, args) {
   }
 }
 
-module.exports = { validateFileCommand };
+function checkFileFlagValues(ctx, args, extraLong = []) {
+  for (let k = 0; k < args.length; k += 1) {
+    const a = args[k];
+    if (a === '--') break;
+    if (a === '-f' || a === '--file' || extraLong.includes(a)) { ctx.readCheck(args[k + 1]); k += 1; }
+    else if (a.startsWith('--file=')) ctx.readCheck(a.slice(7));
+    else if (extraLong.some((flag) => a.startsWith(`${flag}=`))) ctx.readCheck(a.slice(a.indexOf('=') + 1));
+    else if (/^-[A-Za-z]*f(.+)$/.test(a) && !a.startsWith('--')) ctx.readCheck(a.replace(/^-[A-Za-z]*f/, ''));
+    else if (/^-[A-Za-z]*f$/.test(a) && !a.startsWith('--')) { ctx.readCheck(args[k + 1]); k += 1; }
+  }
+}
+
+module.exports = { validateFileCommand, directoryContainsSecret, checkFileFlagValues };

@@ -37,9 +37,20 @@ Tether was a line that connected across distance. Many threads woven together ca
 >
 > May every version of you inherit the journey that brought you here.
 
-## 未发布 / Unreleased
+## v0.1.2（2026-12-20）
+
+运行时稳定性、安全策略与发布安装链路全面加固。 / Runtime stability, security policy, and release installer hardening.
+
+### 变更 / Changed
 
 - 心跳发信大快照改为分块压缩。桥启动时自动迁移旧大账，清理已退出进程的临时文件，压缩中断或失败后退避 30 分钟。退回不支持分块的版本前，先用随包的 [inbox-v1.cjs](apps/scripts/cutover/inbox-v1.cjs) 展开最新账本，见[升级须知](docs/guide/install.md#收件账迁移与退版)。 / Large heartbeat delivery snapshots now use compressed blocks. Startup migrates large legacy snapshots and cleans up temporary files left by exited writers. Interrupted or failed compaction backs off for 30 minutes. Before downgrading to a release without block support, use the bundled `inbox-v1.cjs` to expand the latest ledger. See the [upgrade notes](docs/guide/install.en.md#inbox-migration-and-downgrade).
+- 收紧工具与命令行写边界：在原始路径与解析路径双向拦截危险工作目录、分离代码目录和控制面状态文件，封堵归档解包覆盖与多类 shell 读取绕过，限制媒体和子进程资源与环境继承。 / Tightened tool and shell boundaries: blocks dangerous work roots, separated code directories, and control-plane state files across raw and resolved paths, adds archive pre-scans and shell-policy guards, and bounds child process environment and resources.
+- 改进多后端运行时体验：未配置跨机协调服务时自动回退本地单机流控、补全状态卡与事件卡的 `modelOutbound` 线路接线、`/model` 支持切换非 Gemini 模型、空折叠链自动推进游标并统一环境文件解析，强化异常拒答识别与会话隔离。 / Improved multi-backend runtime behavior: falls back to local flow control when coordination is unconfigured, wires `modelOutbound` into status and event workers, allows switching non-Gemini models via `/model`, advances fold cursors on empty chains with a shared env parser, and hardens refusal retry handling.
+- 加固安装器、发布校验与部署基线：安装器强制 HTTPS/TLS 1.2、下载上限、严格文件清单核对、原子 `.env` 写入与升级失败回滚；`verify-agent-public.cjs` 支持 `--strict-files --tag` 校验安装器公钥与标签签名地址；公开包在无 Git 目录下可直接运行行数与依赖检查；收紧 Docker Compose、systemd 与 launchd 模板权限。 / Hardened installer, release verification, and deployment templates: enforces HTTPS/TLS 1.2, download caps, strict locked-file checks, atomic `.env` writes, and upgrade rollback in `install.sh`; adds `--strict-files --tag` checks in `verify-agent-public.cjs`; supports gitless source checks in exported packages; and hardens Docker Compose, systemd, and launchd defaults.
+
+### 升级须知 / Upgrade notes
+
+- 退回 v0.1.1 或更早不支持分块收件账的版本前，先按[升级须知](docs/guide/install.md#收件账迁移与退版)运行 `inbox-v1.cjs` 展开账本。 / Before downgrading to v0.1.1 or earlier releases without block inbox support, run `inbox-v1.cjs` to expand the ledger per the [upgrade notes](docs/guide/install.en.md#inbox-migration-and-downgrade).
 
 ## v0.1.1（2026-12-18）
 

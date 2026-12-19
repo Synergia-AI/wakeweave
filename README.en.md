@@ -100,7 +100,7 @@ node --test --test-concurrency=1 test/offline/console/e2e-fixtures.test.cjs test
 
 Use the **install.sh release attachment**. The source file `deploy/install/install.sh` is a template without a pinned digest. A successful `--dry-run` only previews the plan. Replace the example tag and digest before running commands.
 
-Install Python 3.9 or later. Use a Linux host with Docker Engine and Compose v2, or a Mac with Docker Desktop running. The following steps install the latest release. Its installer downloads the source archive from the same tag. [Releases](https://github.com/synergia-ai/wakeweave/releases)
+Install Python 3.9 or later and OpenSSL (`openssl` is required to verify detached release signatures). Use a Linux host with Docker Engine and Compose v2, or a Mac with Docker Desktop running. The following steps install the latest release. Its installer downloads the source archive from the same tag. [Releases](https://github.com/synergia-ai/wakeweave/releases)
 
 Get the bot token from BotFather on Telegram. Export personal information as JSON in Telegram Desktop and read `personal_information.user_id` from `result.json` locally. See the [install guide](docs/guide/install.en.md). Have the model endpoint URL and key ready. For an existing bot, stop the old poller and save the current menus first. On first startup the bridge processes updates still pending at Telegram. Even messages sent early may get replies. Keeping existing menus only affects menu sync. Sync replaces custom commands in the default, group and private menus. Choose **Keep existing menus and skip sync** before finishing to preserve them.
 
@@ -148,7 +148,7 @@ print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$ins
 )
 ```
 
-For a custom archive, set `WAKEWEAVE_RELEASE_URL` and a trusted `RELEASE_SHA256`. For a Git source, set `WAKEWEAVE_GIT_URL` and a trusted full `GIT_COMMIT`. With both sources configured, Git is used only if the download fails and `--verify-attestation` is off. Digest, provenance or signature failures stop installation.
+For a custom archive, set `WAKEWEAVE_RELEASE_URL` and a trusted `RELEASE_SHA256` (note: official signed `install.sh` releases verify the official detached signature, so custom-modified archives should use the unsigned template, Git source, or `docker compose build`). For a Git source, set `WAKEWEAVE_GIT_URL` and a trusted full `GIT_COMMIT`. With both sources configured, Git is used only if the download fails and `--verify-attestation` is off. Digest, provenance or signature failures stop installation.
 
 Open the console address printed by the installer using the access method below. After completing Telegram, model routing, and persona setup, wait for both a running engine and Telegram reception on the Status page, then send your bot a unique new private message and check the reply to that message. If reception is pending, wait about 30 seconds and refresh Status. If still pending, check the latest bridge logs. No restart is needed. [Install guide](docs/guide/install.en.md)
 

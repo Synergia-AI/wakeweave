@@ -102,6 +102,28 @@ function createBridgeDeliveryReview({ directory, inbox, config, DYNAMIC_GROUPS_F
     } finally { void scheduleSnapshot(); }
   }
 
+  function archiveHeldUpdatesForEffect(effectId, reason = 'delivery-review-settled') {
+    if (!effectId || typeof inbox.archiveTerminal !== 'function') return 0;
+    const rows = typeof inbox.inventory === 'function'
+      ? inbox.inventory({ states: 'operator-paused', previewChars: 0 })
+      : [...(inbox.states?.headers ? inbox.states.headers(['done']) : [])]
+        .filter((e) => e?.state === 'operator-paused')
+        .map((e) => inbox.getState?.(e.updateId) || e);
+    let archived = 0;
+    for (const entry of rows) {
+      if (entry?.state !== 'operator-paused') continue;
+      const eff = entry.publicationEffectId || entry.failureMetadata?.publicationEffectId;
+      if (eff !== effectId) continue;
+      try {
+        inbox.archiveTerminal(entry.updateId, reason);
+        archived += 1;
+      } catch (error) {
+        console.error(`[delivery-review] 归档挂起更新失败 update=${entry.updateId}: ${diagnosticError(error)}`);
+      }
+    }
+    return archived;
+  }
+
   function getDeliveryReviewCommand() {
     if (!inbox.heartbeatPublicationReady || inbox.heartbeatPublicationUnavailable) return null;
     if (!deliveryReviewCommand) {
@@ -121,6 +143,7 @@ function createBridgeDeliveryReview({ directory, inbox, config, DYNAMIC_GROUPS_F
       };
       deliveryReviewCommand = require('../../safety/delivery-review-command').createDeliveryReviewCommand({
         ownerIds: [...PRIVATE_USERS], receipts,
+        onEffectSettled: (effectId, reason) => archiveHeldUpdatesForEffect(effectId, reason),
         request: (op, payload) => getEngine().heartbeatRequest(op, payload, context),
         splitText: splitTelegramText, normalizeText: redactSensitiveText, clock,
         sendReply: (id, text) => sendMessage(id, text), check,
@@ -147,6 +170,15 @@ function createBridgeDeliveryReview({ directory, inbox, config, DYNAMIC_GROUPS_F
   // 仅提示卡片按以下间隔退避到 5 秒、30 秒、1、2、5 分钟，随后每 5 分钟一次，上限一天。
   // 重启后再提示一天内仍未确认的私信。
   const offeredUnconfirmedDm = new Set();
+  const MAX_OFFERED_DM_TRACKED = 2000;
+  function rememberOffered(effectId) {
+    if (offeredUnconfirmedDm.has(effectId)) return;
+    if (offeredUnconfirmedDm.size >= MAX_OFFERED_DM_TRACKED) {
+      const oldest = offeredUnconfirmedDm.values().next().value;
+      if (oldest !== undefined) offeredUnconfirmedDm.delete(oldest);
+    }
+    offeredUnconfirmedDm.add(effectId);
+  }
   const DM_OFFER_BACKOFF_MS = [5_000, 30_000, 60_000, 120_000, 300_000];
   const DM_OFFER_MAX_ATTEMPTS = DM_OFFER_BACKOFF_MS.length + 24 * 12;
   const OFFER_WINDOW_MS = 24 * 3600_000;
@@ -154,7 +186,7 @@ function createBridgeDeliveryReview({ directory, inbox, config, DYNAMIC_GROUPS_F
   const GROUP_NOTICE = { tag: 'group-held-offer', shown: '已把扣住的群回复原稿推给她' };
   // 同一封在一个进程里只推一次。推送只发主人私聊，补发与否由主人按按钮决定，这里从不替主人补。
   function scheduleOwnerOffer(effectId, ownerChatId, notice) {
-    offeredUnconfirmedDm.add(effectId);
+    rememberOffered(effectId);
     const attempt = (n) => maintenanceTimer(() => {
       return Promise.resolve().then(() => {
         const command = getDeliveryReviewCommand();
@@ -191,14 +223,17 @@ function createBridgeDeliveryReview({ directory, inbox, config, DYNAMIC_GROUPS_F
     if (isDraining() || offeredUnconfirmedDm.has(effectId)) return null;
     const owner = [...PRIVATE_USERS][0];
     if (!heldGroupRecheck) { scheduleOwnerOffer(effectId, owner, GROUP_NOTICE); return null; }
-    offeredUnconfirmedDm.add(effectId);
+    rememberOffered(effectId);
     const heldAt = clock();
     return heldGroupRecheck.recheck(effectId, groupChatId, heldAt)
       .catch(error => ({ outcome: 'unverified', reason: diagnosticError(error) }))
       .then(result => {
         const why = result.evidence ? ` evidence=${result.evidence.kind}:${result.evidence.detail}` : '';
         console.log(`[group-held-recheck] effect=${short(effectId)} outcome=${result.outcome}${result.reason ? ` reason=${result.reason}` : ''}${why}`);
-        if (result.outcome === 'resent' || result.outcome === 'settled') return result;
+        if (result.outcome === 'resent' || result.outcome === 'settled') {
+          archiveHeldUpdatesForEffect(effectId, `held-group-recheck-${result.outcome}`);
+          return result;
+        }
         // 停机中不推：账上记着，重启后补推卡片。
         if (!isDraining()) scheduleOwnerOffer(effectId, owner, GROUP_NOTICE);
         return result;

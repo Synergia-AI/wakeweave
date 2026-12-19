@@ -25,21 +25,8 @@ function startEngineProcess({ createDaemon, workdir, shutdownDeadlineMs = 100_00
       if (error.code !== 'ENOENT') console.error(`[permissions] chmod 600 失败 ${privatePath}: ${diagnosticError(error)}`);
     }
   }
-  // 跟 bridge.js 完全同款的 .env / .env.openrouter / config.json 读取方式，
-  // 两边读的是同一份配置，不能各写一套容易读岔
-  const env = {};
-  try {
-    for (const line of fs.readFileSync(path.join(workdir, '.env'), 'utf8').split('\n')) {
-      const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
-      if (m) env[m[1]] = m[2];
-    }
-  } catch (_) { /* ignore */ }
-  try {
-    for (const line of fs.readFileSync(path.join(workdir, '.env.openrouter'), 'utf8').split('\n')) {
-      const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
-      if (m) env[m[1]] = m[2];
-    }
-  } catch (_) { /* 没有这个文件也不报错——只有 backendMode=openrouter 时才真的需要 */ }
+  // 与 bridge.js 共用同一份 .env 解析逻辑，支持引号、数字键名与 export 前缀。
+  const env = require('../../core/config/env-file.cjs').readEnvFiles(workdir, ['.env', '.env.openrouter']);
   const config = require('../../core/config/deployment-json.cjs').readDeploymentJson(path.join(workdir, 'config.json'));
 
   const lock = acquireInstanceLock(path.join(workdir, runtimeName('engineLockFile')), { isAlive: processAliveAtLock });

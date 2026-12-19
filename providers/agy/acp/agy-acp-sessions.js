@@ -35,6 +35,11 @@ class AgyAcpSessions {
 
   get(sessionId) { return this._sessions.get(sessionId); }
 
+  forget(sessionId) {
+    if (!sessionId) return false;
+    return this._sessions.delete(sessionId);
+  }
+
   detachAll() {
     for (const sess of this._sessions.values()) sess.attached = false;
   }

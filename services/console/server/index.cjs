@@ -79,7 +79,7 @@ function createDispatch({ auth, setup, preferences, routing, setTelegram, telegr
       ...(botLimits && { botLimitsEnabled: true }),
     }),
     'POST /setup/claim': ({ body, response, connection }) =>
-      auth.claim(body, response, connection.secure),
+      auth.claim(body, response, connection.secure, connection.address),
     'POST /auth/password': ({ body, session, response, connection }) =>
       auth.setPassword(body, session, response, connection.secure),
     'POST /auth/login': ({ body, response, connection }) =>
@@ -129,7 +129,7 @@ function createConsoleServer({
   const requestOrigin = createRequestOrigin({ trustedProxies, publicOrigin });
   const directory = privateDirectory(path.join(root, 'console'));
   const redactor = createRedactor();
-  const auth = createAuth({ directory, now, setupCode(code, event) {
+  const auth = createAuth({ directory, now, logError, setupCode(code, event) {
     redactor.remember(code);
     if (event) log(event === 'updated' ? '已更新控制台领取码。' : '已生成控制台领取码。');
   } });

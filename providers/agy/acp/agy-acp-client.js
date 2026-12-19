@@ -110,6 +110,7 @@ class AgyAcpClient extends EventEmitter {
   isAlive() { return this.#connection.isAlive(); }
   newSession(options) { return this.#sessions.newSession(options); }
   resumeSession(id, options) { return this.#sessions.resumeSession(id, options); }
+  forgetSession(id) { return this.#sessions.forget(id); }
   setModel(id, model) { return this.#sessions.setModel(id, model); }
   currentModelId(id) { return this.#sessions.currentModelId(id); }
   availableModelIds(id) { return this.#sessions.availableModelIds(id); }

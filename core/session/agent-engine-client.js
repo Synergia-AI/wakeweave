@@ -2,31 +2,14 @@
 'use strict';
 const { diagnosticError } = require('../contracts/diagnostic-error.cjs');
 const { runtimeName } = require('../contracts/runtime-identity.cjs');
-/*
- * 引擎-client —— bridge.js（daemon 模式）和终端入口共用的瘦客户端
-
- *
- * 客户端和进程内引擎使用同一接口（mode、isTripped、ask、resetConversation、initConversation、close）。
- * 两种模式可以互换，调用者不需要感知远程守护进程。
- *
- * 两种"连不上"要分开处理（这条是真实踩过的坑才想明白的，不是预先设计好的）：
- *   1. 从来没有成功连接过一次：daemon 可能压根没在跑，不能悄悄无限重试把这个
- *      事实瞒住——connectTimeoutMs 宽限期内可以快速重试几次（万一 daemon 刚好在
- *      启动），但超过宽限期还没成功，client.ready 必须明确 reject，把问题暴露
- * 给调用方（终端入口会打出清楚的错误退出，不会静默挂起）。
- *   2. 已经成功连接过至少一次，之后才断线：这属于正常的网络抖动/daemon 重启，
- *      简单重试循环（断线后等 reconnectDelayMs 重连），不设上限，
- *      重连后带 lastEventId 请求补发，断线期间发生的 event 不会无声丢失。
- */
+/* 引擎-client —— bridge.js（daemon 模式）和终端入口共用的瘦客户端（与进程内引擎同接口）。 */
 const net = require('node:net');
 const readline = require('node:readline');
 const { encodeFrame, decodeFrame, MAX_ENGINE_REQUEST_BYTES } = require('../contracts/engine-jsonl.cjs');
 const { normalizeRequestContext } = require('../turn/request-context.js');
 const { deployPath } = require('../config/deploy-root.js');
-
 const { validateParts } = require('../contracts/request-parts-contract.js');
 const { deserializeEngineError } = require('../contracts/engine-error-contract.js');
-
 const { unreceivedRanges } = require('./agent-replay-ranges.cjs');
 
 function createAgentEngineClient({
@@ -34,18 +17,16 @@ function createAgentEngineClient({
   source = 'telegram',
   connectTimeoutMs = 5000,
   reconnectDelayMs = 1000,
+  rpcTimeoutMs = 60_000,
   onEvent = () => {},     // 终端脚本用来旁观实时 event 流；bridge.js 目前不需要传
-  onNotify = () => {},    // 断路器跳闸等"引擎想直接说句话"的旧 notify 机制，daemon 模式下
-                          // 转发到这里——bridge.js 应该传 (text) => sendMessage(...)
-  onReconnect = () => {}, // 只在"已经成功连过一次、现在正在恢复"时触发，首次连接的重试不算
+  onNotify = () => {},    // 断路器跳闸等通知在 daemon 模式下转发到这里
+  onReconnect = () => {}, // 只在"已经成功连过一次、现在正在恢复"时触发（每个离线周期只触发一次）
   defaultRequestContext = null,
   deliveryCheckpoint = null,
   log = () => {},
 } = {}) {
-  // requestId 必须带进程级唯一前缀：bridge 与 terminal 是两个独立进程，各自从 1
-  // 自增，bridge 一重启序号就复位。两边同时有请求在途且序号撞上时，daemon 广播的
-  // 流式 chunk 会按 requestId 投进另一个客户端的 onChunk——终端会话的回复分段可能
-  // 被 bridge 当成某条 TG 请求的分段发进私聊。response 本身按 socket 路由不受影响。
+  // 两种"连不上"要分开处理：1. 从未连上过 → 超 connectTimeoutMs 后 reject 暴露问题；
+  // 2. 连上过再断 → 按 reconnectDelayMs 无限重连并按 lastEventId 补发。
   const requestIdPrefix = `${process.pid.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   let nextRequestSeq = 1;
   const pending = new Map();
@@ -60,6 +41,7 @@ function createAgentEngineClient({
   let socket = null;
   let rl = null;
   let everConnected = false;
+  let reconnectNotified = false;
   const firstConnectDeadline = Date.now() + connectTimeoutMs;
 
   let currentReady;
@@ -93,7 +75,7 @@ function createAgentEngineClient({
   const firstConnectTimer = setTimeout(expireFirstConnect, Math.max(0, firstConnectDeadline - Date.now()));
 
   function failAllPending(reason) {
-    for (const [, p] of pending) { clearTimeout(p.disconnectTimer); p.reject(new Error(reason)); }
+    for (const [, p] of pending) { clearTimeout(p.disconnectTimer); clearTimeout(p.rpcTimer); p.reject(new Error(reason)); }
     pending.clear();
   }
 
@@ -189,6 +171,7 @@ function createAgentEngineClient({
           }
           everConnected = true;
           connected = true;
+          reconnectNotified = false;
           clearTimeout(firstConnectTimer);
           currentResolve();
           for (const [requestId, p] of pending) {
@@ -218,6 +201,7 @@ function createAgentEngineClient({
         if (!p) return;
         pending.delete(msg.requestId);
         clearTimeout(p.disconnectTimer);
+        clearTimeout(p.rpcTimer);
         if (p.recoverable && !p.deferAck) socket.write(encodeFrame({ type: 'ack_ask', requestId: msg.requestId, context: p.context }));
         if (msg.ok || p.preserveResponse) { p.resolve(msg); return; }
         const error = deserializeEngineError(msg);
@@ -262,6 +246,7 @@ function createAgentEngineClient({
       for (const [requestId, p] of pending) {
         if (!p.recoverable) {
           pending.delete(requestId);
+          clearTimeout(p.rpcTimer);
           p.reject(new Error('daemon 连接已断开'));
           continue;
         }
@@ -285,7 +270,7 @@ function createAgentEngineClient({
       if (readySettled) newReadyPromise();
       setTimeout(() => {
         if (closed) return;
-        onReconnect();
+        if (!reconnectNotified) { reconnectNotified = true; onReconnect(); }
         attemptConnect(true);
       }, reconnectDelayMs);
     });
@@ -302,6 +287,7 @@ function createAgentEngineClient({
     const requestId = `${requestIdPrefix}-${nextRequestSeq++}`;
     const promise = currentReady.then(() => new Promise((resolve, reject) => {
       if (closed) { reject(new Error('client 已关闭')); return; }
+      if (!connected || !socket || socket.destroyed) { reject(new Error('daemon 连接已断开')); return; }
       let line;
       try {
         line = encodeFrame({ type: 'request', requestId, op, source, ...(op === 'ask' ? { recoverable: true } : {}), ...extra });
@@ -313,8 +299,20 @@ function createAgentEngineClient({
         onRequestStart?.(requestId, extra.context || null);
       }
       catch (error) { reject(error); return; }
-      pending.set(requestId, { resolve, reject, preserveResponse, recoverable: op === 'ask', context: extra.context || null, disconnectTimer: null, deferAck: Boolean(onRequestStart) });
-      socket.write(line);
+      const longAdminOps = new Set(['begin_agy_enrollment', 'read_agy_enrollment', 'submit_agy_enrollment_code', 'cancel_agy_enrollment', 'set_agy_account', 'refresh_agy_usage']);
+      const entry = { resolve, reject, preserveResponse, recoverable: op === 'ask', context: extra.context || null,
+        disconnectTimer: null, rpcTimer: null, deferAck: Boolean(onRequestStart) };
+      if (op !== 'ask' && !longAdminOps.has(op) && Number(rpcTimeoutMs) > 0) {
+        entry.rpcTimer = setTimeout(() => {
+          if (!pending.delete(requestId)) return;
+          reject(Object.assign(new Error(`daemon RPC 超时 (${op}, ${rpcTimeoutMs}ms)`), { code: 'ENGINE_RPC_TIMEOUT' }));
+        }, Number(rpcTimeoutMs));
+        entry.rpcTimer.unref?.();
+      }
+      pending.set(requestId, entry);
+      try { socket.write(line); } catch (error) {
+        clearTimeout(entry.rpcTimer); pending.delete(requestId); reject(error);
+      }
     }));
     return { requestId, promise };
   }

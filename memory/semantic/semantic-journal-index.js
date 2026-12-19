@@ -118,15 +118,15 @@ class SemanticJournalIndex {
   }
 
   // 已有新鲜缓存就直接用（不多读一遍）；没有就流式逐行读，
-  // 只留 wantedIds 里的最新版本（不给就全留），读完不进 _journalIndexes。
+  // 只留 wantedIds/predicate 命中的最新版本（不给就全留），读完不进 _journalIndexes。
   // 撕裂检测与 _journalIndex 相同：读前读后 stat 不一致就重读，三次仍变就拒绝。
-  latestUncached(filePath, idField, wantedIds = null) {
-    const keep = (id) => !wantedIds || wantedIds.has(id);
+  latestUncached(filePath, idField, wantedIds = null, predicate = null) {
+    const keep = (id, entry) => (!wantedIds || wantedIds.has(id)) && (!predicate || predicate(entry));
     const cached = this._journalIndexes.get(filePath);
     if (cached && cached.idField === idField
       && sameFileStat(cached.signature, fileStatSignature(filePath))) {
       const latest = new Map();
-      for (const [id, entry] of cached.latest) if (keep(id)) latest.set(id, entry);
+      for (const [id, entry] of cached.latest) if (keep(id, entry)) latest.set(id, entry);
       return { latest };
     }
     for (let attempt = 1; attempt <= 3; attempt += 1) {
@@ -134,7 +134,9 @@ class SemanticJournalIndex {
       const latest = new Map();
       visitJsonl(filePath, (entry) => {
         const id = String(entry?.[idField] || '');
-        if (id && keep(id)) latest.set(id, entry);
+        if (!id) return;
+        if (keep(id, entry)) latest.set(id, entry);
+        else if (predicate && latest.has(id)) latest.delete(id);
       });
       const after = fileStatSignature(filePath);
       if (!sameFileStat(before, after)) continue;
@@ -166,6 +168,9 @@ class SemanticJournalIndex {
       const after = fileStatSignature(filePath);
       if (!sameFileStat(before, after)) continue;
       this._projectionIdsCache = { ids: new Set(locations.keys()), locations, signature: after };
+      if (typeof this.testHooks?.onProjectionLocationsScan === 'function') {
+        this.testHooks.onProjectionLocationsScan({ filePath, bytes: after.size, records: locations.size });
+      }
       return this._projectionIdsCache;
     }
     const error = new Error('projections.jsonl 在读取期间持续变化');
@@ -232,12 +237,25 @@ class SemanticJournalIndex {
     const index = this.projectionIds();
     const before = index.signature;
     const plannedIds = new Set();
+    const appendedLocations = [];
+    let cursorOffset = Number(before?.size || 0);
     let bytesWritten = 0;
     for (const record of records) {
       const id = String(record.projectionId);
       if (index.ids.has(id) || plannedIds.has(id)) continue;
-      bytesWritten += appendFsynced(this.projectionPath, record);
+      const recordBytes = Buffer.byteLength(JSON.stringify(record), 'utf8');
+      const written = appendFsynced(this.projectionPath, record);
+      // appendFsynced 若遇无换行残尾会在前补 '\x1e\n'，末位总有一个 '\n'；据此精确算出本行字节区间。
+      const lineOffset = cursorOffset + written - recordBytes - 1;
+      cursorOffset += written;
+      bytesWritten += written;
       plannedIds.add(id);
+      appendedLocations.push([id, {
+        offset: lineOffset,
+        length: recordBytes,
+        projectionType: String(record.projectionType || ''),
+        periodKey: String(record.period?.key || ''),
+      }]);
     }
     if (!plannedIds.size) return 0;
     const after = fileStatSignature(this.projectionPath);
@@ -250,10 +268,10 @@ class SemanticJournalIndex {
       this._projectionIdsCache = null;
       this.projectionIds();
     } else {
-      // Appended ids have no cached byte range yet. The next point lookup
-      // rebuilds offsets once; duplicate checks can still use the id set.
-      plannedIds.forEach((id) => index.ids.add(id));
-      index.locations = null;
+      for (const [id, location] of appendedLocations) {
+        index.ids.add(id);
+        if (index.locations) index.locations.set(id, location);
+      }
       index.signature = after;
     }
     return plannedIds.size;

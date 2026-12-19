@@ -21,6 +21,27 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const PROTOCOL_VERSION = '2025-06-18';
+const MAX_STDOUT_BUFFER_BYTES = 16 * 1024 * 1024;
+const MAX_AUTHORIZED_ENTRIES = 2000;
+const SAFE_CHILD_ENV_KEYS = new Set(['PATH', 'HOME', 'USER', 'LOGNAME', 'LANG', 'TZ', 'TMPDIR', 'TERM', 'NODE_ENV', 'SHELL']);
+
+function safeChildEnv(extra = {}) {
+  const out = {};
+  for (const [key, val] of Object.entries(process.env)) {
+    if (val === undefined) continue;
+    if (SAFE_CHILD_ENV_KEYS.has(key) || key.startsWith('LC_') || key.startsWith('XDG_')) out[key] = val;
+  }
+  return { ...out, ...extra };
+}
+
+function addBounded(set, value) {
+  if (set.has(value)) return;
+  if (set.size >= MAX_AUTHORIZED_ENTRIES) {
+    const oldest = set.values().next().value;
+    if (oldest !== undefined) set.delete(oldest);
+  }
+  set.add(value);
+}
 
 // Baoer 的 cwd/scope 是搜索缺省值，不是路径访问控制：显式 path/paths 可以
 // 指向 cwd 外。对存在的文件解析 realpath；不存在的尾段从最深现存祖先解析，
@@ -88,7 +109,7 @@ class BaoerSearchClient {
     // Baoer 的游标绑定当前子进程保留的快照。进程一换，旧游标不可续取。
     this.authorizedCursors.clear(); this.authorizedOperations.clear();
     const child = spawn(this.command, ['--stdio'], {
-      env: { ...process.env, BAOER_SIGNAL_GREP_MCP_CWD: this.root, SIFT_LIGHT_MCP_CWD: this.root },
+      env: safeChildEnv({ BAOER_SIGNAL_GREP_MCP_CWD: this.root, SIFT_LIGHT_MCP_CWD: this.root }),
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     child.stdout.on('data', (chunk) => this._onData(chunk));
@@ -134,6 +155,20 @@ class BaoerSearchClient {
 
   _onData(chunk) {
     this.buffer += String(chunk);
+    if (Buffer.byteLength(this.buffer, 'utf8') > MAX_STDOUT_BUFFER_BYTES) {
+      const child = this.child;
+      this.buffer = '';
+      if (child) {
+        for (const [, entry] of this.pending) entry.reject(new Error('搜索组件输出超过上限，已断开'));
+        this.pending.clear();
+        this.child = null;
+        this.initialized = null;
+        this.authorizedCursors.clear();
+        this.authorizedOperations.clear();
+        try { child.kill(); } catch (_) {}
+      }
+      return;
+    }
     let index;
     while ((index = this.buffer.indexOf('\n')) >= 0) {
       const line = this.buffer.slice(0, index).trim();
@@ -249,17 +284,17 @@ class BaoerSearchClient {
         // 返回页里既有自然语言 cursor 提示，也有 Next request JSON；仅接受
         // 本客户端安全搜索真实返回过的游标，阻止外部/伪造快照绕过 path 校验。
         for (const match of text.matchAll(/\b([A-Za-z0-9_-]+\.(?:summary|matches|inspect)\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\b/g)) {
-          this.authorizedCursors.add(match[1]);
+          addBounded(this.authorizedCursors, match[1]);
         }
         // Semantic evidence cursors must also originate from this process.
         for (const match of text.matchAll(/(?:cursor="|"cursor"\s*:\s*")([A-Za-z0-9_-]+\.analysis\.[A-Za-z0-9_-]+)"/g)) {
-          this.authorizedCursors.add(match[1]);
+          addBounded(this.authorizedCursors, match[1]);
         }
         for (const match of text.matchAll(/"sourceCursor"\s*:\s*"([A-Za-z0-9_.-]+)"/g)) {
-          this.authorizedCursors.add(match[1]);
+          addBounded(this.authorizedCursors, match[1]);
         }
         for (const match of text.matchAll(/"operationId"\s*:\s*"([A-Za-z0-9_-]+)"/g)) {
-          this.authorizedOperations.add(match[1]);
+          addBounded(this.authorizedOperations, match[1]);
         }
 
       }

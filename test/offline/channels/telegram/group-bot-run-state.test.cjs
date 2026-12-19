@@ -52,7 +52,7 @@ test('群路由、开场回执和表情共用一份计数，群关闭时不占�
   groupBotRuns.set('-8', 8);
   groupBotRuns.resetHeartbeatBotRun(chat, 8);
   assert.equal(groupBotRuns.get('-8'), 8);
-  assert.deepEqual(wakes, [chat, chat]);
+  assert.deepEqual(wakes, [chat, chat, chat]);
   assert.deepEqual(admitted, [1, 3, 4, 5]);
   assert.deepEqual(logs, [
     '[reaction] owner 表情放行 chat=-7 emoji=♥ 连发计数 2 → 0',

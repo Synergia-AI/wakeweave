@@ -36,12 +36,21 @@ function createCoordMigrationStore({ client, receiptDir, now = Date.now, leaseMs
         || record.detail.messageId <= 0) throw new Error('迁群回执损坏，需人工核对');
     return record;
   }
+  const maxDeliveredRetries = 60;
+  const settleRetries = new Map();
   async function settle({ pair, token, detail }, log) {
+    const count = (settleRetries.get(pair) || 0) + 1;
+    if (count > maxDeliveredRetries) {
+      log?.(`[migration] ${pair} 补写回执超过 ${maxDeliveredRetries} 次，转人工核对`);
+      return { pair, status: 'manual' };
+    }
+    settleRetries.set(pair, count);
     try {
       const result = await client.migrationDelivered(pair, token, detail);
       if (result.status !== 'delivered') throw new Error('迁群回执未确认');
       if (receiptDir) fs.rmSync(fileOf(pair), { force: true });
       local.delete(pair);
+      settleRetries.delete(pair);
       return { pair, status: 'delivered', row: result.row };
     } catch (error) {
       log?.('[migration] 迁群已发送，等待补写回执');
@@ -65,7 +74,7 @@ function createCoordMigrationStore({ client, receiptDir, now = Date.now, leaseMs
       if (claim.status !== 'claimed') return { pair, status: claim.status, nextAttemptAt: claim.nextAttemptAt, holder: claim.holder };
       if (claim.intentRecorded !== true) return { pair, status: 'manual' };
       const { token, row } = claim;
-      const text = `⚠️ 群迁移：「${row.title || '（无标题）'}」从 ${row.from} 变成 ${row.to}（${row.source || '?'}）。白名单不会自动改，请确认后运行 scripts/migrate-group-id.mjs。`;
+      const text = `⚠️ 群迁移：「${row.title || '（无标题）'}」从 ${row.from} 变成 ${row.to}（${row.source || '?'}）。白名单不会自动改，请确认后手动更新群配置。`;
       let message;
       try {
         if (isDraining()) throw Object.assign(new Error('正在停机'), { notSent: true });

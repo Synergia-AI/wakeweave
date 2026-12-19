@@ -23,8 +23,8 @@ function reduceExperience(mind, actions, turnId, now) {
     // 反哺要和消息冲击共用每小时上限，因此计算时带上冲击账。
     ...(mind.impulse ? { impulse: structuredClone(mind.impulse) } : {}) };
   for (const change of actions.stateDelta) {
-    // 只有确认释放才降低炽欲。描述适应或习惯的自评不起释放作用，负向
-    // 炽欲自评一律不落账；真正的回落只走 release（已射出的回复）。
+    // 只有确认释放才降低驱动力。描述适应或习惯的自评不起释放作用，负向
+    // 驱动力自评一律不落账；真正的回落只走 release（已发出的回复）。
     if (change.drive === 'libido' && change.delta < 0) continue;
     // 依归的主要增量来自每次唤醒和回话的自评，
     // +0.05。往上的自评和消息冲击、念头反哺共用同一个每小时上限，往下照常。

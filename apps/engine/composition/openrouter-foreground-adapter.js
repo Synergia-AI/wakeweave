@@ -18,6 +18,7 @@ const {
 // individual owners and never receives the bridge client itself.
 
 function loadForegroundPersona(personaPath, log) {
+  if (!personaPath) return '';
   try {
     return fs.readFileSync(personaPath, 'utf8');
   } catch (error) {

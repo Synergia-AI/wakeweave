@@ -32,6 +32,7 @@ const DEFAULTS = Object.freeze({
   firstLineTimeoutMs: 5 * 1000,
   idleTimeoutMs: 10 * 60 * 1000,
   maxLineBytes: 4 * 1024 * 1024,
+  maxInFlightPerSocket: 4,
 });
 
 const ENV = Object.freeze({
@@ -65,6 +66,7 @@ class AgyToolBridge {
     firstLineTimeoutMs = DEFAULTS.firstLineTimeoutMs,
     idleTimeoutMs = DEFAULTS.idleTimeoutMs,
     maxLineBytes = DEFAULTS.maxLineBytes,
+    maxInFlightPerSocket = DEFAULTS.maxInFlightPerSocket,
     serverName = runtimeName('agentKey'),
     log = null,
   } = {}) {
@@ -77,23 +79,41 @@ class AgyToolBridge {
     this.firstLineTimeoutMs = Math.max(50, Number(firstLineTimeoutMs) || DEFAULTS.firstLineTimeoutMs);
     this.idleTimeoutMs = Math.max(1000, Number(idleTimeoutMs) || DEFAULTS.idleTimeoutMs);
     this.maxLineBytes = Math.max(1024, Number(maxLineBytes) || DEFAULTS.maxLineBytes);
+    this.maxInFlightPerSocket = Math.max(1, Math.trunc(Number(maxInFlightPerSocket) || DEFAULTS.maxInFlightPerSocket));
     this.serverName = serverName;
     this.handler = handler;
     this.log = (message) => { try { (log || (() => {}))(`[agy-tools] ${message}`); } catch (_) { /* ignore */ } };
     this.server = null;
     this.startPromise = null;
+    this._closing = false;
     this.sockets = new Set();
     this.boundPort = null;
     this._token = crypto.randomBytes(32).toString('hex');
+    this._previousToken = null;
     this.stats = { connections: 0, authFailures: 0, calls: 0, timeouts: 0, rejectedFull: 0 };
   }
 
   get token() { return this._token; }
 
-  /** 换一个新令牌（每开一扇新窗调一次）。旧令牌立刻失效，已经连着的旧连接下一行就会被断开。 */
-  rotateToken() {
+  /** 换一个新令牌（每开一扇新窗调一次）。grace=true 时旧令牌宽限至 commit/rollback。 */
+  rotateToken({ grace = false } = {}) {
+    this._previousToken = grace ? this._token : null;
     this._token = crypto.randomBytes(32).toString('hex');
     return this._token;
+  }
+
+  commitTokenRotation() {
+    this._previousToken = null;
+  }
+
+  rollbackTokenRotation() {
+    if (!this._previousToken) return;
+    this._token = this._previousToken;
+    this._previousToken = null;
+  }
+
+  _tokenValid(token) {
+    return tokensEqual(token, this._token) || (this._previousToken !== null && tokensEqual(token, this._previousToken));
   }
 
   isListening() {
@@ -102,6 +122,7 @@ class AgyToolBridge {
 
   /** 起监听；已经起了就直接返回端口。 */
   async start() {
+    this._closing = false;
     if (this.isListening()) return { host: this.host, port: this.boundPort };
     if (this.startPromise) return this.startPromise;
     this.startPromise = new Promise((resolve, reject) => {
@@ -114,6 +135,11 @@ class AgyToolBridge {
       };
       const onListening = () => {
         server.removeListener('error', onError);
+        if (this._closing) {
+          try { server.close(); } catch (_) {}
+          reject(new Error('工具通道在启动期间已关闭'));
+          return;
+        }
         server.on('error', (error) => this.log(`监听出错：${diagnosticError(error)}`));
         server.unref(); // 不因为这个监听把引擎进程吊着不退
         this.server = server;
@@ -147,6 +173,9 @@ class AgyToolBridge {
 
   /** 关监听、断开所有连接。在途的工具不等（它们自己的结果由执行器按「结果不明」记账）。绝不抛。 */
   async close() {
+    this._closing = true;
+    const pendingStart = this.startPromise;
+    if (pendingStart) { try { await pendingStart; } catch (_) {} }
     const server = this.server;
     this.server = null;
     this.boundPort = null;
@@ -170,6 +199,7 @@ class AgyToolBridge {
     let buffer = Buffer.alloc(0);
     let authed = false;
     let closed = false;
+    let inFlight = 0;
     const kill = (why) => {
       if (closed) return;
       closed = true;
@@ -182,21 +212,40 @@ class AgyToolBridge {
     socket.on('close', () => clearTimeout(firstLineTimer));
     socket.on('data', (chunk) => {
       if (closed) return;
+      // 逐段检查 chunk 内任意单行或剩余尾段是否超过 maxLineBytes，防止 "a\n"+50MB 绕过前置保护。
+      let scanFrom = 0;
+      let prefixLen = buffer.length;
+      while (scanFrom <= chunk.length) {
+        const nl = chunk.indexOf(0x0a, scanFrom);
+        const segLen = (nl < 0 ? chunk.length - scanFrom : nl - scanFrom) + prefixLen;
+        if (segLen > this.maxLineBytes) { kill('一行太长'); return; }
+        if (nl < 0) break;
+        prefixLen = 0;
+        scanFrom = nl + 1;
+      }
       buffer = buffer.length ? Buffer.concat([buffer, chunk]) : chunk;
       let index;
       while ((index = buffer.indexOf(0x0a)) >= 0) {
+        if (index > this.maxLineBytes) { kill('一行太长'); return; }
         const line = buffer.subarray(0, index).toString('utf8').trim();
         buffer = buffer.subarray(index + 1);
         if (!line) continue;
         let message;
         try { message = JSON.parse(line); } catch (_) { kill('不是 JSON'); return; }
-        if (!message || typeof message !== 'object' || !tokensEqual(message.token, this._token)) {
+        if (!message || typeof message !== 'object' || !this._tokenValid(message.token)) {
           this.stats.authFailures += 1;
           kill('令牌不对');
           return;
         }
         if (!authed) { authed = true; clearTimeout(firstLineTimer); }
-        void this._serve(socket, message);
+        if (inFlight >= this.maxInFlightPerSocket) {
+          if (!socket.destroyed) {
+            try { socket.write(`${JSON.stringify({ v: 1, id: message.id ?? null, error: { message: '工具通道单连接并发已达上限' } })}\n`); } catch (_) {}
+          }
+          continue;
+        }
+        inFlight += 1;
+        void this._serve(socket, message).finally(() => { inFlight = Math.max(0, inFlight - 1); });
       }
       if (buffer.length > this.maxLineBytes) kill('一行太长');
     });

@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const { openDatabase, SCHEMA_VERSION } = require('./database.cjs');
 const { createFlowStore } = require('../group-flow.cjs');
 const { acknowledgementKey } = require('../group-flow-ack.cjs');
-const { fault } = require('./fault.cjs');
+const { fault, isAdminPrincipal, assertActorOwned, createWaiters } = require('./fault.cjs');
 
 const DEFAULT_LEASE_MS = 120000;
 
@@ -21,18 +21,14 @@ const isChat = (v) => /^-?[1-9]\d*$/.test(String(v ?? ''));
 
 const clampInt = (v, lo, hi, dflt) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.floor(n))) : dflt; };
 
-function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.now, log = () => {} } = {}) {
+const AUDIT_RETENTION_MS = 30 * 24 * 3600 * 1000;
+const AUDIT_MAX_ROWS = 50_000;
+
+function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.now, log = () => {}, controlIssuers = null } = {}) {
   const { db, sql } = openDatabase(dbFile);
-  const waiters = new Map(); // topic -> Set<fn>
-  const wake = (topic) => { const set = waiters.get(topic); if (!set) return; waiters.delete(topic); for (const fn of set) fn(); };
-  const waitFor = (topic, ms) => new Promise((resolve) => {
-    if (!(ms > 0)) return resolve(false);
-    const fn = () => { clearTimeout(timer); resolve(true); };
-    const timer = setTimeout(() => { waiters.get(topic)?.delete(fn); resolve(false); }, ms);
-    timer.unref?.();
-    if (!waiters.has(topic)) waiters.set(topic, new Set());
-    waiters.get(topic).add(fn);
-  });
+  const issuers = new Set(controlIssuers || ['admin', 'owner', 'operator', 'hub']);
+  const isAdmin = isAdminPrincipal;
+  const { wake, waitFor } = createWaiters();
 
   function tx(fn) {
     sql('BEGIN IMMEDIATE');
@@ -40,7 +36,19 @@ function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.
     catch (error) { try { sql('ROLLBACK'); } catch (_) {} throw error; }
   }
   const audit = db.prepare('INSERT INTO audit (at, principal, host, op, key, outcome) VALUES (?, ?, ?, ?, ?, ?)');
-  const record = (who, op, key, outcome) => { try { audit.run(now(), who.principal, who.host, op, key == null ? null : String(key), outcome); } catch (_) {} };
+  const pruneAuditByAge = db.prepare('DELETE FROM audit WHERE at < ?');
+  const pruneAuditByCount = db.prepare('DELETE FROM audit WHERE seq <= (SELECT seq FROM audit ORDER BY seq DESC LIMIT 1 OFFSET ?)');
+  let auditWrites = 0;
+  const record = (who, op, key, outcome) => {
+    try {
+      audit.run(now(), who?.principal || null, who?.host || null, op, key == null ? null : String(key), outcome);
+      auditWrites += 1;
+      if (auditWrites % 200 === 0) {
+        pruneAuditByAge.run(now() - AUDIT_RETENTION_MS);
+        pruneAuditByCount.run(AUDIT_MAX_ROWS);
+      }
+    } catch (_) {}
+  };
 
   // ---------- flow ----------
   const readFlowRow = db.prepare('SELECT json, revision, updated_at FROM flow_state WHERE id = 1');
@@ -112,6 +120,7 @@ function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.
 
   function ackClaim(key, body, who) {
     const actorId = String(body?.actorId || ''); if (!actorId) throw fault(400, 'FLOW_ACK_INVALID_ADAPTER');
+    assertActorOwned(actorId, who);
     const leaseMs = clampInt(body?.leaseMs, 1000, MAX_LEASE_MS, DEFAULT_LEASE_MS);
     return tx(() => {
       const row = getAck.get(key); if (!row) throw fault(404, 'FLOW_ACK_NOT_FOUND');
@@ -149,7 +158,7 @@ function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.
     try { return tx(() => {
       const row = getAck.get(key); if (!row) throw fault(404, 'FLOW_ACK_NOT_FOUND');
       requireToken(row, body?.token, who, 'flow.ack.renew', key);
-      if (row.lease_expires_at <= now()) { record(who, 'flow.ack.renew', key, 'expired'); throw fault(409, 'FENCED', 'lease already expired'); }
+      if (row.lease_expires_at <= now()) throw fault(409, 'FENCED', 'lease already expired', { auditOp: 'flow.ack.renew', auditKey: key });
       const job = rowToJob(row); saveAck(key, job, { ...leaseOf(row), leaseExpiresAt: now() + leaseMs });
       return { key, leaseExpiresAt: now() + leaseMs };
     }); } catch (error) { auditFenced(error, who); }
@@ -226,30 +235,40 @@ function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.
       return { status: 'granted', token, leaseExpiresAt: now() + leaseMs, waitBeforeSendMs: Math.max(0, row.last_sent_at + intervalMs - now()), serverNow: now(), lastSentAt: row.last_sent_at };
     });
   }
-  async function rateAcquire(chatId, body, who) {
+  async function rateAcquire(chatId, body, who, signal = null) {
     if (!isChat(chatId)) throw fault(400, 'INVALID_CHAT');
     const actorId = String(body?.actorId || ''); if (!actorId) throw fault(400, 'INVALID_ACTOR');
+    assertActorOwned(actorId, who);
     const intervalMs = clampInt(body?.intervalMs, 0, 3600000, 10000);
     const leaseMs = clampInt(body?.leaseMs, 1000, MAX_LEASE_MS, DEFAULT_LEASE_MS);
     const deadline = now() + clampInt(body?.waitMs, 0, MAX_LONG_POLL_MS, 0);
     const requestKey = typeof body?.requestId === 'string' && body.requestId
       ? JSON.stringify([who.principal, who.host, actorId, body.requestId]) : null;
     for (;;) {
+      if (signal?.aborted) return { status: 'aborted' };
       const result = rateTryAcquire(chatId, actorId, intervalMs, leaseMs, who, requestKey);
-      if (result.status === 'granted') return result;
+      if (result.status === 'granted') {
+        if (signal?.aborted) {
+          if (!requestKey) rateRelease(chatId, { token: result.token }, who);
+          return { status: 'aborted' };
+        }
+        return result;
+      }
       const remaining = deadline - now();
       if (remaining <= 0) return result;
-      await waitFor(`rate:${chatId}`, Math.min(remaining, result.retryAfterMs));
+      await waitFor(`rate:${chatId}`, Math.min(remaining, result.retryAfterMs), signal);
+      if (signal?.aborted) return { status: 'aborted' };
     }
   }
   function rateRenew(chatId, body, who) {
     const leaseMs = clampInt(body?.leaseMs, 1000, MAX_LEASE_MS, DEFAULT_LEASE_MS);
-    return tx(() => {
-      const row = getRate.get(chatId); if (!row || row.lease_token !== body?.token) { record(who, 'rate.renew', chatId, 'fenced'); throw fault(409, 'FENCED'); }
-      if (row.lease_expires_at <= now()) { record(who, 'rate.renew', chatId, 'expired'); throw fault(409, 'FENCED', 'lease already expired'); }
+    try { return tx(() => {
+      const row = getRate.get(chatId);
+      if (!row || row.lease_token !== body?.token) throw fault(409, 'FENCED', 'lease token is not the current holder', { auditOp: 'rate.renew', auditKey: chatId });
+      if (row.lease_expires_at <= now()) throw fault(409, 'FENCED', 'lease already expired', { auditOp: 'rate.renew', auditKey: chatId });
       upsertRate.run(chatId, row.last_sent_at, row.grants, row.lease_token, row.lease_actor, now() + leaseMs, now());
       return { leaseExpiresAt: now() + leaseMs };
-    });
+    }); } catch (error) { auditFenced(error, who); }
   }
   function rateSent(chatId, body, who) {
     return tx(() => {
@@ -295,6 +314,7 @@ function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.
   }
   function migrationClaim(pair, body, who) {
     const actorId = String(body?.actorId || ''); if (!actorId) throw fault(400, 'INVALID_ACTOR');
+    assertActorOwned(actorId, who);
     const leaseMs = clampInt(body?.leaseMs, 1000, MAX_LEASE_MS, DEFAULT_LEASE_MS);
     return tx(() => {
       const r = getMig.get(pair); if (!r) throw fault(404, 'MIGRATION_NOT_FOUND');
@@ -344,9 +364,9 @@ function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.
   }
   function migrationFail(pair, body, who) {
     // 通知发失败（如 429）：像今天的 persistRetryDeadline 一样把 nextAttemptAt 记下来（单调取大），释放租约让别人也能在期限后接手
-    return tx(() => {
+    try { return tx(() => {
       const r = getMig.get(pair); if (!r) throw fault(404, 'MIGRATION_NOT_FOUND');
-      if (!r.lease_token || r.lease_token !== body?.token) { record(who, 'migration.fail', pair, 'fenced'); throw fault(409, 'FENCED'); }
+      if (!r.lease_token || r.lease_token !== body?.token) throw fault(409, 'FENCED', 'lease token is not the current holder', { auditOp: 'migration.fail', auditKey: pair });
       const row = JSON.parse(r.row_json);
       row.retryProven = body?.retryProven === true && !row.lateDeliveries?.length;
       const status = row.retryProven ? 'pending' : 'manual';
@@ -358,7 +378,7 @@ function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.
       upsertMig.run(pair, r.from_chat, r.to_chat, JSON.stringify(row), status, null, null, null, r.created_at, now());
       record(who, 'migration.fail', pair, String(row.lastError || ''));
       return { pair, status, nextAttemptAt: row.nextAttemptAt || 0 };
-    });
+    }); } catch (error) { auditFenced(error, who); }
   }
   function migrationRelease(pair, body, who) {
     return tx(() => {
@@ -380,13 +400,18 @@ function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.
   const cmdRow = (r) => ({ seq: r.seq, target: r.target, kind: r.kind, idemKey: r.idem_key, payload: JSON.parse(r.payload), issuedBy: r.issued_by, createdAt: r.created_at,
     observedAt: r.observed_at, observedBy: r.observed_by, consumedAt: r.consumed_at, consumedBy: r.consumed_by, receipts: JSON.parse(r.receipts) });
   function controlIssue(target, body, who) {
+    if (who?.isolated && !isAdmin(who.principal) && !issuers.has(who.principal)) throw fault(403, 'FORBIDDEN');
     if (!/^[a-z][a-z0-9-]{0,31}$/.test(String(target || ''))) throw fault(400, 'INVALID_TARGET');
     const kind = String(body?.kind || ''); if (!/^[a-z][a-z0-9-]{0,31}$/.test(kind)) throw fault(400, 'INVALID_KIND');
     const idemKey = String(body?.idemKey || ''); if (!idemKey || idemKey.length > 200) throw fault(400, 'INVALID_IDEM_KEY');
     const payload = body?.payload === undefined ? {} : body.payload;
     const result = tx(() => {
       const existing = getCmdByIdem.get(idemKey);
-      if (existing) { record(who, 'control.issue', idemKey, 'duplicate'); return { created: false, command: cmdRow(existing) }; }
+      if (existing) {
+        if (existing.target !== target || existing.kind !== kind) throw fault(409, 'IDEM_CONFLICT');
+        record(who, 'control.issue', idemKey, 'duplicate');
+        return { created: false, command: cmdRow(existing) };
+      }
       const info = insertCmd.run(target, kind, idemKey, JSON.stringify(payload), who.principal || null, now());
       record(who, 'control.issue', idemKey, `created:${target}/${kind}`);
       return { created: true, command: cmdRow(getCmd.get(Number(info.lastInsertRowid))) };
@@ -394,20 +419,22 @@ function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.
     wake(`control:${target}`);
     return result;
   }
-  async function controlPoll(target, query) {
+  async function controlPoll(target, query, who = null, signal = null) {
+    if (who?.isolated && !isAdmin(who.principal) && who.principal !== target) throw fault(403, 'FORBIDDEN');
     const after = clampInt(query.get('after'), 0, Number.MAX_SAFE_INTEGER, 0);
     const limit = clampInt(query.get('limit'), 1, 200, 50);
     const deadline = now() + clampInt(query.get('waitMs'), 0, MAX_LONG_POLL_MS, 0);
     for (;;) {
       const rows = listCmds.all(target, after, limit).map(cmdRow);
-      if (rows.length || now() >= deadline) return { now: now(), commands: rows };
-      await waitFor(`control:${target}`, deadline - now());
+      if (rows.length || now() >= deadline || signal?.aborted) return { now: now(), commands: rows };
+      await waitFor(`control:${target}`, deadline - now(), signal);
     }
   }
   function controlReceipt(seq, body, who) {
     const stage = String(body?.stage || ''); if (!['observed', 'consumed', 'note'].includes(stage)) throw fault(400, 'INVALID_STAGE');
     const updated = tx(() => {
       const r = getCmd.get(Number(seq)); if (!r) throw fault(404, 'COMMAND_NOT_FOUND');
+      if (who?.isolated && !isAdmin(who.principal) && who.principal !== r.target) throw fault(403, 'FORBIDDEN');
       const receipts = JSON.parse(r.receipts);
       receipts.push({ stage, by: who.principal || null, host: who.host || null, at: now(), detail: body?.detail ?? null });
       const observedAt = r.observed_at ?? (stage === 'observed' || stage === 'consumed' ? now() : null);
@@ -421,15 +448,19 @@ function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.
     wake(`control-receipt:${updated.seq}`);
     return updated;
   }
-  function controlLatest(target, query) { const kind = query.get('kind') || null; const r = latestCmd.get(target, kind, kind); return { now: now(), command: r ? cmdRow(r) : null }; }
-  async function controlGet(seq, query) {
+  function controlLatest(target, query, who = null) {
+    if (who?.isolated && !isAdmin(who.principal) && !issuers.has(who.principal) && who.principal !== target) throw fault(403, 'FORBIDDEN');
+    const kind = query.get('kind') || null; const r = latestCmd.get(target, kind, kind); return { now: now(), command: r ? cmdRow(r) : null };
+  }
+  async function controlGet(seq, query, who = null, signal = null) {
     const wantStage = query.get('waitFor'); const deadline = now() + clampInt(query.get('waitMs'), 0, MAX_LONG_POLL_MS, 0);
     for (;;) {
       const r = getCmd.get(Number(seq)); if (!r) throw fault(404, 'COMMAND_NOT_FOUND');
+      if (who?.isolated && !isAdmin(who.principal) && !issuers.has(who.principal) && r.target !== who.principal) throw fault(403, 'FORBIDDEN');
       const c = cmdRow(r);
       const satisfied = !wantStage || (wantStage === 'observed' && c.observedAt) || (wantStage === 'consumed' && c.consumedAt);
-      if (satisfied || now() >= deadline) return c;
-      await waitFor(`control-receipt:${Number(seq)}`, deadline - now());
+      if (satisfied || now() >= deadline || signal?.aborted) return c;
+      await waitFor(`control-receipt:${Number(seq)}`, deadline - now(), signal);
     }
   }
 
@@ -440,16 +471,20 @@ function createCoordService({ dbFile, serviceName = 'project-coord', now = Date.
       liveRateLeases: db.prepare('SELECT COUNT(*) AS n FROM rate_limit WHERE lease_token IS NOT NULL AND lease_expires_at > ?').get(now()).n,
       unconsumedCommands: db.prepare('SELECT COUNT(*) AS n FROM control_command WHERE consumed_at IS NULL').get().n };
   }
-  async function flowWait(query) {
+  async function flowWait(query, signal = null) {
     const after = clampInt(query.get('after'), -1, Number.MAX_SAFE_INTEGER, -1);
     const deadline = now() + clampInt(query.get('waitMs'), 0, MAX_LONG_POLL_MS, 0);
     for (;;) {
       const snap = flowSnapshot();
-      if (snap.revision > after || now() >= deadline) return snap;
-      await waitFor('flow', deadline - now());
+      if (snap.revision > after || now() >= deadline || signal?.aborted) return snap;
+      await waitFor('flow', deadline - now(), signal);
     }
   }
-  function audits(query) { const limit = clampInt(query.get('limit'), 1, 500, 100); return { rows: db.prepare('SELECT * FROM audit ORDER BY seq DESC LIMIT ?').all(limit) }; }
+  function audits(query, who = null) {
+    if (who?.isolated && !isAdmin(who.principal)) throw fault(403, 'FORBIDDEN');
+    const limit = clampInt(query.get('limit'), 1, 500, 100);
+    return { rows: db.prepare('SELECT * FROM audit ORDER BY seq DESC LIMIT ?').all(limit) };
+  }
 
   return { db, health, flowSnapshot, flowWait, flowLimit, flowCommand, ackSetText, ackClaim, ackRenew, ackComplete, ackFail, ackGet, ackRecoverable,
     rateAcquire, rateRenew, rateSent, rateRelease, rateGet, migrationRecord, migrationClaim, migrationDelivered, migrationFail, migrationRelease, migrationList,

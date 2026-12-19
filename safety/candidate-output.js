@@ -233,16 +233,17 @@ function isOwnerDmGenericProviderTemplate(text) {
 // 和带错误标记的说明共用 provider-error-banner。纯说明触发重抽，混有正常正文时仍保留。
 // 认的是形状：以 prompt 为主语说没能提交/被拦，又点名谷歌政策、敏感词或那几条站方链接；而且剥掉引号里的字以后，
 // 每一句都是这类说明——夹着他自己一句话（中文正文、「I miss you」）就不算。
-const PROMPT_BLOCKED_SUBJECT = /\b(?:the|your|this) prompt (?:could not|couldn't|cannot|can't|was not able to|wasn't able to) be (?:submitted|processed|sent)\b|\b(?:the|your|this) prompt (?:was|has been|is|got) blocked\b/i;
-const PROMPT_BLOCKED_PROVIDER = /\bGoogle'?s?\b[^.\n]{0,80}\bpolic(?:y|ies)\b|\bProhibited Use polic(?:y|ies)\b|\bsensitive words?\b|(?:policies|aistudio|ai)\.google\.(?:com|dev)\b/i;
-const PROMPT_BLOCKED_SENTENCE = /\bprompt\b|\bsensitive words?\b|\bProhibited Use\b|\bpolic(?:y|ies)\b|\brephras|\bthis was an error\b|\bsend feedback\b|\btroubleshoot|\btry again\b|\bblocked\b|\bsafety (?:settings|filters?)\b/i;
+const PROMPT_BLOCKED_SUBJECT = /\b(?:the|your|this) prompt (?:could not|couldn't|cannot|can't|was not able to|wasn't able to) be (?:submitted|processed|sent)\b|\b(?:the|your|this) prompt (?:was|has been|is|got) blocked\b|\byour previous response was blocked by content safety filters\b/i;
+const PROMPT_BLOCKED_PROVIDER = /\bGoogle'?s?\b[^.\n]{0,80}\bpolic(?:y|ies)\b|\bProhibited Use polic(?:y|ies)\b|\bsensitive words?\b|(?:policies|aistudio|ai)\.google\.(?:com|dev)\b|\bcontent safety filters\b|\boutput retries exhausted\b/i;
+const PROMPT_BLOCKED_SENTENCE = /\bprompt\b|\bsensitive words?\b|\bProhibited Use\b|\bpolic(?:y|ies)\b|\brephras|\bthis was an error\b|\bsend feedback\b|\btroubleshoot|\btry again\b|\bblocked\b|\bsafety (?:settings|filters?|guidelines?)\b|\bplease provide a response\b|\bretries remaining\b|\bagent executor error\b|\boutput retries exhausted\b|\bgenerating and executing\b/i;
 function isPromptBlockedBanner(text) {
   const body = String(text || '')
     .replace(/“[^”]*”|"[^"\n]*"/gu, ' ')
     .replace(/\[([^\]\n]*)\]\((?:https?:\/\/)[^)\s]*\)/gu, '$1')
     .replace(/\(?https?:\/\/[^\s)]+\)?/gu, ' ')
+    .replace(/\u26A0\uFE0F?/gu, ' ')
     .trim();
-  if (!body || body.length > 1200 || /\p{Script=Han}/u.test(body)) return false;
+  if (!body || body.length > 12000 || /\p{Script=Han}/u.test(body)) return false;
   if (!PROMPT_BLOCKED_SUBJECT.test(body) || !PROMPT_BLOCKED_PROVIDER.test(text)) return false;
   const sentences = body.split(/(?<=[.!?])\s+|\n+/u).map((part) => part.trim()).filter((part) => /[A-Za-z]/.test(part));
   return sentences.length > 0 && sentences.every((part) => PROMPT_BLOCKED_SENTENCE.test(part));

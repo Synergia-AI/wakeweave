@@ -100,7 +100,7 @@ node --test --test-concurrency=1 test/offline/console/e2e-fixtures.test.cjs test
 
 请使用发行附件 **install.sh**。源码中的 `deploy/install/install.sh` 是未嵌入摘要的模板，`--dry-run` 成功只表示能打印计划。请先换掉示例标签和摘要，勿直接执行占位命令。
 
-先安装 Python 3.9 或更新版本。准备一台装有 Docker Engine 和 Compose v2 的 Linux 主机，或者启动 Mac 上的 Docker Desktop。下面的步骤安装最新发行版，脚本默认下载和它同一标签的源码包。 [发行版](https://github.com/synergia-ai/wakeweave/releases)
+先安装 Python 3.9 或更新版本与 OpenSSL（验证发行版分离签名需要 `openssl`）。准备一台装有 Docker Engine 和 Compose v2 的 Linux 主机，或者启动 Mac 上的 Docker Desktop。下面的步骤安装最新发行版，脚本默认下载和它同一标签的源码包。 [发行版](https://github.com/synergia-ai/wakeweave/releases)
 
 从 Telegram 的 BotFather 获取 bot token。用 Telegram Desktop 导出个人信息为 JSON，在本机查看 `result.json` 的 `personal_information.user_id`，详见[安装指南](docs/guide/install.md)。准备好模型站点地址和密钥。接入已有 bot 时，先停止旧轮询器并记下旧菜单。首次启动会处理 Telegram 仍保留的待收消息，提前发的消息也可能收到回复。保留原菜单只影响菜单同步。同步会覆盖默认、群聊和私聊范围的自定义命令菜单，完成向导前可选「保留原菜单，跳过同步」。
 
@@ -148,7 +148,7 @@ print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$ins
 )
 ```
 
-自定义源码包时设置 `WAKEWEAVE_RELEASE_URL` 和可信的 `RELEASE_SHA256`。使用 Git 源码时设置 `WAKEWEAVE_GIT_URL` 和可信的完整 `GIT_COMMIT`。两种来源都设置时，仅当源码包下载失败且未启用 `--verify-attestation` 才会改用 Git。摘要、来源证明或签名校验失败都会停止安装。
+自定义源码包时设置 `WAKEWEAVE_RELEASE_URL` 和可信的 `RELEASE_SHA256`（注意：官方已嵌入发布公钥的 `install.sh` 会强制验证对应官方签名，自改源码包请改用未嵌入公钥的模板或直接走 Git / `docker compose build`）。使用 Git 源码时设置 `WAKEWEAVE_GIT_URL` 和可信的完整 `GIT_COMMIT`。两种来源都设置时，仅当源码包下载失败且未启用 `--verify-attestation` 才会改用 Git。摘要、来源证明或签名校验失败都会停止安装。
 
 按下文的访问方式打开安装器打印的控制台地址。完成 Telegram、模型线路和人格向导后，在状态页确认引擎运行且 Telegram 已开始收信，再给你的 bot 发一条内容独特的新私聊，确认回复对应这条消息。如果尚未确认收信，约 30 秒后刷新状态页，仍未确认就查看最近的桥日志，无需重启。 [安装指南](docs/guide/install.md)
 

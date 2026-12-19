@@ -8,10 +8,11 @@ const { mergeToolCall } = require('./agy-acp-sessions.js');
 const { defuseGoalBlocks, stripGoalMarkers } = require('./agy-goal-guard.js');
 
 class AgyAcpTurns {
-  constructor({ turnTimeoutMs, cancelGraceMs, permissionTimeoutMs, permissionHandler, rpc, writable, assertReady, session, log }) {
+  constructor({ turnTimeoutMs, cancelGraceMs, permissionTimeoutMs, desyncEvictMs = 60_000, permissionHandler, rpc, writable, assertReady, session, log }) {
     this.turnTimeoutMs = turnTimeoutMs;
     this.cancelGraceMs = cancelGraceMs;
     this.permissionTimeoutMs = permissionTimeoutMs;
+    this.desyncEvictMs = Number.isFinite(Number(desyncEvictMs)) && Number(desyncEvictMs) >= 0 ? Number(desyncEvictMs) : 60_000;
     this.permissionHandler = permissionHandler;
     this.rpc = rpc;
     this._writable = writable;
@@ -22,9 +23,11 @@ class AgyAcpTurns {
   }
 
   get(sessionId) { return this._turns.get(sessionId); }
+  active(sessionId) { return this._turns.get(sessionId); }
 
   abortAll(makeError) {
     for (const turn of [...this._turns.values()]) {
+      if (turn.evictTimer) { clearTimeout(turn.evictTimer); turn.evictTimer = null; }
       try { turn.finish(makeError('session/prompt')); } catch (_) {}
     }
     this._turns.clear();
@@ -119,6 +122,7 @@ class AgyAcpTurns {
     const startedAt = Date.now();
     const stderrMark = this.rpc.stderrMark();
     const releaseSlot = () => {
+      if (turn.evictTimer) { clearTimeout(turn.evictTimer); turn.evictTimer = null; }
       if (this._turns.get(sessionId) === turn) this._turns.delete(sessionId);
     };
 
@@ -180,13 +184,29 @@ class AgyAcpTurns {
       }
       this._log(`prompt ${shortId(sessionId)} 送出 ${blocks.length} 块 ${inputChars} 字`);
 
+      const scheduleDesyncEvict = () => {
+        if (turn.evictScheduled) return;
+        turn.evictScheduled = true;
+        // 立刻释放已积攒的大文本/工具调用状态，保留短时防 steer 占位，超时后兜底清槽与 rpc._pending。
+        turn.text = '';
+        turn.toolCalls?.clear?.();
+        const evictTimer = setTimeout(() => {
+          turn.evictTimer = null;
+          this.rpc.drop(id);
+          releaseSlot();
+          if (sess) sess.desynced = true;
+        }, this.desyncEvictMs);
+        evictTimer.unref?.();
+        turn.evictTimer = evictTimer;
+      };
+
       const requestCancel = (why) => {
         if (turn.cancelRequested || turn.callerSettled) return;
         turn.cancelRequested = true;
         this._log(`prompt ${shortId(sessionId)} 发 session/cancel（${why}）`);
         this._sendCancel(sessionId);
         turn.timers.push(setTimeout(() => {
-          // 会话槽位不释放：agy 那边那一轮可能还在跑，再送一轮会变成 steer。等它迟到的收尾或进程退出再放。
+          scheduleDesyncEvict();
           finish(new AgyTimeoutError(`session/cancel 之后 ${this.cancelGraceMs}ms 还没收尾`, {
             code: 'AGY_CANCEL_TIMEOUT', raw: { stderr: this.rpc.stderrSince(stderrMark) },
           }));
@@ -201,6 +221,7 @@ class AgyAcpTurns {
           turn.cancelRequested = true;
           this._sendCancel(sessionId);
         }
+        scheduleDesyncEvict();
         finish(new AgyTimeoutError(`session/prompt 超过 ${this.turnTimeoutMs}ms`, {
           code: 'AGY_TURN_TIMEOUT', raw: { stderr: this.rpc.stderrSince(stderrMark) },
         }));

@@ -49,7 +49,7 @@ function createHeartbeatRoundExecutor({
       const text = prior && letterKey(prior.text).length > letterKey(publicText).length ? prior.text : publicText;
       return publication.prepare({ turnId: step.runId, source: 'heartbeat', chatRef: 'owner_dm',
         current: true, text, drive: 'attachment',
-        // 炽欲满溢连发：照平常私聊一段一条地发（heartbeat-burst.burstMessages）。
+        // 驱动力满溢连发：照平常私聊一段一条地发（heartbeat-burst.burstMessages）。
         ...(step.burst ? { messages: require('../burst/heartbeat-burst').burstMessages(text) } : {}),
         artifactRefs: prior?.artifactRefs || [] });
     }
@@ -68,7 +68,7 @@ function createHeartbeatRoundExecutor({
     const runtime = { ...step, sourceIds: new Set([step.runId]), deliveryRefs: new Set(), artifactRefs: new Set(),
       artifactManifests: new Map(), preparedIntents: new Map(), publicationConflicts: [], extraTools: [],
       autonomousTools: true, recordArtifactCompletion: settleArtifact, completedToolReceipts: new Set(),
-      // 炽欲满溢连发的这一拍：第几条、要不要射；格式检查和重写提示都读它。
+      // 驱动力满溢连发的这一拍：第几条、是否收尾；格式检查和重写提示都读它。
       burst: step.burst ?? null };
     const receipts = attachRoundReceiptJournal({ step, runtime, store, clock, redactAuthored, redactSensitiveText, settleTool });
     let requestTimes = 0;

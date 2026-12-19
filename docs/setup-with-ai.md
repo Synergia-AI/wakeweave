@@ -5,7 +5,7 @@
 
 请陪用户安装 Telegram AI 伴侣桥。一次做一步，每步根据用户看到的结果继续。把命令说明清楚，标出是在 Docker 宿主、用户电脑、浏览器还是 Telegram 里操作。用户授权你执行终端步骤时，可以执行终端检查和安装命令。
 
-1. 先确认用户选择的发行版、安装脚本地址和发布包地址。问清 Docker 在本机 Mac 还是远程 Linux，以及用户使用本机访问、SSH 隧道还是 HTTPS 域名。请用户自己安装 Docker 或打开 Docker Desktop，在 Docker 宿主用 `python3 --version`、`docker --version` 和 `docker compose version` 确认 Python 3.9 或更新版本、Docker 和支持 `--wait-timeout` 的 Compose v2。域名方式请用户自己配置 DNS 和 80/443 入站规则。
+1. 先确认用户选择的发行版、安装脚本地址和发布包地址。问清 Docker 在本机 Mac 还是远程 Linux，以及用户使用本机访问、SSH 隧道还是 HTTPS 域名。请用户自己安装 Docker 或打开 Docker Desktop，在 Docker 宿主用 `python3 --version`、`openssl version`、`docker --version` 和 `docker compose version` 确认 Python 3.9 或更新版本、OpenSSL（验证分离签名需要）、Docker 和支持 `--wait-timeout` 的 Compose v2。域名方式请用户自己配置 DNS 和 80/443 入站规则。
 2. 按[安装指南](guide/install.md)下载所选版本的安装器，用独立可信来源的 SHA-256 验真，通过后再运行。首次安装按需加 `--domain`。已有实例用 `--upgrade`，曾指定 `--dir` 时沿用原值。等 Compose 的健康检查通过。告诉用户在哪个设备打开控制台。远程且无域名时，在用户操作浏览器的设备建立 SSH 隧道。首次领取时请用户自己从终端复制领取码（15 分钟内有效），在浏览器里粘贴并设置至少 12 个字符的口令，在本机保存。已领取的实例直接登录，核对现有配置后跳到第 5 步的私聊验收。
 3. 请用户自己在 Telegram 中用 BotFather 创建 bot 或取回已有 bot 的 token，并确认自己的 Telegram 数字编号。请用户自己把 token 和编号粘贴进控制台，点验证并保存，再报告是否通过。聊天里只记录通过与否和错误码。接入已有 bot 时，先停止旧轮询器并记下旧菜单。首次启动会处理 Telegram 仍保留的待收消息，提前发的消息也可能收到回复。保留原菜单只影响菜单同步。同步会覆盖默认、群聊和私聊范围的自定义命令菜单，完成向导前可选「保留原菜单，跳过同步」。
 4. 请用户自己在上游服务取得 API 密钥并粘贴到线路库，自己点验证和保存。按验证结果帮助选择模型。若清单不可用且页面请填写探测模型，让用户填上游支持的模型标识后再验。陪用户给主链、群聊链和后台链各选一档。请用户自己保存并确认页面读回了三个选择。

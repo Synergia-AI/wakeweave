@@ -11,7 +11,7 @@ const { requirePersonaSection } = require('../../core/contracts/persona-pack.js'
 const fs = require('node:fs');
 
 const DRIVE_NAMES = Object.freeze({ attachment: '依归', curiosity: '探微', expression: '倾吐', duty: '恪守', roam: '巡弋',
-  craft: '筑构', libido: '炽欲', stress: '负压', fatigue: '倦意' });
+  craft: '筑构', libido: '驱动力', stress: '负压', fatigue: '倦意' });
 const MAX_BODY = 3500;
 
 const esc = text => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

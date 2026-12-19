@@ -30,6 +30,8 @@ test('公开安装器、Compose、包名和站点使用同一份发布参数', {
   assert.ok(installer.includes(`/${release.repositorySlug}\n`));
   assert.ok(installer.includes(`project=${release.composeProject}-$suffix`));
   assert.ok(installer.includes(release.releaseArchiveUrl));
+  assert.ok(installer.includes(`    release_signature_url='${release.releaseSignatureUrl || ''}'\n`));
+  assert.ok(installer.includes(`    release_signing_public_key='${String(release.releaseSigningPublicKey || '').trim()}'\n`));
   const issueConfig = read('.github/ISSUE_TEMPLATE/config.yml');
   assert.ok(issueConfig.includes(`url: ${release.repositories.agent}/security/advisories/new\n`));
   const compose = read('deploy/docker/compose.yaml');

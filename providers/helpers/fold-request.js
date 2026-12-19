@@ -10,6 +10,7 @@ async function requestFoldCandidate({
   provider, model, messages, maxTokens, reasoningEffort,
   withThinking = false, requestTimeoutMs, backgroundTimeoutMs,
 }) {
+  const hasStationExtraBody = Boolean(provider.extraBody && typeof provider.extraBody === 'object');
   const response = await observeProviderFetch(provider.url, backgroundFetchInit({
     method: 'POST',
     headers: { Authorization: `Bearer ${provider.apiKey}`, 'Content-Type': 'application/json', ...provider.extraHeaders },
@@ -18,7 +19,7 @@ async function requestFoldCandidate({
       messages,
       ...(maxTokens ? { max_tokens: maxTokens } : {}),
       ...(withThinking && provider.thinking ? { thinking: provider.thinking } : {}),
-      ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
+      ...(hasStationExtraBody ? provider.extraBody : (reasoningEffort ? { reasoning_effort: reasoningEffort } : {})),
     }),
     signal: AbortSignal.timeout(requestTimeoutMs),
   }, backgroundTimeoutMs));

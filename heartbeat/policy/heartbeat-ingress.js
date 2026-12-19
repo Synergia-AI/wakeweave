@@ -18,7 +18,7 @@ function heartbeatAddressed(message, botId = '', botUsername = '') {
     || (botUsername !== '' && text.includes('@' + botUsername.toLowerCase())) || mentionsAgent(text);
 }
 // 主人改一条旧消息照样算主人在活动（心跳先别醒），但不算又回了他一句：
-// 带上 edited，不标 addressed；关闹钟、结束追妻、让路都不认它。
+// 带上 edited，不标 addressed；关闹钟、结束持续跟进、让路都不认它。
 function ownerPayload(update, message, observedAt, botId, botUsername) {
   const edited = !update.message && Boolean(update.edited_message);
   return { updateId: update.update_id, senderId: String(message.from.id), senderIsBot: false,
@@ -71,12 +71,17 @@ function acceptHeartbeatOwnerUpdate({ update, ownerIds, inbox, store, clock = Da
   const message = update.message || update.edited_message;
   if (!message || message.from?.is_bot === true || !ownerIds.map(String).includes(String(message.from?.id))) return { recorded: false };
   if (!Number.isSafeInteger(update.update_id) || update.update_id < 0) throw new Error('heartbeat_ingress_update_id_invalid');
+  const alreadyMigrated = inbox.heartbeatActivityReady === true;
   initializeHeartbeatActivitySource({ inbox, store, onError });
   const payload = inbox.heartbeatActivities.get(update.update_id) ?? ownerPayload(update, message, clock(), botId, botUsername);
   const accepted = update.message ? inbox.receive(update, { heartbeatActivity: payload })
     : (inbox.recordHeartbeatActivity(payload), null);
-  try { stageHeartbeatOwnerUpdate({ update, ownerIds, store, clock: () => payload.observedAt, botId, botUsername, observation: payload }); }
-  catch (_) { try { onError('heartbeat_owner_projection_unavailable'); } catch (_) {} }
+  // 已完成迁移的原生收件箱（启动/进线时已 heartbeatActivityReady=true）不再加载和双写旧 .heartbeat-bridge，
+  // 避免把整份旧账本拖进 V8 堆常驻；仅在未迁移/当轮首次迁移过渡期保留兼容写入。
+  if (!alreadyMigrated) {
+    try { stageHeartbeatOwnerUpdate({ update, ownerIds, store, clock: () => payload.observedAt, botId, botUsername, observation: payload }); }
+    catch (_) { try { onError('heartbeat_owner_projection_unavailable'); } catch (_) {} }
+  }
   return { recorded: true, accepted, payload };
 }
 

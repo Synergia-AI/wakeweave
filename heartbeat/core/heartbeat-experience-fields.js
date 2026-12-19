@@ -15,9 +15,9 @@ function settleNames(value) {
   const list = typeof value === 'string' ? [value] : Array.isArray(value) ? value : [];
   return [...new Set(list.filter(name => typeof name === 'string' && name.trim()).map(name => name.trim()))];
 }
-// 自评的变化值可能被时段额度和炽欲的释放规则限制。向模型展示的是实际入账值，避免它用原始建议值推算。前台记感受工具沿用同一段口径。
+// 自评的变化值可能被时段额度和驱动力的释放规则限制。向模型展示的是实际入账值，避免它用原始建议值推算。前台记感受工具沿用同一段口径。
 const DELTA_GUIDE = 'stateDelta 的 delta 是你想让这一维动多少（−0.1 到 0.1）：往上的部分和消息冲击、念头反哺共用每小时上限'
-  + '（多数维 0.10，炽欲、负压 0.30），额度用完就只加一部分或不加；炽欲往下的不记，只有真射了才降。'
+  + '（多数维 0.10，驱动力、负压 0.30），额度用完就只加一部分或不加；驱动力负向自评不记，仅在确认释放后回落。'
   + '实际动了多少，看下一次 mind.drives 里的 level。';
 // 新版前台（私聊、群聊）看不到九维数字，最后那句改成指向心跳；心跳那拍照用 DELTA_GUIDE。
 const DELTA_SEEN_AT = '实际动了多少，看下一次 mind.drives 里的 level。';

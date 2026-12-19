@@ -15,7 +15,7 @@ const { reduceControllerRecord, initialControllerState,
   controllerState, findControllerRun } = require('./heartbeat-controller-projection');
 
 const controllerSnapshotVersion = 'controller-v2-clock-frame';
-// 炽欲连发那一拍从开写算起，写了这么久还没完、主人又说话了，就让主人先。
+// 驱动力连发那一拍从开写算起，写了这么久还没完、主人又说话了，就让主人先。
 const BURST_STUCK_YIELD_MS = 2 * 60 * 1000;
 
 class HeartbeatController {
@@ -201,7 +201,7 @@ class HeartbeatController {
     }
   }
   // 群里的回复、提及和正文点名角色均视作定向回应。
-  // 普通心跳和闹钟直接让路；炽欲连发保留原来的“写满两分钟”界线。
+  // 普通心跳和闹钟直接让路；驱动力连发保留原来的“写满两分钟”界线。
   ownerAddressedInGroup(activityEventId, at = this.clock()) {
     const active = this.state(state => state.activeRun);
     if (!active || active.yieldRequestedAt != null) return false;
@@ -303,7 +303,7 @@ class HeartbeatController {
       const now = this.clock();
       const guard = { ...this.queueState(), off: this.off(),
         lastOwnerActivityAt: state.lastOwnerActivityAt, activityAvailable };
-      // 炽欲满溢：定时时段之前先问一句要不要醒连发的下一拍；进得了门才问（避免记一堆进不去的时段）。
+      // 驱动力满溢：定时时段之前先问一句要不要醒连发的下一拍；进得了门才问（避免记一堆进不去的时段）。
       // 闹钟和持续跟进排在连发后面问（同一时刻只醒一拍）。
       if (manualId === null && (this.burst || this.alarm)) {
         // 活动源不可用时进门后第一道边界一定停下，这里用同一个判断，

@@ -90,12 +90,16 @@ function createTelegramPoller({
     await ensureAgentCommandMenu(tg).catch((error) => {
       console.error(`[commands] Telegram 命令菜单检查或修复失败，文字命令路由仍继续可用：${diagnosticError(error)}`);
     });
-    try {
-      const health = await coordWiring.client.health();
-      await groupFlow.refresh();
-      console.log(`跨机协调就绪 schema=${health.schema} host=${coordWiring.client.host} flowRevision=${health.flowRevision}`);
-    } catch (error) {
-      console.error(`跨机协调启动检查失败：${error.code || error.name}；/flow 写入、回执与受限群发送保持 fail-closed，/flow 读用最后已知缓存`);
+    if (coordWiring.mode === 'local') {
+      console.log(`[coord] 未配置跨机协调服务，已启用单机本地群流、限速与迁群模式 host=${coordWiring.client.host}`);
+    } else {
+      try {
+        const health = await coordWiring.client.health();
+        await groupFlow.refresh();
+        console.log(`跨机协调就绪 schema=${health.schema} host=${coordWiring.client.host} flowRevision=${health.flowRevision}`);
+      } catch (error) {
+        console.error(`跨机协调启动检查失败：${error.code || error.name}；/flow 写入、回执与受限群发送保持 fail-closed，/flow 读用最后已知缓存`);
+      }
     }
     if (isDraining()) return;
     groupFlow.start();

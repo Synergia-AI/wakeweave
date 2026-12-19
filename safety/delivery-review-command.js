@@ -51,7 +51,8 @@ function isDeliveryReviewRequest({ text, chatId, senderId, isPrivate, senderIsBo
 }
 
 function createDeliveryReviewCommand({ ownerIds, request, receipts, sendReply, sendPart, splitText,
-  normalizeText = String, check = () => null, clock = Date.now, sendButtons = null, clearButtons = async () => {} }) {
+  normalizeText = String, check = () => null, clock = Date.now, sendButtons = null, clearButtons = async () => {},
+  onEffectSettled = null }) {
   const owners = new Set(ownerIds.map(String));
   const store = receipts.store;
   const isDelivering = effectId => receipts.isDelivering(effectId);
@@ -119,6 +120,8 @@ function createDeliveryReviewCommand({ ownerIds, request, receipts, sendReply, s
       ...(confirmation ? { reason: 'owner_confirmed_received', confirmationMessageId: confirmation.messageId,
         ...(!effect.attemptId && effect.status === 'held_group_closed' ? { heldBeforeClaim: true } : {}) } : {}) });
     await report(effect, record);
+    try { onEffectSettled?.(effect.effectId, confirmation ? 'delivery-review-confirmed' : 'delivery-review-abandoned'); }
+    catch (_) {}
   }
   async function resendParts({ claim, effect, parts, rev }, selected, commandId, senderId, extra = {}) {
     const authorizationId = `operator:${commandId}:authorize`;
@@ -168,6 +171,10 @@ function createDeliveryReviewCommand({ ownerIds, request, receipts, sendReply, s
     }
     const results = receipts.operatorRecords('commandId', String(commandId)).filter(r => r.payload.action === 'result');
     await report(effect, results.findLast(r => r.payload.outcome === 'acked'));
+    if (partsFor(claim).every(p => p.status === 'acked' || p.manualOutcome === 'acked')) {
+      try { onEffectSettled?.(effect.effectId, extra.by === 'bridge' ? 'delivery-review-auto-resent' : 'delivery-review-resent'); }
+      catch (_) {}
+    }
     return results;
   }
   // 按钮可能被连点，两次回调会并发进来；同一时刻只处理一个，版本号再挡住重复补发。

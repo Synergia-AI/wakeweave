@@ -4,6 +4,14 @@ const { runtimeName } = require('../../core/contracts/runtime-identity.cjs');
 const { requireDeploySection } = require('../../core/contracts/deploy-profile.js');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{spawn}=require('node:child_process');
 const {client}=require('./rpc.cjs');
+const SAFE_ENV_KEYS = new Set(['PATH', 'HOME', 'USER', 'LOGNAME', 'LANG', 'TZ', 'TMPDIR', 'TERM', 'SSH_AUTH_SOCK', 'NODE_ENV']);
+function childEnv() {
+  const out = {};
+  for (const [k, v] of Object.entries(process.env)) {
+    if (v !== undefined && (SAFE_ENV_KEYS.has(k) || k.startsWith('LC_') || k.startsWith('XDG_'))) out[k] = v;
+  }
+  return out;
+}
 function open(author,portModule){
  const configFile=author===runtimeName('peerBKey')?path.join(os.homedir(),requireDeploySection('paths').drawingHomeRelative):requireDeploySection('paths').drawingBridgeConfig;
  if(!fs.existsSync(configFile))return null;
@@ -11,8 +19,9 @@ function open(author,portModule){
  let rpc,child;
  function connection(){
  if(rpc&&!rpc.closed)return rpc;
- child=cfg.ssh?spawn('/usr/bin/ssh',['-T','-o','BatchMode=yes','-o','ConnectTimeout=10','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=3',cfg.ssh,'/usr/bin/node',requireDeploySection('paths').drawingConnectScript,author],{stdio:['pipe','pipe','pipe']}):
-  spawn('/usr/bin/node',[requireDeploySection('paths').drawingConnectScript,author],{stdio:['pipe','pipe','pipe']});
+ const env=childEnv();
+ child=cfg.ssh?spawn('/usr/bin/ssh',['-T','-o','BatchMode=yes','-o','ConnectTimeout=10','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=3',cfg.ssh,'/usr/bin/node',requireDeploySection('paths').drawingConnectScript,author],{stdio:['pipe','pipe','pipe'],env}):
+  spawn('/usr/bin/node',[requireDeploySection('paths').drawingConnectScript,author],{stdio:['pipe','pipe','pipe'],env});
  // Child stderr is intentionally not replayed into the persona or ordinary bridge logs.
  child.stderr.resume();child.on('error',()=>child.stdout.destroy());
  rpc=client(child.stdout,child.stdin);return rpc;

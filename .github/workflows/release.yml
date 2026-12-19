@@ -53,13 +53,15 @@ jobs:
             exit 1
           fi
           for notes in docs/release-notes.en.md docs/release-notes.md; do
-            if ! head -n 3 "$notes" | grep -qF " $GITHUB_REF_NAME"; then
+            escaped_tag=$(printf '%s' "$GITHUB_REF_NAME" | sed 's/[.[\*^$()+?{|\\]/\\&/g')
+            if ! head -n 3 "$notes" | grep -Eq "(^|[[:space:]])${escaped_tag}([[:space:]]|$)"; then
               echo "$notes 的标题不是本次版本，终止发布。" >&2
               exit 1
             fi
             sed -e '/^<!--/d' -e '/^\[English\](/d' -e '/^\[中文\](/d' "$notes"
           done > "$RUNNER_TEMP/release-notes.md"
           assets="$RUNNER_TEMP/release-assets"
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+          # 以草稿创建 Release，待维护者离线上传 source.tar.gz.sig 并核验通过后再执行 gh release edit --draft=false 对外公开。
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
             --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/release-notes.md" \
             "$assets/install.sh" "$assets/source.tar.gz" "$assets/SHA256SUMS"

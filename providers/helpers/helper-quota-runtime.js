@@ -160,6 +160,7 @@ class HelperQuotaRuntime {
               },
               body: JSON.stringify({
                 model: candidate.model, messages: [{ role: 'user', content: 'Reply OK.' }], max_tokens: 128,
+                ...(candidate.provider.extraBody && typeof candidate.provider.extraBody === 'object' ? candidate.provider.extraBody : {}),
               }),
               signal: requestSignal(PROBE_TIMEOUT_MS, controller.signal),
             }, PROBE_TIMEOUT_MS)), controller.signal);

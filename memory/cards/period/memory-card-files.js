@@ -3,7 +3,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { createHash } = require('node:crypto');
+const { createHash, randomBytes } = require('node:crypto');
 const { normalizeMemoryPolicy } = require('../../../core/config/memory-policy.js');
 const { addDays, weekKeysForMonth } = require('../../../core/history/memory-time.js');
 const { describeGenerationRoutes, hasFallbackGenerationRoute } = require('./memory-card-generation-route.js');
@@ -91,7 +91,8 @@ function pidAlive(pid) {
     process.kill(pid, 0);
     return true;
   } catch (error) {
-    return error?.code !== 'ESRCH' && error?.code !== 'EPERM';
+    // EPERM 说明进程存活（跨属主），不能当死进程回收。
+    return error?.code !== 'ESRCH';
   }
 }
 
@@ -99,14 +100,34 @@ function releaseStaleLock(lockPath) {
   let stat;
   try { stat = fs.statSync(lockPath); } catch (_) { return; }
   let owner = null;
+  let unreadable = false;
   try {
     owner = JSON.parse(fs.readFileSync(path.join(lockPath, 'owner.json'), 'utf8'));
-  } catch (_) {}
+  } catch (_) { unreadable = true; }
   const ageMs = Date.now() - stat.mtimeMs;
-  if (ageMs < LOCK_STALE_MS) return;
-  if (ageMs < LOCK_HARD_EXPIRE_MS && pidAlive(Number(owner?.pid))) return;
-  try { fs.unlinkSync(path.join(lockPath, 'owner.json')); } catch (_) {}
-  try { fs.rmdirSync(lockPath); } catch (_) {}
+  const ownerPid = Number(owner?.pid || 0);
+  const deadOwner = ownerPid > 0 && ownerPid !== process.pid && !pidAlive(ownerPid);
+  const orphan = (unreadable || ownerPid <= 0) && ageMs >= 2000;
+  if (!deadOwner && !orphan && ageMs < LOCK_HARD_EXPIRE_MS) return;
+  const reclaimDir = `${lockPath}.reclaim`;
+  try {
+    fs.mkdirSync(reclaimDir, { mode: 0o700 });
+  } catch (error) {
+    if (error?.code === 'EEXIST') {
+      try { if (Date.now() - fs.statSync(reclaimDir).mtimeMs > 60_000) fs.rmdirSync(reclaimDir); } catch (_) {}
+    }
+    return;
+  }
+  try {
+    const cur = fs.statSync(lockPath);
+    if (cur.ino === stat.ino && cur.mtimeMs === stat.mtimeMs) {
+      try { fs.unlinkSync(path.join(lockPath, 'owner.json')); } catch (_) {}
+      try { fs.rmdirSync(lockPath); } catch (_) {}
+    }
+  } catch (_) {}
+  finally {
+    try { fs.rmdirSync(reclaimDir); } catch (_) {}
+  }
 }
 
 function waitSync(milliseconds) {
@@ -123,15 +144,21 @@ function withMemorySyncLock(
   const root = path.dirname(path.resolve(managedDirectory));
   fs.mkdirSync(root, { recursive: true, mode: 0o700 });
   const lockPath = path.join(root, policy.files.lockName);
+  const token = randomBytes(12).toString('hex');
   const deadline = Date.now() + timeoutMs;
   while (true) {
     try {
       fs.mkdirSync(lockPath, { mode: 0o700 });
-      fs.writeFileSync(
-        path.join(lockPath, 'owner.json'),
-        JSON.stringify({ pid: process.pid, createdAt: new Date().toISOString() }),
-        { mode: 0o600 },
-      );
+      try {
+        fs.writeFileSync(
+          path.join(lockPath, 'owner.json'),
+          JSON.stringify({ pid: process.pid, token, createdAt: new Date().toISOString() }),
+          { mode: 0o600 },
+        );
+      } catch (writeError) {
+        try { fs.rmdirSync(lockPath); } catch (_) {}
+        throw writeError;
+      }
       break;
     } catch (error) {
       if (error?.code !== 'EEXIST') throw error;
@@ -147,8 +174,13 @@ function withMemorySyncLock(
   try {
     return fn();
   } finally {
-    try { fs.unlinkSync(path.join(lockPath, 'owner.json')); } catch (_) {}
-    try { fs.rmdirSync(lockPath); } catch (_) {}
+    try {
+      const currentOwner = JSON.parse(fs.readFileSync(path.join(lockPath, 'owner.json'), 'utf8'));
+      if (currentOwner?.token === token) {
+        try { fs.unlinkSync(path.join(lockPath, 'owner.json')); } catch (_) {}
+        try { fs.rmdirSync(lockPath); } catch (_) {}
+      }
+    } catch (_) {}
   }
 }
 

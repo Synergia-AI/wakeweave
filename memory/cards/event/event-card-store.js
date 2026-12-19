@@ -35,15 +35,27 @@ const CARD_DIR = '事件卡';
 
 
 class EventCardStore {
-  constructor({ directory, now = () => Date.now(), log = () => {} } = {}) {
+  constructor({ directory, now = () => Date.now(), log = () => {}, revisionsCacheTtlMs = 60_000 } = {}) {
     if (!directory) throw new Error('EventCardStore 缺少 directory');
     this.directory = path.resolve(directory);
     this.indexFile = path.join(this.directory, INDEX_FILE);
     this.cardDir = path.join(this.directory, CARD_DIR);
     this.now = now;
     this.log = log;
+    this.revisionsCacheTtlMs = Number.isFinite(revisionsCacheTtlMs) && revisionsCacheTtlMs >= 0 ? revisionsCacheTtlMs : 60_000;
+    this._revisionsCacheTimer = null;
     fs.mkdirSync(this.cardDir, { recursive: true, mode: 0o700 });
     this.reconcileMaterializedCards();
+  }
+
+  _scheduleRevisionsCacheEvict() {
+    if (this._revisionsCacheTimer) clearTimeout(this._revisionsCacheTimer);
+    if (this.revisionsCacheTtlMs === 0) { this._revisionsCache = null; this._revisionsCacheTimer = null; return; }
+    this._revisionsCacheTimer = setTimeout(() => {
+      this._revisionsCache = null;
+      this._revisionsCacheTimer = null;
+    }, this.revisionsCacheTtlMs);
+    this._revisionsCacheTimer.unref?.();
   }
 
   _withIndexLock(action) {
@@ -94,7 +106,9 @@ class EventCardStore {
       this._revisionsCache = { key, records: readJsonl(this.indexFile) };
       this._reconcileRecords(this._revisionsCache.records);
     }
-    return this._revisionsCache.records.slice();
+    const records = this._revisionsCache.records.slice();
+    this._scheduleRevisionsCacheEvict();
+    return records;
   }
 
   reconcileMaterializedCards() {
@@ -104,7 +118,9 @@ class EventCardStore {
     if (this._revisionsCache?.key !== key) {
       this._revisionsCache = { key, records: readJsonl(this.indexFile) };
     }
-    return this._reconcileRecords(this._revisionsCache.records);
+    const repaired = this._reconcileRecords(this._revisionsCache.records);
+    this._scheduleRevisionsCacheEvict();
+    return repaired;
   }
 
   _reconcileRecords(records) {

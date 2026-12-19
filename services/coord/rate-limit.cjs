@@ -22,52 +22,73 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // acquire 已授出但响应超时或断开时，把 requestId 保留给同一调用方
 // 对同一个群的下一次发送，服务端认出是同一个请求就把那份租约还回来，不用干等它 120 秒过期。只用一次。
 const carriedRequestIds = new Map();
+const localActorLanes = new Map();
+
+async function withActorLane(key, fn) {
+  const prev = localActorLanes.get(key) || Promise.resolve();
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  const tail = prev.then(() => gate, () => gate);
+  localActorLanes.set(key, tail);
+  await prev.catch(() => {});
+  try { return await fn(); } finally {
+    release();
+    if (localActorLanes.get(key) === tail) localActorLanes.delete(key);
+  }
+}
 
 async function sendWithCoordRateLimit(chatId, send, options = {}) {
   const { client, actorId = `${options.principal || client?.principal || 'bridge'}:${process.pid}`, intervalMs = DEFAULT_INTERVAL_MS, leaseMs = DEFAULT_LEASE_MS,
     log = null, shouldSend = null, acquireTimeoutMs = 0, onUnavailable = 'local', localOptions = {} } = options;
   if (!client) throw new Error('sendWithCoordRateLimit needs a coord client');
   const id = String(chatId);
-  const fallback = async (error) => {
-    if (onUnavailable !== 'local') throw error;
-    if (log) log(`受限群 rate-limit：coord 不可达（协调操作失败），本次退回本机限速——两机各一份额度，属已知退化`);
-    const result = await sendWithLocalLimit(id, send, { intervalMs, log, shouldSend, ...localOptions });
-    return result && typeof result === 'object' ? Object.assign(result, { coordDegraded: true }) : result;
-  };
-  // 1) 拿租约（无限等，与本机版一致；acquireTimeoutMs>0 时封顶）
-  let grant;
-  const started = Date.now();
   const carryKey = JSON.stringify([id, actorId]);
-  const requestId = carriedRequestIds.get(carryKey) || require('node:crypto').randomUUID();
-  carriedRequestIds.delete(carryKey);
-  for (;;) {
-    let r;
-    try { r = await client.rateAcquire(id, { actorId, intervalMs, leaseMs, waitMs: POLL_WAIT_MS, requestId }); }
-    catch (error) { if (client.isUnavailable(error)) { carriedRequestIds.set(carryKey, requestId); return fallback(error); } throw error; }
-    if (r.status === 'granted') { grant = r; break; }
-    if (acquireTimeoutMs > 0 && Date.now() - started > acquireTimeoutMs) { const e = new Error('coord rate-limit acquire timeout'); e.code = 'RATE_ACQUIRE_TIMEOUT'; e.holder = r.holder; throw e; }
-    if (log) log(`受限群发送等锁 holder=${r.holder || '?'} retry_ms=${r.retryAfterMs}`);
-  }
-  const { token } = grant;
-  let leaseLost = false;
-  const heartbeat = setInterval(async () => {
-    try { await client.rateRenew(id, token, leaseMs); } catch (error) { if (!client.isUnavailable(error)) { leaseLost = true; if (log) log(`受限群 rate-limit lease 已被抢占`); } }
-  }, Math.max(1000, Math.floor(leaseMs / 3)));
-  heartbeat.unref?.();
-  try {
-    if (grant.waitBeforeSendMs > 0 && log) log(`受限群发送排队 wait_ms=${grant.waitBeforeSendMs}`);
-    if (grant.waitBeforeSendMs > 0) await sleep(grant.waitBeforeSendMs);
-    if (shouldSend && !shouldSend()) { if (log) log('受限群发送前复检取消旧回复'); return { skipped: true }; }
-    if (leaseLost && log) log('受限群 rate-limit：租约在等待期间失效，仍按本次已获批的时间点发送（记账会标 fenced）');
-    const result = await send();
-    try { const s = await client.rateSent(id, token); if (s.fenced && log) log('受限群 rate-limit：sent 记账时租约已不是自己的（fenced），服务端仍如实记了 last_sent_at'); }
-    catch (error) { if (log) log(`受限群 rate-limit 状态写入失败（消息已发送，不重试）: 协调操作失败`); }
-    return result;
-  } finally {
-    clearInterval(heartbeat);
-    try { const rel = await client.rateRelease(id, token); if (!rel.released && log) log('受限群 rate-limit lock lease 已失效，不删新主人的锁'); }
-    catch (error) { if (log) log(`受限群 rate-limit lock 清理失败: 协调操作失败`); }
-  }
+  return withActorLane(carryKey, async () => {
+    const fallback = async (error) => {
+      if (onUnavailable !== 'local') throw error;
+      if (log) log(`受限群 rate-limit：coord 不可达（协调操作失败），本次退回本机限速——两机各一份额度，属已知退化`);
+      const result = await sendWithLocalLimit(id, send, { intervalMs, log, shouldSend, ...localOptions });
+      return result && typeof result === 'object' ? Object.assign(result, { coordDegraded: true }) : result;
+    };
+    // 1) 拿租约（无限等，与本机版一致；acquireTimeoutMs>0 时封顶）
+    let grant;
+    const started = Date.now();
+    const requestId = carriedRequestIds.get(carryKey) || require('node:crypto').randomUUID();
+    carriedRequestIds.delete(carryKey);
+    for (;;) {
+      let r;
+      try { r = await client.rateAcquire(id, { actorId, intervalMs, leaseMs, waitMs: POLL_WAIT_MS, requestId }); }
+      catch (error) { if (client.isUnavailable(error)) { carriedRequestIds.set(carryKey, requestId); return fallback(error); } throw error; }
+      if (r.status === 'granted') { grant = r; break; }
+      if (acquireTimeoutMs > 0 && Date.now() - started > acquireTimeoutMs) { const e = new Error('coord rate-limit acquire timeout'); e.code = 'RATE_ACQUIRE_TIMEOUT'; e.holder = r.holder; throw e; }
+      if (log) log(`受限群发送等锁 holder=${r.holder || '?'} retry_ms=${r.retryAfterMs}`);
+    }
+    const { token } = grant;
+    let leaseLost = false;
+    let renewInFlight = false;
+    const heartbeat = setInterval(async () => {
+      if (renewInFlight) return;
+      renewInFlight = true;
+      try { await client.rateRenew(id, token, leaseMs); }
+      catch (error) { if (!client.isUnavailable(error)) { leaseLost = true; if (log) log(`受限群 rate-limit lease 已被抢占`); } }
+      finally { renewInFlight = false; }
+    }, Math.max(1000, Math.floor(leaseMs / 3)));
+    heartbeat.unref?.();
+    try {
+      if (grant.waitBeforeSendMs > 0 && log) log(`受限群发送排队 wait_ms=${grant.waitBeforeSendMs}`);
+      if (grant.waitBeforeSendMs > 0) await sleep(grant.waitBeforeSendMs);
+      if (shouldSend && !shouldSend()) { if (log) log('受限群发送前复检取消旧回复'); return { skipped: true }; }
+      if (leaseLost && log) log('受限群 rate-limit：租约在等待期间失效，仍按本次已获批的时间点发送（记账会标 fenced）');
+      const result = await send();
+      try { const s = await client.rateSent(id, token); if (s.fenced && log) log('受限群 rate-limit：sent 记账时租约已不是自己的（fenced），服务端仍如实记了 last_sent_at'); }
+      catch (error) { if (log) log(`受限群 rate-limit 状态写入失败（消息已发送，不重试）: 协调操作失败`); }
+      return result;
+    } finally {
+      clearInterval(heartbeat);
+      try { const rel = await client.rateRelease(id, token); if (!rel.released && log) log('受限群 rate-limit lock lease 已失效，不删新主人的锁'); }
+      catch (error) { if (log) log(`受限群 rate-limit lock 清理失败: 协调操作失败`); }
+    }
+  });
 }
 
 async function sendWithFamilyGroupRateLimit(chatId, send, options = {}) {
