@@ -56,6 +56,16 @@ function createOpenRouterBackend({ config, env, files, memoryRuntimeRole, memory
     // 折叠链与主链／群聊一样由配电室显式逐档编排。
     // 保留 fold-endpoint 这条独立凭证入口；普通站使用 providerRegistry。
     foldModelChain,
+    thoughtTranslateModelChain: Array.isArray(config.thoughtTranslateModelChain) ? config.thoughtTranslateModelChain : [],
+    thoughtTranslateEndpoint: (env.THOUGHT_TRANSLATE_URL && (env.THOUGHT_TRANSLATE_MODEL || config.thoughtTranslateEndpoint?.model)) ? {
+      url: `${env.THOUGHT_TRANSLATE_URL.replace(/\/$/, '')}/v1/chat/completions`,
+      apiKey: env.THOUGHT_TRANSLATE_API_KEY || config.thoughtTranslateEndpoint?.apiKey || '',
+      model: env.THOUGHT_TRANSLATE_MODEL || config.thoughtTranslateEndpoint.model,
+    } : (config.thoughtTranslateEndpoint?.url && config.thoughtTranslateEndpoint?.model ? {
+      url: String(config.thoughtTranslateEndpoint.url),
+      apiKey: env.THOUGHT_TRANSLATE_API_KEY || config.thoughtTranslateEndpoint.apiKey || '',
+      model: String(config.thoughtTranslateEndpoint.model),
+    } : null),
     helperQuotaFile: config.helperQuotaFile || process.env.HELPER_QUOTA_FILE || path.join(path.dirname(files.historyFile), 'helper-quota.sqlite3'),
     semanticVerifierChain,
     // 跨站渠道注册表：groupModel / 探活支持 "站名:模型名" 前缀，

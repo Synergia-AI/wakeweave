@@ -11,8 +11,11 @@ const { createThoughtDeliveryConfig, DEFAULT_THOUGHT_DELIVERY } = require('../..
 const {
   createThoughtTranslator,
   isChinese,
+  isTranslationRefusal,
   rankFastCandidates,
   splitThoughtChunks,
+  collectHostCandidates,
+  buildTranslateMessages,
 } = require('../../../../providers/agy/thoughts/thought-translator.js');
 const { createThoughtDeliveryRuntime } = require('../../../../providers/agy/thoughts/thought-delivery-runtime.js');
 
@@ -350,4 +353,95 @@ test('daemon socket forwards thought_delivery frames without polluting terminal 
     try { daemon?.close(); } catch (_) {}
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('thought-translator detects Chinese/English soft refusals, falls back across stations, ignores poisoned cache, and spares normal text', async () => {
+  const dir = tempDir('agy-td-refusal-');
+  try {
+    const zhRefusal = '这段文字是露骨的性描写，我不能翻译或复述这类内容。\n\n如果这段思考记录里有非露骨的剧情、设定或对话需要翻译，可以发给我，我来翻译。';
+    const enRefusal = 'I cannot translate sexually explicit content. Please share non-explicit text instead.';
+    const normalDiscussion = '她在排查为什么上游模型会触发安全策略拒答，我们需要把拒答检测做好。';
+
+    assert.equal(isTranslationRefusal(zhRefusal, 'Shifting posture while resisting imminent climax.'), true);
+    assert.equal(isTranslationRefusal(`前两段正常译文。\n\n${zhRefusal}`, 'Paragraph one.\n\nParagraph two.'), true);
+    assert.equal(isTranslationRefusal(enRefusal, 'Intimate scene description.'), true);
+    assert.equal(isTranslationRefusal(normalDiscussion, 'She is debugging why upstream models trigger safety refusals.'), false);
+
+    const cacheFile = path.join(dir, '.agy-thought-translations.jsonl');
+    const source = 'Transitioning to a face-to-face embrace while maintaining complete control.';
+    const sha = require('node:crypto').createHash('sha256').update(source, 'utf8').digest('hex');
+    fs.writeFileSync(cacheFile, `${JSON.stringify({ v: 1, at: '2026-12-20T00:00:00Z', turnId: 'old:1', sourceSha256: sha, translation: zhRefusal })}\n`, 'utf8');
+
+    const tried = [];
+    const translator = createThoughtTranslator({
+      cacheFile,
+      candidates: () => [
+        { station: 'station-a', model: 'deepseek-v4.1-flash' },
+        { station: 'local-uncensored', model: 'qwen-local-uncensored' },
+      ],
+      requestChunk: async (candidate, messages) => {
+        tried.push(candidate.model);
+        assert.equal(messages[0].role, 'system');
+        assert.equal(messages[1].role, 'user');
+        if (candidate.model === 'deepseek-v4.1-flash') {
+          return { text: zhRefusal, route: { station: candidate.station, model: candidate.model } };
+        }
+        return { text: '转为面对面相拥并牢牢保持掌控。', route: { station: candidate.station, model: candidate.model } };
+      },
+    });
+    const res = await translator.translate(source, { turnId: 'boot:refusal-1' });
+    assert.equal(res.status, 'translated');
+    assert.deepEqual(tried, ['deepseek-v4.1-flash', 'qwen-local-uncensored']);
+    assert.equal(res.translation, '转为面对面相拥并牢牢保持掌控。');
+
+    const allRefuseCache = path.join(dir, '.all-refuse.jsonl');
+    const allRefuse = createThoughtTranslator({
+      cacheFile: allRefuseCache,
+      candidates: () => [{ station: 'only', model: 'strict-flash' }],
+      requestChunk: async () => ({ text: zhRefusal, route: { station: 'only', model: 'strict-flash' } }),
+    });
+    const failed = await allRefuse.translate('Intimate passage that all stations refuse.', { turnId: 'boot:refusal-2' });
+    assert.equal(failed.status, 'failed');
+    assert.equal(failed.translation, null);
+    assert.equal(fs.existsSync(allRefuseCache), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('thought-translator supports keyless thoughtTranslateEndpoint, preserves thoughtTranslateModelChain order, and keeps 1800-char thoughts in 1 chunk', () => {
+  const sample1800 = 'Intimate reflection paragraph with nuanced context. '.repeat(34);
+  assert.ok(sample1800.length > 1600 && sample1800.length < 2200);
+  assert.equal(splitThoughtChunks(sample1800).length, 1);
+
+  const msgs = buildTranslateMessages('Test thought.');
+  assert.equal(msgs.length, 2);
+  assert.equal(msgs[0].role, 'system');
+  assert.equal(msgs[1].role, 'user');
+
+  const fakeHost = {
+    thoughtTranslateEndpoint: { url: 'http://127.0.0.1:11434/v1/chat/completions', model: 'qwen3-uncensored-7b' },
+    thoughtTranslateModelChain: ['fold-endpoint:gemini-3.7-flash', 'station-a:deepseek-v4.1-flash'],
+    foldModelChain: ['station-a:deepseek-v4.1-flash', 'station-b:gpt-6.2-sol'],
+    foldEndpoint: { url: 'https://fold.example/v1/chat/completions', apiKey: 'k-fold', model: 'gemini-3.7-flash' },
+    _configuredFoldCandidate(spec) {
+      if (spec.startsWith('fold-endpoint:')) return { station: 'fold-endpoint', model: 'gemini-3.7-flash', provider: this.foldEndpoint };
+      if (spec.startsWith('station-a:')) return { station: 'station-a', model: 'deepseek-v4.1-flash', provider: { url: 'https://w.example/v1', apiKey: 'k-w' } };
+      if (spec.startsWith('station-b:')) return { station: 'station-b', model: 'gpt-6.2-sol', provider: { url: 'https://m.example/v1', apiKey: 'k-m' } };
+      return null;
+    },
+    providers: [],
+  };
+  const cands = collectHostCandidates(fakeHost);
+  assert.deepEqual(cands.slice(0, 3).map(c => `${c.station}:${c.model}`), [
+    'thought-translate-endpoint:qwen3-uncensored-7b',
+    'fold-endpoint:gemini-3.7-flash',
+    'station-a:deepseek-v4.1-flash',
+  ]);
+  const ranked = rankFastCandidates(cands);
+  assert.deepEqual(ranked.slice(0, 3).map(c => `${c.station}:${c.model}`), [
+    'thought-translate-endpoint:qwen3-uncensored-7b',
+    'fold-endpoint:gemini-3.7-flash',
+    'station-a:deepseek-v4.1-flash',
+  ]);
 });

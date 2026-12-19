@@ -1,18 +1,18 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-# WakeWeave v0.1.3
+# WakeWeave v0.1.4
 
 [中文](release-notes.md)
 
-This fourth public release adds AGY thought-chain delivery to Telegram private collapsible bubbles, accelerated parallel translation with shared caching, and independent 3-lane delivery controls. WakeWeave is an open-source multi-backend AI agent framework with seamless backend switching and a built-in continuity memory system. It runs on your own machine and uses your own model stations.
+This fifth public release hardens AGY thought-chain translation against `HTTP 200` soft refusals and adds dedicated model chain and keyless local endpoint support for self-hosted uncensored translators. WakeWeave is an open-source multi-backend AI agent framework with seamless backend switching and a built-in continuity memory system. It runs on your own machine and uses your own model stations.
 
 One persona, one continuous history across private chats, groups and the terminal. Backends and sessions can change.
 
 ## What changed
 
-- Added AGY thought-chain Telegram DM collapsible bubbles (`<blockquote expandable>`, silent delivery) emitted only for adopted committed turns, with independent DM / heartbeat / group toggles (defaults: DM ON, heartbeat ON, group OFF) and owner DM command `/agent_thought` (matching deployment command prefix) plus `get_thought_delivery` / `set_thought_delivery` RPCs.
-- Accelerated Chinese translation with head-start pre-translation on first body chunk or tool pause, fast non-reasoning model preference (`temperature: 0`), 3-way parallel 1400-char chunk workers, and a redacted content-addressed shared cache (`.agy-thought-translations.jsonl`, `0600`).
-- Enforced strict delivery & formatting guards: sends translation and original together, splits oversized messages with all translation parts strictly before original parts while preserving UTF-16 surrogate pairs and HTML escaping, hard-blocks non-owner/group targets, and permits owner manual replies to carry quoted thoughts into turn context.
-- Retains all v0.1.2 runtime, security boundary, and installer hardening improvements.
+- Soft-refusal detection, station fallback, and cache hygiene: detects common Chinese/English translation refusals returned with `HTTP 200`, automatically falls back to the next candidate station, never persists refusal text into bubbles or `.agy-thought-translations.jsonl`, and ignores poisoned refusal cache lines on read.
+- Raised default chunk size to 2400 characters and separated `system` + `user` literal-translation framing to keep thought context cohesive and avoid isolated-paragraph false refusals.
+- Dedicated translator routing and keyless local model slot: supports optional order-preserving `thoughtTranslateModelChain` and keyless OpenAI-compatible `thoughtTranslateEndpoint` (`THOUGHT_TRANSLATE_URL` / `THOUGHT_TRANSLATE_MODEL`) for local Ollama/vLLM/llama.cpp models.
+- Retains all v0.1.3 AGY thought-chain collapsible bubble delivery and v0.1.2 runtime, security, and installer hardening improvements.
 
 ## Names and continuity
 

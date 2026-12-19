@@ -137,6 +137,17 @@ function readProviderTopology(opts) {
   settings.semanticVerifierChain = (Array.isArray(opts.semanticVerifierChain) ? opts.semanticVerifierChain : [])
     .map((spec) => String(spec || '').trim())
     .filter(Boolean);
+  // 思考链翻译独立链与本地/自建端点（可选，未配则回退 foldModelChain）。
+  settings.thoughtTranslateModelChain = (Array.isArray(opts.thoughtTranslateModelChain) ? opts.thoughtTranslateModelChain : [])
+    .map((spec) => String(spec || '').trim())
+    .filter(Boolean);
+  settings.thoughtTranslateEndpoint = opts.thoughtTranslateEndpoint?.url && opts.thoughtTranslateEndpoint?.model
+    ? {
+      url: String(opts.thoughtTranslateEndpoint.url),
+      apiKey: String(opts.thoughtTranslateEndpoint.apiKey || ''),
+      model: String(opts.thoughtTranslateEndpoint.model),
+    }
+    : null;
   // 折叠专用端点单独配置 url、apiKey 和 model。对话渠道无法产出正式摘要时，折叠仍可交给独立端点。
   settings.foldEndpoint = opts.foldEndpoint?.url && opts.foldEndpoint?.apiKey
     ? {

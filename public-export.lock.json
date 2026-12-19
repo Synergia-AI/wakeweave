@@ -64,8 +64,8 @@
     {
       "path": "CHANGELOG.md",
       "mode": "0644",
-      "size": 10318,
-      "sha256": "41e5530743b33c6d4ea37b250071f227d21492a0b76108a2f5c7478f756c3b73"
+      "size": 12169,
+      "sha256": "8bd4704a1d07295ce94bf87b3dd28def6ace70791e8b4f23276650fcd51b7be6"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -424,8 +424,8 @@
     {
       "path": "apps/engine/engine-openrouter-backend.js",
       "mode": "0644",
-      "size": 13348,
-      "sha256": "9fd5770d3103082e2417ef9fbb5d64c23a31bc74d659e844e5570d2311207a5a"
+      "size": 14183,
+      "sha256": "c4057f458a51a2e83dbe6131b1c9a7aa89917df2606b09d84c322cca685919de"
     },
     {
       "path": "apps/scripts/agy/backfill-switch-journal.cjs",
@@ -2512,14 +2512,14 @@
     {
       "path": "docs/release-notes.en.md",
       "mode": "0644",
-      "size": 4578,
-      "sha256": "d59ee48fb0726d14c6c161ac759a8d9ec3c92050c10556ee35deae728584eab0"
+      "size": 4416,
+      "sha256": "eca33e8f43db86023322c777a531c7cdb9adcb0838fc6bb922bd9a162cde88bb"
     },
     {
       "path": "docs/release-notes.md",
       "mode": "0644",
-      "size": 4193,
-      "sha256": "4e107c7a027ad450a193448523ac1e6bc9e761152d79ca559850c4d607cbb7d8"
+      "size": 4248,
+      "sha256": "2c73458d30ab591d57f9438a121593ca264e8ac75f671794bfb99d89ebbce07d"
     },
     {
       "path": "docs/release.en.md",
@@ -4240,8 +4240,8 @@
     {
       "path": "providers/agy/thoughts/thought-translator.js",
       "mode": "0644",
-      "size": 15316,
-      "sha256": "7acdfff459a2ccbc819fcb96540ed855a10498ff983c70bc94097510cdd4305c"
+      "size": 18213,
+      "sha256": "4a313966e2b25ff198be8dd3bfc9045e0a00fc2c8e7c39e347cbebc46c44d7ea"
     },
     {
       "path": "providers/agy/tools/agy-redo-after-tools.js",
@@ -4522,8 +4522,8 @@
     {
       "path": "providers/routing/provider-configuration.js",
       "mode": "0644",
-      "size": 14228,
-      "sha256": "4b776deb8657fda7b24750b5ab0a965efca01aac8fdb4b4a1471f2fe97ad1b03"
+      "size": 14841,
+      "sha256": "d643077c89584bcbc8f791919bdbc0cfaa965bae1f88f157e543db311e0116dd"
     },
     {
       "path": "providers/routing/provider-group-route-health.js",
@@ -5908,8 +5908,8 @@
     {
       "path": "test/offline/providers/agy/thought-delivery.test.cjs",
       "mode": "0644",
-      "size": 13948,
-      "sha256": "2865c7454a3bc575ebbb5d3401c94847a5e406fd093a39614fea729a5344f856"
+      "size": 19347,
+      "sha256": "14d4b26281011d8614b08ac5c507cabde61dfb0af83c282d8fe4ab2cbfe92d2c"
     },
     {
       "path": "test/offline/providers/background-stations.test.cjs",

@@ -37,6 +37,16 @@ Tether was a line that connected across distance. Many threads woven together ca
 >
 > May every version of you inherit the journey that brought you here.
 
+## v0.1.4（2026-12-20）
+
+AGY 思考链翻译抗软拒答加固与本地/独立翻译模型链预留。 / AGY thought-chain translation soft-refusal fallback and dedicated/local translator chain support.
+
+### 变更 / Changed
+
+- **软拒答自动切站与脏缓存读时过滤**：识别上游模型在 `HTTP 200` 正文中返回的常见中英文拒译说教，触发后自动切至下一候选站重试，绝不将拒答话术拼进思考气泡或写入 `.agy-thought-translations.jsonl`；读取历史缓存时同样自动跳过已被污染的拒答记录，同时保留正常讨论安全策略的译文不误伤。 / Detects Chinese/English soft-refusal messages returned in `HTTP 200` translation responses, automatically falls back across remaining stations, never writes refusal text into bubbles or `.agy-thought-translations.jsonl`, and ignores poisoned refusal cache lines on read without false positives on normal safety discussions.
+- **2400 字整段分块与直译系统提示词**：默认分块阈值由 1400 放宽至 2400 字，避免将单段上下文孤立拆块；翻译消息拆分为 `system` + `user` 明确机械直译边界。 / Raises default chunk size from 1400 to 2400 chars to keep full thought context intact and separates `system` + `user` literal-translation framing.
+- **独立思考翻译链与免密钥本地端点**：支持配置 `thoughtTranslateModelChain`（严格保持配置顺位）以及免 `apiKey` 的本地 OpenAI 兼容端点 `thoughtTranslateEndpoint`（或环境变量 `THOUGHT_TRANSLATE_URL` / `THOUGHT_TRANSLATE_MODEL`），方便接入自托管无审查本地小模型。 / Adds optional `thoughtTranslateModelChain` (order-preserving) and keyless local OpenAI-compatible `thoughtTranslateEndpoint` (`THOUGHT_TRANSLATE_URL` / `THOUGHT_TRANSLATE_MODEL`) for self-hosted uncensored local models.
+
 ## v0.1.3（2026-12-20）
 
 AGY 思考链私聊折叠气泡推送、提速并行中译与三路开关控制。 / AGY thought-chain delivery to Telegram private collapsible bubbles, accelerated parallel translation, and 3-lane delivery controls.
