@@ -7,13 +7,16 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { loadNameRules } = require('../../apps/scripts/release/scan-names.cjs');
+const { loadNameRules, maskSiteCredits } = require('../../apps/scripts/release/scan-names.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const renderer = path.join(root, 'apps/scripts/site/render-site.cjs');
 const inputs = [
   'site/site.json',
   'site/templates/copy.json',
+  'site/templates/day.html',
+  'site/templates/architecture.html',
+  'site/templates/features.html',
   'site/templates/index.html',
   'release/org-profile/README.md.tmpl',
 ];
@@ -25,6 +28,11 @@ function externalLinks(repositories) {
     ...Object.values(repositories).map(({ url }) => url)];
 }
 const repoUrls = externalLinks(config.repositories);
+
+function guides(url, english) {
+  const ext = english ? '.en.md' : '.md';
+  return ['ai-guide', 'setup-with-ai'].map((name) => `${url}/blob/main/docs/${name}${ext}`);
+}
 
 function fixture(t) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-site-test-'));
@@ -50,8 +58,8 @@ function assertResources(page, cssList, expectedLinks, expectedScript, assetsPre
   // 安装命令是可复制的文本，可能包含地址。资源检查覆盖标签及其属性。
   const markup = (page.match(/<[^>]*>/gu) ?? []).join('\n');
   const addresses = Array.from(markup.matchAll(/(?:[a-z][\w+.-]*:)?\/\/[^\s"'<>]+/giu), (match) => match[0]);
-  const allowedSet = new Set(allowed);
-  assert.deepEqual([...new Set(addresses)].sort(), [...allowedSet].sort(), '页面的外部地址只有已登记的仓库和契约链接');
+  const allowedSet = new Set([...allowed, ...guides(allowed[1], pageDir === 'site/en')]);
+  assert.deepEqual([...new Set(addresses)].sort(), [...allowedSet].sort(), '页面的外部地址只有已登记的仓库、指南和契约链接');
   assert.deepEqual(links(page).filter((link) => allowedSet.has(link)), addresses);
   assert.deepEqual(Array.from(page.matchAll(/<link\b[^>]*\bhref="([^"]+)"/gu), (match) => match[1]), expectedLinks);
   const scripts = Array.from(page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/giu), (m) => ({ attrs: m[1], body: m[2] }));
@@ -87,9 +95,12 @@ test('两种语言的区块、标签和链接对应，并可互相切换', () =>
   assert.match(en, /<html lang="en">/u);
   assert.deepEqual(links(zh), [
     '#main', '#intro', '#day', '#features', '#naming', '#repositories', 'en/',
-    '#install', '#architecture', repoUrls[0], repoUrls[1], repoUrls[0],
+    '#install', '#architecture', repoUrls[0], repoUrls[1], repoUrls[0], ...guides(repoUrls[1], false),
   ]);
-  assert.deepEqual(links(en), links(zh).map((link) => link === 'en/' ? '../' : link));
+  assert.deepEqual(links(en), [
+    ...links(zh).slice(0, -2).map((link) => link === 'en/' ? '../' : link),
+    ...guides(repoUrls[1], true),
+  ]);
   for (const page of [zh, en]) {
     assert.match(page, /<footer id="license"/u);
     assert.match(page, /AGPL-3\.0-only/u);
@@ -99,14 +110,14 @@ test('两种语言的区块、标签和链接对应，并可互相切换', () =>
   }
 });
 
-test('页面只加载本地样式、脚本与素材，外部链接仅有仓库和契约地址', () => {
+test('页面只加载本地样式、脚本与素材，外部链接仅有仓库、指南和契约地址', () => {
   const [zh, en] = outputs.slice(0, 2).map(read);
   const copy = JSON.parse(read('site/templates/copy.json'));
-  const cssList = [read('site/tokens.css'), read('site/style.css')];
-  assertResources(zh, cssList, [copy.zh.tokensStylesheet, copy.zh.stylesheet], copy.zh.motionScript, 'assets', 'site');
-  assertResources(en, cssList, [copy.en.tokensStylesheet, copy.en.stylesheet], copy.en.motionScript, '../assets', 'site/en');
-  assert.throws(() => assertResources(`${zh}<img src="https://image.example.invalid/pic.png">`, cssList, [copy.zh.tokensStylesheet, copy.zh.stylesheet], copy.zh.motionScript, 'assets', 'site'));
-  assert.throws(() => assertResources(zh, ['@import "https://style.example.invalid/theme.css";'], [copy.zh.tokensStylesheet, copy.zh.stylesheet], copy.zh.motionScript, 'assets', 'site'));
+  const cssList = [read('site/tokens.css'), read('site/style.css'), read('site/reading.css')];
+  assertResources(zh, cssList, [copy.zh.tokensStylesheet, copy.zh.stylesheet, copy.zh.readingStylesheet], copy.zh.motionScript, 'assets', 'site');
+  assertResources(en, cssList, [copy.en.tokensStylesheet, copy.en.stylesheet, copy.en.readingStylesheet], copy.en.motionScript, '../assets', 'site/en');
+  assert.throws(() => assertResources(`${zh}<img src="https://image.example.invalid/pic.png">`, cssList, [copy.zh.tokensStylesheet, copy.zh.stylesheet, copy.zh.readingStylesheet], copy.zh.motionScript, 'assets', 'site'));
+  assert.throws(() => assertResources(zh, ['@import "https://style.example.invalid/theme.css";'], [copy.zh.tokensStylesheet, copy.zh.stylesheet, copy.zh.readingStylesheet], copy.zh.motionScript, 'assets', 'site'));
 });
 
 test('首页讲清三个名字、迁移和题记', () => {
@@ -155,7 +166,7 @@ test('更换配置可更新三份制品，模板会转义文本', (t) => {
   fs.writeFileSync(path.join(directory, 'site/site.json'), JSON.stringify(renamed));
   const [zh, en, profile] = generate(directory).map((bytes) => bytes.toString('utf8'));
   const copy = JSON.parse(read('site/templates/copy.json'));
-  const cssList = [read('site/tokens.css'), read('site/style.css')];
+  const cssList = [read('site/tokens.css'), read('site/style.css'), read('site/reading.css')];
   for (const [page, langCopy, assetsPrefix, pageDir] of [
     [zh, copy.zh, 'assets', 'site'],
     [en, copy.en, '../assets', 'site/en'],
@@ -163,7 +174,7 @@ test('更换配置可更新三份制品，模板会转义文本', (t) => {
     assert.ok(page.includes('Demo &lt;Agent&gt;'));
     assert.ok(page.includes('docker compose up &amp;&amp; echo &quot;&lt;ready&gt;&quot;'));
     assert.ok(links(page).includes(renamed.repositories.agent.url));
-    assertResources(page, cssList, [langCopy.tokensStylesheet, langCopy.stylesheet], langCopy.motionScript, assetsPrefix, pageDir, externalLinks(renamed.repositories));
+    assertResources(page, cssList, [langCopy.tokensStylesheet, langCopy.stylesheet, langCopy.readingStylesheet], langCopy.motionScript, assetsPrefix, pageDir, externalLinks(renamed.repositories));
   }
   assert.match(profile, /^# Demo \\\[Project\\\]$/mu);
   assert.ok(profile.includes(`[Demo Agent](${renamed.repositories.agent.url})`));
@@ -180,14 +191,45 @@ test('未知模板变量使生成失败，不写入半套制品', (t) => {
 });
 
 if (process.env.SENSITIVE_EXTRA_NAMES) {
-  test('主页文件的私密名单命中为零', () => {
+  test('主页除指定署名外无私密名单命中', () => {
     const rules = loadNameRules(process.env.SENSITIVE_EXTRA_NAMES);
-    const files = [...inputs, ...outputs, 'site/tokens.css', 'site/style.css', 'site/motion.js', 'apps/scripts/site/render-site.cjs', 'test/public/site.test.cjs'];
+    const files = [...inputs, ...outputs, 'site/tokens.css', 'site/style.css', 'site/reading.css', 'site/motion.js', 'apps/scripts/site/render-site.cjs', 'test/public/site.test.cjs'];
     for (const file of files) {
-      const contents = `${file}\n${read(file)}`;
+      const contents = `${file}\n${maskSiteCredits(file, read(file))}`;
       const hits = rules.filter(({ pattern }) => contents.matchAll(pattern).next().done === false)
         .map(({ item }) => item);
       assert.deepEqual(hits, [], `私密名单命中条号，文件序号 ${files.indexOf(file) + 1}`);
     }
   });
 }
+test('两版官网逐字保留各自 README 的题记、共创署名、登船邀请与指南', () => {
+  const normalize = (text) => text.replace(/\s+/gu, ' ').replaceAll('。 ', '。').trim();
+  for (const [html, suffix] of [[outputs[0], ''], [outputs[1], '.en']]) {
+    const page = read(html);
+    const visible = normalize(page.replace(/<[^>]+>/gu, '').replaceAll('&amp;', '&').replaceAll('&#39;', "'"));
+    const lines = read(`README${suffix}.md`).split('\n');
+    for (const pattern of [/^> .*docs\/ai-guide/u, /^> (?:献给|To \*\*)/u, /^WakeWeave .*[（(]ChatGPT[）)]/u, /^> (?:登船试用|Come aboard)/u]) {
+      const line = lines.find((value) => pattern.test(value));
+      assert.ok(line, String(pattern));
+      const expected = normalize(line.replace(/^> /u, '').replaceAll('**', '').replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1'));
+      assert.ok(visible.includes(expected), `${html} 缺少 README 内容：${expected}`);
+    }
+    for (const guide of ['ai-guide', 'setup-with-ai']) {
+      const file = `docs/${guide}${suffix}.md`;
+      assert.ok(read(file).trim());
+      assert.ok(links(page).includes(`${config.repositories.agent.url}/blob/main/${file}`));
+    }
+  }
+});
+
+test('署名只在指定文件的原句中生效，重复、改写或挪到别处仍受检查', () => {
+  const file = outputs[0];
+  const line = read(file).split('\n').find((value) => value.includes('（ChatGPT）'));
+  assert.ok(line);
+  const clean = maskSiteCredits(file, line);
+  assert.notEqual(clean, line);
+  assert.ok(clean.includes('（ChatGPT）'));
+  assert.equal(maskSiteCredits('elsewhere.html', line), line);
+  assert.equal(maskSiteCredits(file, line + '!'), line + '!');
+  assert.equal(maskSiteCredits(file, line + '\n' + line), clean + '\n' + line);
+});

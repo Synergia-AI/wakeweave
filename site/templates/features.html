@@ -1,0 +1,253 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+    <section id="features" class="band band--features" aria-labelledby="features-title" data-coord="MOD · 06 CAPABILITIES" data-reveal>
+      <div class="wrap">
+        <header class="section-head">
+          <div class="section-head__left">
+            <span class="section-index">[03*]</span>
+            <h2 id="features-title" class="section-title">{{copy.features}}</h2>
+          </div>
+          <div class="section-head__right">
+            <span class="section-coord">GRID B-01 — B-06</span>
+            <span class="section-pill">06 MODULES ·</span>
+          </div>
+        </header>
+
+        <div class="astro-stage {{copy.astroStageClass}}" data-astro-stage>
+
+          <img class="astro-stage__contour astro-stage__contour--tl" src="{{copy.assetsDir}}/coastal-chart-watermark.webp" alt="" aria-hidden="true">
+          <img class="astro-stage__contour astro-stage__contour--br" src="{{copy.assetsDir}}/coastal-chart-watermark.webp" alt="" aria-hidden="true">
+
+
+          <div class="astro-darkroom" aria-hidden="true">
+            <div class="astro-darkroom__grain"></div>
+            <div class="astro-darkroom__top-ruler"></div>
+          </div>
+          <div class="astro-mobile-spine" aria-hidden="true">
+            <div class="astro-darkroom__grain"></div>
+            <div class="astro-mobile-spine__track"></div>
+            <div class="astro-mobile-spine__bottom-ruler"></div>
+          </div>
+
+
+          <span class="astro-cross astro-cross--tl" aria-hidden="true"></span>
+          <span class="astro-cross astro-cross--tr" aria-hidden="true"></span>
+          <span class="astro-cross astro-cross--bl" aria-hidden="true"></span>
+          <span class="astro-cross astro-cross--br" aria-hidden="true"></span>
+
+
+          <div class="binary-stream astro-binary astro-binary--top" aria-hidden="true">
+            <div class="binary-stream__track">
+              <span>0 1</span><span>1 0</span><span>0 1 0</span><span>0 0 1</span><span>1 1 1</span><span>0 1 0</span><span>1 0 1</span><span>0 1 1</span>
+              <span>0 1</span><span>1 0</span><span>0 1 0</span><span>0 0 1</span><span>1 1 1</span><span>0 1 0</span><span>1 0 1</span><span>0 1 1</span>
+            </div>
+          </div>
+          <div class="binary-stream astro-binary astro-binary--bottom" aria-hidden="true">
+            <div class="binary-stream__track binary-stream__track--down">
+              <span>0 0 0</span><span>1 1 1</span><span>0 1 0</span><span>1 0 1</span><span>1 1 0</span><span>0 1</span><span>1 0 0</span><span>0 1 1</span>
+              <span>0 0 0</span><span>1 1 1</span><span>0 1 0</span><span>1 0 1</span><span>1 1 0</span><span>0 1</span><span>1 0 0</span><span>0 1 1</span>
+            </div>
+          </div>
+
+
+          <svg class="astro-svg" viewBox="0 0 1140 790" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs>
+
+              <clipPath id="astro-clip-dark">
+                <rect x="433.2" y="0" width="136.8" height="790"/>
+              </clipPath>
+              <clipPath id="astro-clip-light">
+                <path d="M 0 0 H 433.2 V 790 H 0 Z M 570 0 H 1140 V 790 H 570 Z"/>
+              </clipPath>
+
+              <g id="astro-dial-geometry">
+                <circle cx="570" cy="310" r="206" fill="none" stroke-width="0.9"/>
+                <circle cx="570" cy="310" r="192" fill="none" stroke-width="0.55" opacity="0.55"/>
+                <g class="astro-ring-outer" data-astro-outer-ticks transform="translate(570, 310)"></g>
+                <g class="astro-ring-inner" data-astro-inner-ring transform="translate(570, 310)">
+                  <circle r="154" fill="none" stroke-width="0.9" stroke-dasharray="5 5"/>
+                  <circle r="118" fill="none" stroke-width="0.85"/>
+                  <circle r="106" fill="none" stroke-width="0.55" stroke-dasharray="2 4" opacity="0.7"/>
+                </g>
+                <line x1="340" y1="310" x2="800" y2="310" stroke-width="0.65" opacity="0.48"/>
+                <line x1="570" y1="90" x2="570" y2="530" stroke-width="0.65" opacity="0.48"/>
+              </g>
+            </defs>
+
+
+            <g class="astro-facets astro-facets--far" data-astro-facet="far">
+              <polygon points="570,132 728,236 694,438 476,472 396,356 448,204" fill="rgba(14,56,214,0.06)"/>
+              <polygon points="494,162 676,184 744,328 606,496 422,408" fill="rgba(14,56,214,0.05)"/>
+            </g>
+            <g class="astro-facets astro-facets--mid" data-astro-facet="mid">
+              <polygon points="570,158 708,266 648,452 464,434 432,262" fill="rgba(14,56,214,0.085)" stroke="rgba(14,56,214,0.16)" stroke-width="0.65"/>
+            </g>
+            <g class="astro-facets astro-facets--near" data-astro-facet="near">
+              <polygon points="570,192 664,290 598,424 486,386 498,242" fill="rgba(246,247,243,0.12)" stroke="rgba(14,56,214,0.22)" stroke-width="0.6"/>
+            </g>
+
+
+            <g clip-path="url(#astro-clip-light)" stroke="rgba(15,18,24,0.34)">
+              <use href="#astro-dial-geometry"/>
+            </g>
+
+            <g clip-path="url(#astro-clip-dark)" stroke="rgba(246,247,243,0.72)">
+              <use href="#astro-dial-geometry"/>
+            </g>
+
+
+            <g font-family="ui-monospace, Menlo, monospace" font-size="11.5" letter-spacing="0.8">
+              <text x="577" y="96" text-anchor="start" fill="rgba(15,18,24,0.62)">000°</text>
+              <text x="412" y="138" text-anchor="end" fill="rgba(15,18,24,0.52)">315°</text>
+              <text x="466" y="252" text-anchor="middle" fill="rgba(246,247,243,0.82)">300°</text>
+              <text x="668" y="218" text-anchor="middle" fill="rgba(15,18,24,0.56)">045°</text>
+              <text x="698" y="328" text-anchor="middle" fill="rgba(15,18,24,0.56)">090°</text>
+              <text x="668" y="408" text-anchor="middle" fill="rgba(15,18,24,0.56)">145°</text>
+              <text x="476" y="452" text-anchor="middle" fill="rgba(246,247,243,0.86)">215°</text>
+            </g>
+
+
+            <g class="astro-active-arc" data-astro-arc transform="translate(570, 310) rotate(38)">
+              <path d="M -52,-145 A 154,154 0 0,1 52,-145" fill="none" stroke="#0E38D6" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M -32,-192 A 195,195 0 0,1 32,-192" fill="none" stroke="rgba(14,56,214,0.42)" stroke-width="1.2" stroke-dasharray="3 3"/>
+            </g>
+
+
+            <g class="astro-leaders">
+
+              <g class="astro-leader-group is-active" data-astro-leader="1">
+                <path class="astro-leader" d="M 665 189 L 718 122 L 796 122"/>
+                <circle class="astro-leader__node" cx="665" cy="189" r="4"/>
+                <circle class="astro-leader__dot" cx="796" cy="122" r="4"/>
+                <text class="astro-leader__deg" x="724" y="144">038°</text>
+              </g>
+
+              <g class="astro-leader-group" data-astro-leader="2">
+                <path class="astro-leader" d="M 724 305 L 796 305"/>
+                <circle class="astro-leader__node" cx="724" cy="305" r="4"/>
+                <circle class="astro-leader__dot" cx="796" cy="305" r="4"/>
+                <text class="astro-leader__deg" x="752" y="295">088°</text>
+              </g>
+
+              <g class="astro-leader-group" data-astro-leader="3">
+                <path class="astro-leader" d="M 665 431 L 718 498 L 796 498"/>
+                <circle class="astro-leader__node" cx="665" cy="431" r="4"/>
+                <circle class="astro-leader__dot" cx="796" cy="498" r="4"/>
+                <text class="astro-leader__deg" x="742" y="482">142°</text>
+              </g>
+
+              <g class="astro-leader-group" data-astro-leader="4">
+                <path class="astro-leader" d="M 456 207 L 402 162 L 342 162"/>
+                <circle class="astro-leader__node" cx="456" cy="207" r="4"/>
+                <circle class="astro-leader__dot" cx="342" cy="162" r="4"/>
+                <text class="astro-leader__deg" x="380" y="152" text-anchor="end">312°</text>
+              </g>
+
+              <g class="astro-leader-group" data-astro-leader="5">
+                <path class="astro-leader" d="M 463 421 L 408 470 L 342 470"/>
+                <circle class="astro-leader__node" cx="463" cy="421" r="4"/>
+                <circle class="astro-leader__dot" cx="342" cy="470" r="4"/>
+                <text class="astro-leader__deg" x="394" y="492" text-anchor="end">224°</text>
+              </g>
+            </g>
+
+
+            <circle class="astro-core-pulse" data-astro-core-pulse cx="570" cy="310" r="100" fill="none" stroke="rgba(14,56,214,0.35)" stroke-width="1.2" stroke-dasharray="4 4"/>
+          </svg>
+
+
+          <div class="astro-core-map" data-astro-core-hit role="button" tabindex="0" aria-label="{{copy.astroCoreAria}}" title="{{copy.astroCoreTitle}}">
+            <img class="astro-core-map__dark" src="{{copy.assetsDir}}/astrolabe-weft-map-white.webp" alt="">
+            <img class="astro-core-map__light" src="{{copy.assetsDir}}/astrolabe-weft-map.webp" alt="">
+          </div>
+
+
+          <svg class="astro-pointer-layer" viewBox="0 0 1140 790" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <g class="astro-pointer" data-astro-pointer transform="translate(570, 310) rotate(38)">
+              <polygon points="0,-196 10.5,-16 0,0 -10.5,-16" fill="#0E38D6"/>
+              <polygon points="0,-172 5.4,-20 0,-6 -5.4,-20" fill="#F6F7F3"/>
+              <polygon points="0,152 8.5,16 0,0 -8.5,16" fill="#0E38D6"/>
+              <polygon points="0,126 3.8,18 0,6 -3.8,18" fill="#F6F7F3"/>
+              <circle r="11.5" fill="#F6F7F3" stroke="#0E38D6" stroke-width="2.4"/>
+              <circle r="4.2" fill="#0E38D6"/>
+            </g>
+          </svg>
+
+
+          <ul class="astro-list">
+            <li class="astro-core-card" data-astro-idx="0" data-astro-angle="180" tabindex="0">
+              <div class="astro-core-card__head">
+                <span class="astro-code-tag astro-code-tag--dark">[B-01]</span>
+                <h3>{{copy.memory}}</h3>
+              </div>
+              <p>{{copy.memoryDetail}} <a href="{{memoryContractUrl}}">{{copy.memoryContract}}</a></p>
+              <code class="astro-core-card__pill">weft.fold(summary → day → week)</code>
+            </li>
+
+            <li class="astro-callout astro-callout--b2 is-active" data-astro-idx="1" data-astro-angle="38" tabindex="0">
+              <span class="astro-mobile-pin" aria-hidden="true"><span class="astro-mobile-pin__deg">038°</span><span class="astro-mobile-pin__dot"></span><span class="astro-mobile-pin__wire"></span></span>
+              <h3 class="astro-callout__bar"><span class="astro-code-tag">[B-02]</span> {{copy.heartbeat}}</h3>
+              <div class="astro-callout__body">
+                <div class="astro-callout__text">
+                  <p>{{copy.heartbeatDetail}}</p>
+                  <code class="astro-callout__cmd">&gt; cron.heartbeat</code>
+                </div>
+                <img class="astro-callout__emblem" src="{{copy.assetsDir}}/feat-emblem-heartbeat.webp" alt="" aria-hidden="true">
+              </div>
+            </li>
+
+            <li class="astro-callout astro-callout--b3" data-astro-idx="2" data-astro-angle="88" tabindex="0">
+              <span class="astro-mobile-pin" aria-hidden="true"><span class="astro-mobile-pin__deg">088°</span><span class="astro-mobile-pin__dot"></span><span class="astro-mobile-pin__wire"></span></span>
+              <h3 class="astro-callout__bar"><span class="astro-code-tag">[B-03]</span> {{copy.routing}}</h3>
+              <div class="astro-callout__body">
+                <div class="astro-callout__text">
+                  <p>{{copy.routingDetail}}</p>
+                  <code class="astro-callout__cmd">&gt; route.fallback</code>
+                </div>
+                <img class="astro-callout__emblem" src="{{copy.assetsDir}}/feat-emblem-route.webp" alt="" aria-hidden="true">
+              </div>
+            </li>
+
+            <li class="astro-callout astro-callout--b4" data-astro-idx="3" data-astro-angle="142" tabindex="0">
+              <span class="astro-mobile-pin" aria-hidden="true"><span class="astro-mobile-pin__deg">142°</span><span class="astro-mobile-pin__dot"></span><span class="astro-mobile-pin__wire"></span></span>
+              <h3 class="astro-callout__bar"><span class="astro-code-tag">[B-04]</span> {{copy.retry}}</h3>
+              <div class="astro-callout__body">
+                <div class="astro-callout__text">
+                  <p>{{copy.retryDetail}}</p>
+                  <code class="astro-callout__cmd">&gt; guard.retry(auto)</code>
+                </div>
+                <img class="astro-callout__emblem" src="{{copy.assetsDir}}/feat-emblem-retry.webp" alt="" aria-hidden="true">
+              </div>
+            </li>
+
+            <li class="astro-callout astro-callout--b5" data-astro-idx="4" data-astro-angle="312" tabindex="0">
+              <span class="astro-mobile-pin" aria-hidden="true"><span class="astro-mobile-pin__deg">312°</span><span class="astro-mobile-pin__dot"></span><span class="astro-mobile-pin__wire"></span></span>
+              <h3 class="astro-callout__bar"><span class="astro-code-tag">[B-05]</span> {{copy.console}}</h3>
+              <div class="astro-callout__body">
+                <div class="astro-callout__text">
+                  <p>{{copy.consoleDetail}}</p>
+                  <code class="astro-callout__cmd">&gt; console.setup</code>
+                </div>
+                <img class="astro-callout__emblem" src="{{copy.assetsDir}}/feat-emblem-console.webp" alt="" aria-hidden="true">
+              </div>
+            </li>
+
+            <li class="astro-callout astro-callout--b6" data-astro-idx="5" data-astro-angle="224" tabindex="0">
+              <span class="astro-mobile-pin" aria-hidden="true"><span class="astro-mobile-pin__deg">224°</span><span class="astro-mobile-pin__dot"></span><span class="astro-mobile-pin__wire"></span></span>
+              <h3 class="astro-callout__bar"><span class="astro-code-tag">[B-06]</span> {{copy.agy}}</h3>
+              <div class="astro-callout__body">
+                <div class="astro-callout__text">
+                  <p>{{copy.agyDetail}}</p>
+                  <code class="astro-callout__cmd">&gt; agy.pool</code>
+                </div>
+                <img class="astro-callout__emblem" src="{{copy.assetsDir}}/feat-emblem-pool.webp" alt="" aria-hidden="true">
+              </div>
+            </li>
+          </ul>
+
+          <div class="astro-stage__footer" aria-hidden="true">
+            <span data-astro-readout>AZIMUTH 038° · B-02 CRON.HEARTBEAT</span>
+            <span>{{copy.astroHint}}</span>
+          </div>
+        </div>
+      </div>
+    </section>

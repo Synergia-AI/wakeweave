@@ -40,7 +40,11 @@ function httpsAddress(value, key) {
 
 function renderSiteFiles(read, config) {
   const copy = JSON.parse(read('site/templates/copy.json'));
-  const html = read('site/templates/index.html');
+  const html = read('site/templates/index.html').replace(
+    /\{\{section\.(day|architecture|features)\}\}/gu,
+    (_, section) => read(`site/templates/${section}.html`)
+      .replace(/^<!-- SPDX-License-Identifier: AGPL-3\.0-only -->\n/u, '').trimEnd(),
+  );
   const org = read('release/org-profile/README.md.tmpl');
   httpsAddress(config.repositories?.agent?.url, 'repositories.agent.url');
   const memoryContractUrl = config.repositories.agent.url + '/blob/HEAD/contracts/memory-service/README.md';

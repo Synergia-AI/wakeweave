@@ -1,0 +1,398 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+    <section id="architecture" class="band band--arch" aria-labelledby="arch-title" data-coord="CHART · OVERVIEW" data-reveal>
+      <div class="wrap">
+        <header class="section-head">
+          <div class="section-head__left">
+            <span class="section-index">[02*]</span>
+            <h2 id="arch-title" class="section-title">{{copy.architecture}}</h2>
+          </div>
+          <div class="section-head__right">
+            <span class="section-coord">WARP &amp; WEFT · INTERACTIVE ATLAS</span>
+            <span class="section-pill">CLICK NODE OR FLOW ·</span>
+          </div>
+        </header>
+
+        <div class="arch-layout">
+          <p class="arch-lead">{{copy.archLead}}</p>
+
+          <figure class="arch-blueprint" data-arch-stage aria-label="{{copy.archAria}}">
+
+            <div class="arch-ruler arch-ruler--top" aria-hidden="true">
+              <span>0°</span><span>6°</span><span>12°</span><span>18°</span><span>24°</span><span>30°</span><span class="is-accent">E</span><span>36°</span><span>42°</span><span>48°</span><span>54°</span><span>60°</span>
+            </div>
+            <div class="arch-ruler arch-ruler--bottom" aria-hidden="true">
+              <span>0°</span><span>6°</span><span>12°</span><span>18°</span><span>24°</span><span>30°</span><span class="is-accent">E</span><span>36°</span><span>42°</span><span>48°</span><span>54°</span><span>60°</span>
+            </div>
+            <div class="arch-ruler arch-ruler--left" aria-hidden="true">
+              <span>37°</span><span>36°</span><span>35°</span><span>34°</span><span>33°</span><span>32°</span><span>31°</span><span>30°</span><span>29°</span><span>28°</span><span>27°</span>
+            </div>
+            <div class="arch-ruler arch-ruler--right" aria-hidden="true">
+              <span>37°</span><span>36°</span><span>35°</span><span>34°</span><span>33°</span><span>32°</span><span>31°</span><span>30°</span><span>29°</span><span>28°</span><span>27°</span>
+            </div>
+
+
+            <img class="arch-bp__plate" src="{{copy.assetsDir}}/arch-plate-bg.webp" alt="" aria-hidden="true">
+            <img class="arch-m-plate" src="{{copy.assetsDir}}/arch-mobile-f2-plate.webp" alt="" aria-hidden="true">
+
+
+            <div class="arch-corner arch-corner--tl" aria-hidden="true">
+              <div class="arch-corner__brand">{{productName}} <span>{{copy.projectName}}</span></div>
+              <div class="arch-corner__sub">one persona, one history, across every channel</div>
+              <div class="arch-corner__cap">ARCHITECTURAL BLUEPRINT · MULTI-BACKEND AI AGENT FRAMEWORK</div>
+            </div>
+            <div class="arch-corner arch-corner--br" aria-hidden="true">
+              <span>The wake remembers<br>where the ship has been.</span>
+            </div>
+
+
+            <img class="arch-bp__compass" data-arch-compass src="{{copy.assetsDir}}/arch-compass-rose.webp" alt="" aria-hidden="true">
+
+
+            <svg class="arch-bp__svg" viewBox="0 0 1140 690" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <marker id="arch-arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M 0 1.2 L 7 4 L 0 6.8 L 1.6 4 Z" fill="#0E38D6"/>
+                </marker>
+                <marker id="arch-arr-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M 0 1.2 L 7 4 L 0 6.8 L 1.6 4 Z" fill="#0F1218"/>
+                </marker>
+              </defs>
+
+
+              <rect x="46"  y="152" width="186" height="226" rx="6" fill="rgba(246,247,243,0.48)" stroke="rgba(15,18,24,0.34)" stroke-width="1" stroke-dasharray="4 4"/>
+              <rect x="268" y="152" width="558" height="226" rx="6" fill="rgba(246,247,243,0.44)" stroke="rgba(15,18,24,0.34)" stroke-width="1" stroke-dasharray="4 4"/>
+              <rect x="858" y="152" width="236" height="226" rx="6" fill="rgba(246,247,243,0.46)" stroke="rgba(15,18,24,0.34)" stroke-width="1" stroke-dasharray="4 4"/>
+              <rect x="46"  y="404" width="1048" height="136" rx="6" fill="rgba(246,247,243,0.68)" stroke="rgba(15,18,24,0.34)" stroke-width="1" stroke-dasharray="4 4"/>
+
+
+              <g font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="0.6">
+                <polygon points="46,140 186,140 196,152 46,152" fill="#0E38D6"/>
+                <text x="54" y="149.5" fill="#F6F7F3">{{copy.archRibbonEntry}}</text>
+                <polygon points="268,140 446,140 456,152 268,152" fill="#0E38D6"/>
+                <text x="276" y="149.5" fill="#F6F7F3">{{copy.archRibbonWarp}}</text>
+                <polygon points="858,140 1044,140 1054,152 858,152" fill="#0E38D6"/>
+                <text x="866" y="149.5" fill="#F6F7F3">{{copy.archRibbonBackends}}</text>
+                <polygon points="46,392 232,392 242,404 46,404" fill="#0E38D6"/>
+                <text x="54" y="401.5" fill="#F6F7F3">{{copy.archRibbonWeft}}</text>
+              </g>
+
+
+              <line x1="94" y1="170" x2="94" y2="360" stroke="rgba(14,56,214,0.34)" stroke-width="1" stroke-dasharray="3 3"/>
+
+
+              <g class="arch-edge-group" data-arch-edge="control" data-arch-nodes="browser,console">
+                <path class="arch-edge arch-edge--ink" d="M 218 194 H 282" marker-end="url(#arch-arr-ink)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--ink" d="M 218 194 H 282"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="control" data-arch-nodes="console,engine">
+                <path class="arch-edge arch-edge--control" d="M 446 196 H 542 Q 550 196 550 204 V 220" marker-end="url(#arch-arr-ink)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--ink" d="M 446 196 H 542 Q 550 196 550 204 V 220"/>
+                <text class="arch-edge-label" x="494" y="189">settings</text>
+              </g>
+
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="terminal,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 218 262 H 458 Q 466 262 466 270 V 278 Q 466 286 474 286 H 478" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 218 262 H 458 Q 466 262 466 270 V 278 Q 466 286 474 286 H 478"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="heartbeat,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 640 196 H 578 Q 570 196 570 204 V 220" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 640 196 H 578 Q 570 196 570 204 V 220"/>
+                <text class="arch-edge-label" x="606" y="189">auto turn</text>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="telegram,bridge">
+                <path class="arch-edge arch-edge--runtime" d="M 218 322 H 282" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 218 322 H 282"/>
+                <text class="arch-edge-label" x="250" y="315">message</text>
+                <path class="arch-edge arch-edge--runtime" d="M 284 344 H 220" marker-end="url(#arch-arr-blue)"/>
+                <text class="arch-edge-label" x="250" y="358">reply</text>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="bridge,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 446 322 H 474" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 446 322 H 474"/>
+                <text class="arch-edge-label" x="459" y="315">turn</text>
+                <path class="arch-edge arch-edge--runtime" d="M 476 344 H 448" marker-end="url(#arch-arr-blue)"/>
+                <text class="arch-edge-label" x="460" y="358">reply</text>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="engine,routing">
+                <path class="arch-edge arch-edge--runtime" d="M 646 324 H 672" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 646 324 H 672"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="routing,openai">
+                <path class="arch-edge arch-edge--runtime" d="M 816 314 H 832 Q 840 314 840 306 V 224 Q 840 216 848 216 H 872" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 816 314 H 832 Q 840 314 840 306 V 224 Q 840 216 848 216 H 872"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="routing,agy">
+                <path class="arch-edge arch-edge--runtime" d="M 816 330 H 872" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 816 330 H 872"/>
+              </g>
+
+
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="engine,history">
+                <path class="arch-edge arch-edge--runtime" d="M 544 394 V 418 Q 544 426 536 426 H 150 Q 142 426 142 434 V 450" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 544 394 V 418 Q 544 426 536 426 H 150 Q 142 426 142 434 V 450"/>
+                <text class="arch-edge-label arch-edge-label--blue" x="342" y="420">commit</text>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="history,workers">
+                <path class="arch-edge arch-edge--runtime" d="M 220 488 H 246" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 220 488 H 246"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="workers,cards">
+                <path class="arch-edge arch-edge--runtime" d="M 424 488 H 450" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 424 488 H 450"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="cards,compiler">
+                <path class="arch-edge arch-edge--runtime" d="M 638 488 H 664" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 638 488 H 664"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="compiler,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 754 452 V 434 Q 754 426 746 426 H 584 Q 576 426 576 418 V 394" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 754 452 V 434 Q 754 426 746 426 H 584 Q 576 426 576 418 V 394"/>
+                <text class="arch-edge-label arch-edge-label--blue" x="665" y="420">memory section</text>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="cards,engine">
+                <path class="arch-edge arch-edge--recall" d="M 560 452 V 394" marker-end="url(#arch-arr-ink)"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="external,compiler">
+                <path class="arch-edge arch-edge--recall" d="M 886 488 H 844" marker-end="url(#arch-arr-ink)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--ink" d="M 886 488 H 844"/>
+                <text class="arch-edge-label" x="865" y="479">recall</text>
+              </g>
+            </svg>
+
+
+            <svg class="arch-m-svg" viewBox="0 0 390 694" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <linearGradient id="archWeftDark" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#09153a"/>
+                  <stop offset="55%" stop-color="#0d2366"/>
+                  <stop offset="100%" stop-color="#081230"/>
+                </linearGradient>
+                <path id="archBinArcZh" d="M 70 342 C 26 408, 22 478, 56 524"/>
+              </defs>
+
+
+              <g font-family="ui-monospace, Menlo, monospace" font-size="7.2" font-weight="600" letter-spacing="0.35" fill="#0F1218">
+                <text x="36" y="102"><tspan fill="#0E38D6">[01*]</tspan>{{copy.archMobEntry}}</text>
+                <text x="218" y="102"><tspan fill="#0E38D6">[02*]</tspan>{{copy.archMobWarp}}</text>
+                <text x="218" y="432"><tspan fill="#0E38D6">[04*]</tspan>{{copy.archMobBackends}}</text>
+              </g>
+
+
+              <g transform="translate(116, 280)" opacity="0.88">
+                <circle r="54" fill="none" stroke="#1b263b" stroke-width="1"/>
+                <circle r="48.5" fill="none" stroke="#1b263b" stroke-width="0.65"/>
+                <circle r="51.2" fill="none" stroke="#1b263b" stroke-width="2.4" stroke-dasharray="0.9 5.5"/>
+                <text x="0" y="-56.5" text-anchor="middle" font-family="ui-serif, Georgia, serif" font-size="6.5" font-weight="700" fill="#1b263b">N</text>
+                <text x="0" y="61" text-anchor="middle" font-family="ui-serif, Georgia, serif" font-size="6.5" font-weight="700" fill="#1b263b">S</text>
+              </g>
+
+
+              <g transform="translate(194, 368)">
+                <path d="M 0 -7 C -3.2 -7 -5.2 -4.6 -5.2 -1.8 C -5.2 1.4 0 6 0 6 C 0 6 5.2 1.4 5.2 -1.8 C 5.2 -4.6 3.2 -7 0 -7 Z" fill="#0F1218"/>
+                <circle cx="0" cy="-2" r="1.6" fill="#F6F7F3"/>
+              </g>
+
+
+              <rect x="46" y="544" width="320" height="72" rx="6" fill="url(#archWeftDark)" stroke="#6c94ff" stroke-opacity="0.55" stroke-width="1"/>
+              <rect x="50" y="548" width="312" height="64" rx="4" fill="none" stroke="#f6f7f3" stroke-opacity="0.22" stroke-width="0.7"/>
+              <polygon points="106,535 306,535 312,544 100,544" fill="#0d2366" stroke="#85aaff" stroke-opacity="0.6" stroke-width="0.8"/>
+              <text x="206" y="542.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="7.1" font-weight="600" letter-spacing="0.5" fill="#f6f7f3">{{copy.archMobWeft}}</text>
+
+
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="history,workers,cards,compiler">
+                <line x1="126" y1="576" x2="136" y2="576" stroke="rgba(246,247,243,0.75)" stroke-width="1.1"/>
+                <polygon points="138,576 134,573.6 134,578.4" fill="#f6f7f3"/>
+                <line x1="202" y1="576" x2="212" y2="576" stroke="rgba(246,247,243,0.75)" stroke-width="1.1"/>
+                <polygon points="214,576 210,573.6 210,578.4" fill="#f6f7f3"/>
+                <line x1="278" y1="576" x2="288" y2="576" stroke="rgba(246,247,243,0.75)" stroke-width="1.1"/>
+                <polygon points="290,576 286,573.6 286,578.4" fill="#f6f7f3"/>
+              </g>
+
+
+              <g class="arch-edge-group" data-arch-edge="control" data-arch-nodes="browser,console">
+                <path class="arch-edge arch-edge--ink" d="M 114 126 H 158"/>
+                <polygon points="162,126 156.5,123.3 156.5,128.7" fill="#0F1218"/>
+                <path class="arch-edge-pulse arch-edge-pulse--ink" d="M 114 126 H 158"/>
+              </g>
+
+               Engine turn (control) -->
+              <g class="arch-edge-group" data-arch-edge="control" data-arch-nodes="console,engine">
+                <path class="arch-edge arch-edge--control" d="M 192 142 V 148 Q 192 154 186 154 H 156 Q 150 154 150 160 V 229"/>
+                <polygon points="150,233 147.2,227.5 152.8,227.5" fill="#0F1218"/>
+                <text class="arch-edge-label" x="218" y="150">settings</text>
+              </g>
+
+
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="terminal,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 114 168 H 124 Q 130 168 130 174 V 220"/>
+                <polygon points="130,224 127.2,218.5 132.8,218.5" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 114 168 H 124 Q 130 168 130 174 V 220"/>
+              </g>
+
+
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="heartbeat,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 194 174 L 182 174 L 179 166 L 174 183 L 170 171 L 167 174 H 164 Q 160 174 160 179 V 234"/>
+                <polygon points="160,238 157.2,232.5 162.8,232.5" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 194 174 H 164 Q 160 174 160 179 V 234"/>
+              </g>
+
+
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="telegram,bridge">
+                <path class="arch-edge arch-edge--runtime" d="M 114 206 H 206"/>
+                <polygon points="210,206 204.5,203.3 204.5,208.7" fill="#0E38D6"/>
+                <path class="arch-edge arch-edge--runtime" d="M 210 213 H 118"/>
+                <polygon points="114,213 119.5,210.3 119.5,215.7" fill="#0E38D6"/>
+              </g>
+
+
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="bridge,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 214 226 H 192 L 169 246"/>
+                <polygon points="166,249 168.4,243.4 172.2,247.4" fill="#0E38D6"/>
+                <path class="arch-edge arch-edge--runtime" d="M 171 253 L 194 233 H 212"/>
+                <polygon points="215,233 210,230.4 210,235.6" fill="#0E38D6"/>
+                <text class="arch-edge-label arch-edge-label--blue" x="208" y="246">turn / reply</text>
+              </g>
+
+
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="engine,routing">
+                <path class="arch-edge arch-edge--runtime" d="M 194 303 V 326"/>
+                <polygon points="194,330 191.2,324.5 196.8,324.5" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 194 303 V 326"/>
+              </g>
+
+
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="routing,openai">
+                <path class="arch-edge arch-edge--runtime" d="M 198 374 V 382 Q 198 388 204 388 H 254 Q 260 388 260 382 V 358 Q 260 352 266 352 H 276"/>
+                <polygon points="280,352 274.5,349.2 274.5,354.8" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 198 374 V 382 Q 198 388 204 388 H 254 Q 260 388 260 382 V 358 Q 260 352 266 352 H 276"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="routing,agy">
+                <path class="arch-edge arch-edge--runtime" d="M 190 374 V 390 Q 190 396 184 396 H 142 Q 136 396 136 402 V 404"/>
+                <polygon points="136,408 133.2,402.5 138.8,402.5" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 190 374 V 390 Q 190 396 184 396 H 142 Q 136 396 136 402 V 404"/>
+              </g>
+
+
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="engine,history">
+                <path class="arch-edge arch-edge--runtime" d="M 86 330 C 20 412, 20 498, 60 541"/>
+                <polygon points="63,544 56.6,541.6 60.6,537.6" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 86 330 C 20 412, 20 498, 60 541"/>
+                <text font-family="ui-monospace, Menlo, monospace" font-size="6.2" letter-spacing="0.8" fill="rgba(14,56,214,0.44)">
+                  <textPath href="#archBinArcZh" startOffset="12%">11001 10011000 11001</textPath>
+                </text>
+                <text class="arch-edge-label arch-edge-label--blue" x="28" y="494" transform="rotate(74 28 494)">commit →</text>
+              </g>
+
+
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="compiler,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 310 544 V 531 Q 310 525 304 525 H 78 Q 52 525 50 490 C 48 432, 66 376, 96 334"/>
+                <polygon points="99,330 93.4,333.2 97.8,336.6" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 310 544 V 531 Q 310 525 304 525 H 78 Q 52 525 50 490 C 48 432, 66 376, 96 334"/>
+                <text class="arch-edge-label arch-edge-label--blue" x="62" y="476" transform="rotate(-84 62 476)">← memory section</text>
+              </g>
+
+               Context Compiler (W-04) -->
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="external,compiler">
+                <path class="arch-edge arch-edge--recall" d="M 326 516 V 542"/>
+                <polygon points="326,546 323.2,540.5 328.8,540.5" fill="#0F1218"/>
+                <text class="arch-edge-label" x="344" y="531">recall</text>
+              </g>
+            </svg>
+
+
+            <div class="arch-nodes">
+              <button type="button" class="arch-node arch-node--entry arch-node--browser" data-arch-node="browser" data-arch-flows="control" data-arch-desc="{{copy.archBrowserDesc}}">
+                <span class="arch-entry-grid">A-01</span><span class="arch-entry-dot"></span>
+                <span class="arch-node__body"><strong>Browser</strong><em>{{copy.archBrowserSub}}</em></span>
+              </button>
+              <button type="button" class="arch-node arch-node--entry arch-node--terminal" data-arch-node="terminal" data-arch-flows="runtime" data-arch-desc="{{copy.archTerminalDesc}}">
+                <span class="arch-entry-grid">A-02</span><span class="arch-entry-dot"></span>
+                <span class="arch-node__body"><strong>Terminal</strong><em>{{copy.archTerminalSub}}</em></span>
+              </button>
+              <button type="button" class="arch-node arch-node--entry arch-node--telegram" data-arch-node="telegram" data-arch-flows="runtime" data-arch-desc="{{copy.archTelegramDesc}}">
+                <span class="arch-entry-grid">A-03</span><span class="arch-entry-dot"></span>
+                <span class="arch-node__body"><strong>Telegram</strong><em>{{copy.archTelegramSub}}</em></span>
+              </button>
+
+              <button type="button" class="arch-node arch-node--card arch-node--console" data-arch-node="console" data-arch-flows="control" data-arch-desc="{{copy.archConsoleDesc}}">
+                <strong>{{copy.archConsoleTitle}}</strong>
+                <span class="arch-node__meta">setup · routes · persona</span>
+              </button>
+              <button type="button" class="arch-node arch-node--card arch-node--heartbeat" data-arch-node="heartbeat" data-arch-flows="runtime" data-arch-desc="{{copy.archHeartbeatDesc}}">
+                <strong>{{copy.archHeartbeatTitle}}</strong>
+                <span class="arch-node__meta">alarms · autonomous turns</span>
+              </button>
+              <button type="button" class="arch-node arch-node--card arch-node--bridge" data-arch-node="bridge" data-arch-flows="runtime" data-arch-desc="{{copy.archBridgeDesc}}">
+                <span class="arch-node__body">
+                  <strong>{{copy.archBridgeTitle}}</strong>
+                  <span class="arch-node__meta">inbox · outbox ledger</span>
+                </span>
+                <img class="arch-bridge__lighthouse" src="{{copy.assetsDir}}/arch-lighthouse-mini.webp" alt="" aria-hidden="true">
+              </button>
+              <button type="button" class="arch-node arch-node--engine" data-arch-node="engine" data-arch-flows="runtime,control,memory" data-arch-desc="{{copy.archEngineDesc}}">
+                <strong>Engine turn</strong>
+                <em>{{copy.archEngineSub}}</em>
+                <span>one persona · one history</span>
+              </button>
+              <button type="button" class="arch-node arch-node--card arch-node--routing" data-arch-node="routing" data-arch-flows="runtime" data-arch-desc="{{copy.archRoutingDesc}}">
+                <strong>Routing &amp; review</strong>
+                <em>{{copy.archRoutingSub}}</em>
+                <span class="arch-node__meta">fallback · silent auto-retry</span>
+              </button>
+
+              <button type="button" class="arch-node arch-node--island arch-node--openai" data-arch-node="openai" data-arch-flows="runtime" data-arch-desc="{{copy.archOpenaiDesc}}">
+                <img class="arch-island__art" src="{{copy.assetsDir}}/arch-island-openai.webp" alt="" aria-hidden="true">
+                <img class="arch-island__art-f2" src="{{copy.assetsDir}}/arch-f2-lighthouse-openai.webp" alt="" aria-hidden="true">
+                <span class="arch-island__text"><strong>OpenAI-compatible</strong><em>{{copy.archOpenaiSub}}</em></span>
+              </button>
+              <button type="button" class="arch-node arch-node--island arch-node--agy" data-arch-node="agy" data-arch-flows="runtime" data-arch-desc="{{copy.archAgyDesc}}">
+                <img class="arch-island__art" src="{{copy.assetsDir}}/arch-island-agy.webp" alt="" aria-hidden="true">
+                <img class="arch-island__art-f2" src="{{copy.assetsDir}}/arch-f2-lighthouse-agy.webp" alt="" aria-hidden="true">
+                <span class="arch-island__text"><strong>AGY backend</strong><em>{{copy.archAgySub}}</em></span>
+              </button>
+
+              <button type="button" class="arch-node arch-node--weft arch-node--history" data-arch-node="history" data-arch-flows="memory" data-arch-desc="{{copy.archHistoryDesc}}">
+                <span class="arch-weft-seal" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="5.5" r="2"/><path d="M10 7.5V16M5.5 11.5C5.5 14.5 7.5 16 10 16C12.5 16 14.5 14.5 14.5 11.5M7 9.5H13"/></svg>
+                </span>
+                <span class="arch-node__body"><strong>{{copy.archHistoryTitle}}</strong><span class="arch-node__meta">turn commit log</span></span>
+              </button>
+              <button type="button" class="arch-node arch-node--weft arch-node--workers" data-arch-node="workers" data-arch-flows="memory" data-arch-desc="{{copy.archWorkersDesc}}">
+                <span class="arch-weft-seal" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><path d="M10 3.5V5.5M10 14.5V16.5M3.5 10H5.5M14.5 10H16.5M5.4 5.4L6.8 6.8M13.2 13.2L14.6 14.6M14.6 5.4L13.2 6.8M6.8 13.2L5.4 14.6"/></svg>
+                </span>
+                <span class="arch-node__body"><strong>{{copy.archWorkersTitle}}</strong><span class="arch-node__meta">fold · cards · snapshot</span></span>
+              </button>
+              <button type="button" class="arch-node arch-node--weft arch-node--cards" data-arch-node="cards" data-arch-flows="memory" data-arch-desc="{{copy.archCardsDesc}}">
+                <span class="arch-weft-seal" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="6" width="9" height="10" rx="1"/><path d="M7 6V4H16V14H13"/></svg>
+                </span>
+                <span class="arch-node__body"><strong>{{copy.archCardsTitle}}</strong><span class="arch-node__meta">day · week · month · event</span></span>
+              </button>
+              <button type="button" class="arch-node arch-node--weft arch-node--compiler" data-arch-node="compiler" data-arch-flows="memory" data-arch-desc="{{copy.archCompilerDesc}}">
+                <span class="arch-weft-seal" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="4.5" r="1.5"/><path d="M9.2 6L5 16M10.8 6L15 16M6.5 12.5H13.5"/></svg>
+                </span>
+                <span class="arch-node__body"><strong>Context compiler</strong><em>{{copy.archCompilerSub}}</em></span>
+              </button>
+              <button type="button" class="arch-node arch-node--island arch-node--external" data-arch-node="external" data-arch-flows="memory" data-arch-desc="{{copy.archExternalDesc}}">
+                <img class="arch-island__art" src="{{copy.assetsDir}}/arch-island-memory.webp" alt="" aria-hidden="true">
+                <img class="arch-island__art-f2" src="{{copy.assetsDir}}/arch-f2-lighthouse-memory.webp" alt="" aria-hidden="true">
+                <span class="arch-island__text"><strong>Your own memory</strong><em>{{copy.archExternalSub}}</em></span>
+              </button>
+            </div>
+
+
+            <div class="arch-bp__legend">
+              <div class="arch-legend__filters" role="group" aria-label="{{copy.archFilterAria}}">
+                <button type="button" class="arch-filter is-active" data-arch-filter="all" aria-pressed="true">{{copy.archFilterAll}}</button>
+                <button type="button" class="arch-filter" data-arch-filter="runtime" aria-pressed="false"><i class="arch-swatch arch-swatch--blue"></i>{{copy.archFilterRuntime}}</button>
+                <button type="button" class="arch-filter" data-arch-filter="control" aria-pressed="false"><i class="arch-swatch arch-swatch--control"></i>{{copy.archFilterControl}}</button>
+                <button type="button" class="arch-filter" data-arch-filter="memory" aria-pressed="false"><i class="arch-swatch arch-swatch--memory"></i>{{copy.archFilterMemory}}</button>
+              </div>
+              <p class="arch-legend__readout" data-arch-readout>{{copy.archReadout}}</p>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>

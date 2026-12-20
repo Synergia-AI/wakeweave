@@ -1,0 +1,235 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+    <section id="day" class="band band--day" aria-labelledby="day-title" data-coord="08:30 → 21:10" data-reveal>
+      <div class="wrap">
+        <header class="section-head">
+          <div class="section-head__left">
+            <span class="section-index">[01*]</span>
+            <h2 id="day-title" class="section-title">{{copy.day}}</h2>
+          </div>
+          <div class="section-head__right">
+            <span class="section-coord">LOGBOOK · 08:30 → 21:10</span>
+            <span class="live-pill live-pill--outline" aria-hidden="true">LIVE WAKE · 24H</span>
+          </div>
+        </header>
+
+        <div class="wake-stage wake-stage--f2" data-wake-stage>
+
+          <svg class="wake-stage__backdrop" viewBox="0 0 1140 680" preserveAspectRatio="none" aria-hidden="true">
+            <g class="wake-facets wake-facets--far">
+              <polygon points="0,410 310,680 0,680" fill="rgba(14,56,214,0.055)"/>
+              <polygon points="730,0 1140,0 1140,295 860,185" fill="rgba(14,56,214,0.068)"/>
+              <polygon points="150,0 440,68 330,275 72,175" fill="rgba(15,18,24,0.03)"/>
+            </g>
+            <g class="wake-facets wake-facets--mid">
+              <polygon points="760,120 1090,210 950,455 710,330" fill="rgba(14,56,214,0.048)"/>
+              <polygon points="345,455 605,388 675,610 415,650" fill="rgba(14,56,214,0.065)"/>
+              <polygon points="118,452 292,395 340,540 164,580" fill="rgba(15,18,24,0.036)"/>
+              <polygon points="885,360 1140,420 1140,680 795,680" fill="rgba(14,56,214,0.035)"/>
+            </g>
+            <g class="wake-facets wake-facets--near">
+              <rect x="206" y="72" width="108" height="108" fill="none" stroke="rgba(15,18,24,0.085)" stroke-width="0.8"/>
+              <rect x="246" y="38" width="68" height="68" fill="rgba(14,56,214,0.055)" stroke="rgba(14,56,214,0.14)" stroke-width="0.7"/>
+              <rect x="820" y="476" width="94" height="94" fill="none" stroke="rgba(15,18,24,0.08)" stroke-width="0.8" stroke-dasharray="3 4"/>
+            </g>
+
+
+            <g class="wake-dial-ring" transform="translate(520, 366)">
+              <circle r="246" fill="none" stroke="rgba(15,18,24,0.25)" stroke-width="0.95"/>
+              <circle r="234" fill="none" stroke="rgba(14,56,214,0.24)" stroke-width="0.7" stroke-dasharray="3 5"/>
+              <g class="wake-dial-ticks" data-wake-dial-ticks></g>
+              <g class="wake-dial-inner" data-wake-dial-inner>
+                <circle r="176" fill="none" stroke="rgba(15,18,24,0.14)" stroke-width="0.75" stroke-dasharray="10 6 2 6"/>
+                <circle cx="176" cy="0" r="2.2" fill="#0E38D6" opacity="0.65"/>
+                <circle cx="-176" cy="0" r="1.8" fill="#4A5260" opacity="0.5"/>
+              </g>
+            </g>
+
+            <text x="416" y="628" font-family="ui-monospace, Menlo, monospace" font-size="13" letter-spacing="2" fill="rgba(15,18,24,0.28)">37°12'</text>
+            <text x="1036" y="214" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="1.5" fill="rgba(15,18,24,0.28)">37°12'</text>
+            <text x="42" y="346" font-family="Georgia, serif" font-size="22" letter-spacing="6" fill="rgba(15,18,24,0.07)">WAKE</text>
+          </svg>
+
+
+          <img class="wake-stage__contour wake-stage__contour--tl" src="{{copy.assetsDir}}/coastal-chart-watermark.webp" alt="" aria-hidden="true">
+          <img class="wake-stage__contour wake-stage__contour--br" src="{{copy.assetsDir}}/coastal-chart-watermark.webp" alt="" aria-hidden="true">
+
+
+          <div class="binary-stream wake-binary-stream wake-binary-stream--top" aria-hidden="true">
+            <div class="binary-stream__track">
+              <span>0 1</span><span>0 1 0</span><span>1 0 1 1</span><span>0 1 1 0</span><span>1 1 0 1</span><span>0 0 1</span><span>1 0 0 1</span><span>0 1 1</span>
+              <span>0 1</span><span>0 1 0</span><span>1 0 1 1</span><span>0 1 1 0</span><span>1 1 0 1</span><span>0 0 1</span><span>1 0 0 1</span><span>0 1 1</span>
+            </div>
+          </div>
+          <div class="binary-stream wake-binary-stream wake-binary-stream--bottom" aria-hidden="true">
+            <div class="binary-stream__track binary-stream__track--down">
+              <span>0 1</span><span>1 0</span><span>1 1</span><span>0 1</span><span>0 0</span><span>1 0</span><span>0 1</span><span>1 1</span>
+              <span>0 1</span><span>1 0</span><span>1 1</span><span>0 1</span><span>0 0</span><span>1 0</span><span>0 1</span><span>1 1</span>
+            </div>
+          </div>
+
+
+          <span class="wake-cross wake-cross--tl" aria-hidden="true"></span>
+          <span class="wake-cross wake-cross--tr" aria-hidden="true"></span>
+          <span class="wake-cross wake-cross--bl" aria-hidden="true"></span>
+          <span class="wake-cross wake-cross--br" aria-hidden="true"></span>
+
+
+          <img class="wake-stage__ribbon" src="{{copy.assetsDir}}/wake-ribbon-bg.webp" alt="">
+          <img class="wake-mobile-ribbon" src="{{copy.assetsDir}}/wake-mobile-plate.webp" alt="" aria-hidden="true">
+
+          <svg class="wake-mobile-svg" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+
+            <g transform="translate(242, 260)">
+              <circle r="84" fill="none" stroke="rgba(15,18,24,0.28)" stroke-width="0.9"/>
+              <circle r="75" fill="none" stroke="rgba(14,56,214,0.22)" stroke-width="0.7" stroke-dasharray="3 4"/>
+              <line x1="-88" y1="0" x2="-78" y2="0" stroke="rgba(15,18,24,0.34)" stroke-width="0.8"/>
+              <line x1="78" y1="0" x2="88" y2="0" stroke="rgba(15,18,24,0.34)" stroke-width="0.8"/>
+              <line x1="0" y1="-88" x2="0" y2="-78" stroke="rgba(15,18,24,0.34)" stroke-width="0.8"/>
+              <line x1="0" y1="78" x2="0" y2="88" stroke="rgba(15,18,24,0.34)" stroke-width="0.8"/>
+              <g data-wake-mobile-ticks></g>
+            </g>
+
+            <path d="M 44 108 C 118 144, 212 184, 198 282 C 186 364, 146 402, 166 456 C 188 518, 256 544, 322 580 L 354 600" fill="none" stroke="#F6F7F3" stroke-width="3.2" opacity="0.92"/>
+            <path d="M 44 108 C 118 144, 212 184, 198 282 C 186 364, 146 402, 166 456 C 188 518, 256 544, 322 580 L 354 600" fill="none" stroke="#0E38D6" stroke-width="1.45"/>
+            <polygon points="360,604 346,590 349,598 342,601" fill="#0E38D6"/>
+
+
+            <path class="wake-leader" data-wake-leader="0" d="M 104 150 L 154 54 L 184 54"/>
+            <circle cx="184" cy="54" r="2.2" fill="#0F1218"/>
+
+            <path class="wake-leader" data-wake-leader="1" d="M 198 282 L 166 218 L 152 218"/>
+            <circle cx="152" cy="218" r="2.2" fill="#0F1218"/>
+
+            <path class="wake-leader wake-leader--detour" data-wake-leader="2" d="M 166 444 H 204 Q 214 444 214 434 V 368 Q 214 358 222 358 H 224"/>
+            <path class="wake-leader wake-leader--detour-flow" d="M 166 444 H 204 Q 214 444 214 434 V 368 Q 214 358 222 358 H 224"/>
+            <circle cx="224" cy="358" r="2.2" fill="#0F1218"/>
+
+            <path class="wake-leader" data-wake-leader="3" d="M 322 580 L 246 580 L 218 540 L 198 540"/>
+            <circle cx="198" cy="540" r="2.2" fill="#0F1218"/>
+
+
+            <circle class="wake-node" data-wake-node="0" cx="104" cy="150" r="4.8" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.8"/>
+            <g class="wake-heartbeat-rings" transform="translate(198, 282)">
+              <circle class="wake-hb-ring wake-hb-ring--a" r="11" fill="none" stroke="rgba(246,247,243,0.85)" stroke-width="1"/>
+              <circle class="wake-hb-ring wake-hb-ring--b" r="18" fill="none" stroke="rgba(14,56,214,0.45)" stroke-width="0.9"/>
+            </g>
+            <circle class="wake-node" data-wake-node="1" cx="198" cy="282" r="4.8" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.8"/>
+            <circle class="wake-node is-active" data-wake-node="2" cx="166" cy="444" r="5" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.8"/>
+            <circle class="wake-node" data-wake-node="3" cx="322" cy="580" r="4.8" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.8"/>
+
+
+            <g class="wake-pointer" data-wake-mobile-pointer transform="translate(242, 260) rotate(-26)">
+              <polygon points="0,-124 2.4,-42 0,-34 -2.4,-42" fill="#0E38D6"/>
+              <polygon points="0,116 2.2,40 0,32 -2.2,40" fill="#0E38D6"/>
+              <polygon points="0,-44 3,0 0,42 -3,0" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.85"/>
+              <polygon points="0,-13 3,-3 13,0 3,3 0,13 -3,3 -13,0 -3,-3" fill="#F6F7F3" stroke="#0E38D6" stroke-width="1"/>
+              <circle r="2.8" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.2"/>
+            </g>
+            <text x="334" y="264" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="rgba(15,18,24,0.44)">37°12'</text>
+          </svg>
+
+
+          <canvas class="wake-stage__particles" aria-hidden="true"></canvas>
+
+
+          <div class="wake-mini-shard" aria-hidden="true"><img src="{{copy.assetsDir}}/map-shard-2.webp" alt=""></div>
+          <img class="wake-swallow wake-swallow--w1" src="{{copy.assetsDir}}/swallow-1-white.webp" alt="" aria-hidden="true">
+          <img class="wake-swallow wake-swallow--w2" src="{{copy.assetsDir}}/swallow-4-white.webp" alt="" aria-hidden="true">
+          <img class="wake-swallow wake-swallow--b1" src="{{copy.assetsDir}}/swallow-2-blue.webp" alt="" aria-hidden="true">
+          <img class="wake-swallow wake-swallow--b2" src="{{copy.assetsDir}}/swallow-3-blue.webp" alt="" aria-hidden="true">
+
+
+          <div class="wake-stage__ship-wrap" aria-hidden="true">
+            <img class="wake-stage__ship wake-stage__ship--desktop" src="{{copy.assetsDir}}/wake-ship-right.webp" alt="">
+            <img class="wake-stage__ship wake-stage__ship--mobile" src="{{copy.assetsDir}}/wake-ship-mobile-down.webp?v={{copy.assetVer}}" alt="">
+          </div>
+
+
+          <svg class="wake-stage__vectors" viewBox="0 0 1140 680" preserveAspectRatio="none" aria-hidden="true">
+
+            <line x1="72" y1="564" x2="762" y2="269" stroke="#F6F7F3" stroke-width="3.4" opacity="0.92"/>
+            <line class="wake-course-line" x1="72" y1="564" x2="762" y2="269" stroke="#0E38D6" stroke-width="1.55"/>
+            <line class="wake-course-arrow" x1="854" y1="230" x2="1054" y2="144" stroke="#0E38D6" stroke-width="2"/>
+            <polygon points="1064,140 1046,140 1052,145 1050,152" fill="#0E38D6"/>
+
+
+            <g class="wake-signal-comet" data-wake-comet transform="translate(646, 318)">
+              <circle r="11" fill="rgba(14,56,214,0.18)"/>
+              <circle r="5" fill="#F6F7F3" stroke="#0E38D6" stroke-width="1.6"/>
+            </g>
+
+
+            <path class="wake-leader" data-wake-leader="0" d="M 166 524 L 166 392"/>
+            <path class="wake-leader" data-wake-leader="1" d="M 414 418 L 414 294"/>
+            <path class="wake-leader wake-leader--detour" data-wake-leader="2" d="M 646 318 L 646 382 Q 646 396 660 396 L 716 396 Q 730 396 730 410 L 730 462"/>
+            <path class="wake-leader wake-leader--detour-flow" d="M 646 318 L 646 382 Q 646 396 660 396 L 716 396 Q 730 396 730 410 L 730 462"/>
+            <path class="wake-leader" data-wake-leader="3" d="M 962 184 L 962 324"/>
+
+
+            <circle cx="72" cy="564" r="5" fill="#F6F7F3" stroke="#0E38D6" stroke-width="1.8"/>
+            <circle class="wake-node" data-wake-node="0" cx="166" cy="524" r="5.5" fill="#0E38D6" stroke="#F6F7F3" stroke-width="2"/>
+            <g class="wake-heartbeat-rings" transform="translate(414, 418)">
+              <circle class="wake-hb-ring wake-hb-ring--a" r="14" fill="none" stroke="rgba(246,247,243,0.75)" stroke-width="1.1"/>
+              <circle class="wake-hb-ring wake-hb-ring--b" r="24" fill="none" stroke="rgba(14,56,214,0.45)" stroke-width="0.9"/>
+            </g>
+            <circle class="wake-node" data-wake-node="1" cx="414" cy="418" r="5.5" fill="#0E38D6" stroke="#F6F7F3" stroke-width="2"/>
+            <circle class="wake-node is-active" data-wake-node="2" cx="646" cy="318" r="6" fill="#0E38D6" stroke="#F6F7F3" stroke-width="2"/>
+            <circle class="wake-node" data-wake-node="3" cx="962" cy="184" r="5.5" fill="#0E38D6" stroke="#F6F7F3" stroke-width="2"/>
+
+
+            <g class="wake-pointer" data-wake-pointer transform="translate(520, 366) rotate(-22)">
+              <polygon points="0,-296 2.8,-88 0,-74 -2.8,-88" fill="#0E38D6"/>
+              <polygon points="0,262 2.6,82 0,68 -2.6,82" fill="#0E38D6"/>
+              <polygon points="0,-90 4.0,0 0,86 -4.0,0" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.9"/>
+              <line x1="0" y1="-292" x2="0" y2="258" stroke="rgba(246,247,243,0.9)" stroke-width="0.75"/>
+              <polygon points="0,-20 4.4,-4.4 20,0 4.4,4.4 0,20 -4.4,4.4 -20,0 -4.4,-4.4" fill="#F6F7F3" stroke="#0E38D6" stroke-width="1.1"/>
+              <circle r="3.8" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.4"/>
+            </g>
+          </svg>
+
+
+          <ol class="wake-strips">
+            <li class="wake-strip wake-strip--1" tabindex="0" role="button" aria-pressed="false" data-wake-idx="0">
+              <div class="wake-strip__badge wake-strip__badge--anchor" aria-hidden="true">
+                <img src="{{copy.assetsDir}}/day-emblem-anchor.webp" alt="">
+              </div>
+              <h3 class="wake-strip__bar"><time datetime="08:30">08:30</time> · {{copy.firstEvent}}</h3>
+              <p class="wake-strip__desc">{{copy.firstScene}}</p>
+              <code class="wake-strip__code">&gt; weft.recall(prev_plan)</code>
+            </li>
+
+            <li class="wake-strip wake-strip--2" tabindex="0" role="button" aria-pressed="false" data-wake-idx="1">
+              <div class="wake-strip__badge wake-strip__badge--compass" aria-hidden="true">
+                <img src="{{copy.assetsDir}}/day-emblem-compass.webp" alt="">
+              </div>
+              <h3 class="wake-strip__bar"><time datetime="12:00">12:00</time> · {{copy.secondEvent}}</h3>
+              <p class="wake-strip__desc">{{copy.secondScene}}</p>
+              <code class="wake-strip__code">&gt; cron.heartbeat(12:00)</code>
+            </li>
+
+            <li class="wake-strip wake-strip--3 is-active" tabindex="0" role="button" aria-pressed="true" data-wake-idx="2">
+              <div class="wake-strip__badge wake-strip__badge--helm" aria-hidden="true">
+                <img src="{{copy.assetsDir}}/day-emblem-helm.webp" alt="">
+              </div>
+              <h3 class="wake-strip__bar"><time datetime="16:45">16:45</time> · {{copy.thirdEvent}}</h3>
+              <p class="wake-strip__desc">{{copy.thirdScene}}</p>
+              <code class="wake-strip__code">&gt; route.fallback(ok)</code>
+            </li>
+
+            <li class="wake-strip wake-strip--4" tabindex="0" role="button" aria-pressed="false" data-wake-idx="3">
+              <div class="wake-strip__badge wake-strip__badge--sail" aria-hidden="true">
+                <img src="{{copy.assetsDir}}/day-emblem-sail.webp" alt="">
+              </div>
+              <h3 class="wake-strip__bar"><time datetime="21:10">21:10</time> · {{copy.fourthEvent}}</h3>
+              <p class="wake-strip__desc">{{copy.fourthScene}}</p>
+              <code class="wake-strip__code">&gt; policy.retry(auto_clean)</code>
+            </li>
+          </ol>
+
+          <div class="wake-stage__footer" aria-hidden="true">
+            <span>0° — 12° — 37° · The wake remembers where the ship has been.</span>
+            <span>{{copy.dayHint}}</span>
+          </div>
+        </div>
+      </div>
+    </section>
