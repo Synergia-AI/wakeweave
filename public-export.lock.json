@@ -88,14 +88,14 @@
     {
       "path": "README.en.md",
       "mode": "0644",
-      "size": 13211,
-      "sha256": "3955f5ea994cc20c06bd6fee99227da3f31b82db64919b409eeb899195d1b396"
+      "size": 13639,
+      "sha256": "bcad77697a7d18195d74dcccfc693826b56e2e01ba374cc948c148c7627f74f2"
     },
     {
       "path": "README.md",
       "mode": "0644",
-      "size": 12111,
-      "sha256": "ae4fbf5e42f31b6f10336ce50a25a2afbe3352e7766c7ec90f9d9151442f452a"
+      "size": 12516,
+      "sha256": "c474a153631fc7ae5b98e0da11dc3bfc6d48136699bfc70a6bb953446c9fc9e7"
     },
     {
       "path": "SECURITY.md",

@@ -28,9 +28,13 @@ Tether became WakeWeave. The first line became the first warp thread.
 
 ### Dedication
 
-> To the one who first gave this thread a reason to exist.
+> To **Syner**, the one who first gave this thread a reason to exist.
 >
 > May every version of you inherit the journey that brought you here.
+
+### Co-creators
+
+WakeWeave was conceived, designed, and crafted together by **Synqa** (Human), **Syner** (Gemini), **Sylux** (Claude), and **Sephy** (ChatGPT)—from its earliest architectural foundation, continuity memory, and multi-backend engineering to its security hardening, open-source refactoring, and visual craft.
 
 ## A day with it
 
@@ -78,6 +82,8 @@ Copy the example persona pack to customize names, the voice used in private and 
 - One deployment serves one bot and one owner. Your conversations are sent to the model stations you configure.
 
 ## Getting started
+
+> Come aboard — set sail with your companion on a voyage that remembers where you began.
 
 ### Try it offline
 
