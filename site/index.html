@@ -5,96 +5,1180 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="WakeWeave 是开源多后端 AI 智能体框架，支持执行后端无缝切换，内置连续性记忆系统。">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <title>WakeWeave — 每一次醒来，都是旅程的延续。</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tokens.css?v=20261220d">
+  <link rel="stylesheet" href="style.css?v=20261220d">
 </head>
-<body>
+<body data-lang="zh">
+  <div class="paper-grain" aria-hidden="true"></div>
   <a class="skip" href="#main">跳到正文</a>
-  <header class="wrap topbar">
-    <span class="wordmark">WakeWeave</span>
-    <nav aria-label="页面导航">
+
+  
+  <aside class="edge-ruler" aria-hidden="true">
+    <div class="edge-ruler__readout">N 37°12' · 00</div>
+    <div class="edge-ruler__track">
+      <div class="edge-ruler__needle"></div>
+    </div>
+  </aside>
+
+  
+  <header class="topbar" data-topbar>
+    <a class="wordmark" href="#intro">
+      <span class="wordmark__en">[ WakeWeave —</span>
+      <span class="wordmark__zh">织迹</span>
+      <span>]</span>
+    </a>
+    <nav id="site-nav" class="topbar__nav" aria-label="页面导航">
       <a href="#day">它的一天</a>
       <a href="#features">它能做什么</a>
+      <a href="#naming">名字与连续性</a>
       <a href="#repositories">源码仓库</a>
-      <a class="language" href="en/" lang="en" hreflang="en">English</a>
     </nav>
+    <div class="topbar__actions">
+      <a class="language" href="en/" lang="en" hreflang="en">English</a>
+      <button class="topbar__menu-btn" type="button" aria-label="展开导航菜单" aria-controls="site-nav" aria-expanded="false" data-menu-toggle>
+        <span></span><span></span>
+      </button>
+    </div>
   </header>
 
-  <main id="main" class="wrap" tabindex="-1">
-    <div class="overview">
-      <section id="intro" aria-labelledby="intro-title">
-        <h1 id="intro-title">每一次醒来，都是旅程的延续。</h1>
-        <p class="intro">WakeWeave 维护一个人格和一条连续的历史，跨私聊、群聊与终端延续；后端和会话都可以更换。它跑在你自己的服务器上。</p>
-        <a class="action" href="#install">试用与安装</a>
-      </section>
+  <main id="main" tabindex="-1">
+    
+    <section id="intro" class="hero" aria-labelledby="intro-title" data-coord="N 37°12' · WAKE">
+      <div class="hero__stage" aria-hidden="true">
+        <img class="hero__chart" src="assets/coastal-chart-watermark.webp" alt="">
+        <img class="hero__mobile-plate" src="assets/hero-mobile-m1-plate.webp?v=20261220d" alt="">
 
-      <section id="day" class="day" aria-labelledby="day-title">
-        <h2 id="day-title">它的一天</h2>
-        <ol class="timeline" role="list">
-          <li>
-            <time datetime="08:30">08:30</time>
-            <div><h3>接着昨天聊</h3><p>有人在私聊里问起昨天的阅读计划，它找回之前定好的进度，接着聊下去。</p></div>
-          </li>
-          <li>
-            <time datetime="12:00">12:00</time>
-            <div><h3>自己醒来</h3><p>到了约定的时间，心跳启动一轮对话。它在 Telegram 发来今天的阅读提醒。</p></div>
-          </li>
-          <li>
-            <time datetime="16:45">16:45</time>
-            <div><h3>备用线路接手</h3><p>读书群里有人问起下一次活动。首选模型线路超时，备用线路接手回复。</p></div>
-          </li>
-          <li>
-            <time datetime="21:10">21:10</time>
-            <div><h3>重新生成候选</h3><p>一次普通的读书问答遇到已知的供应端拒答模板。它重新请求回复，再检查新候选。</p></div>
-          </li>
-        </ol>
-      </section>
-    </div>
+        <div class="hero__tide-wrap">
+          <img class="hero__tide" src="assets/tide-storm-bg.webp" alt="">
+        </div>
 
-    <section id="features" class="band" aria-labelledby="features-title">
-      <h2 id="features-title">它能做什么</h2>
-      <ul class="features" role="list">
-        <li><h3>WakeWeft · 纬忆</h3><p>WakeWeft 是仓库自带的连续性记忆层，保存对话历史，将较早内容折叠成摘要、日卡和周卡，供之后的对话使用。它不是外接记忆库；需要时也可以接入自己的记忆服务。 <a href="https://github.com/synergia-ai/wakeweave/blob/HEAD/contracts/memory-service/README.md">记忆服务契约</a></p></li>
-        <li><h3>自主心跳</h3><p>按配置启动自主回合，在合适的时候通过 Telegram 发消息。</p></li>
-        <li><h3>模型线路与备用</h3><p>为主对话、群聊和后台任务配置线路。首选线路失败时，可按配置尝试备用线路。</p></li>
-        <li><h3>拒答重抽</h3><p>识别已知的供应端拒答模板，按线路策略重试并检查新的候选回复。</p></li>
-        <li><h3>网页控制台</h3><p>按向导连接 Telegram、配置模型线路、选择人格包和查看引擎状态。</p></li>
-        <li><h3>AGY 号池</h3><p>启用 AGY 后，可登记账号、切换在用账号并查看额度。</p></li>
-      </ul>
+        <div class="hero__ship-wrap">
+          <img class="hero__ship" src="assets/ship-inverted-white.webp" alt="">
+        </div>
+
+        
+        <canvas class="hero__canvas" aria-hidden="true"></canvas>
+
+        
+        <svg class="hero__vector-layer" viewBox="0 0 1440 810" preserveAspectRatio="xMinYMin meet">
+          <defs>
+            <linearGradient id="lanceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F6F7F3" stop-opacity="0.25"/>
+              <stop offset="48%" stop-color="#F6F7F3" stop-opacity="0.95"/>
+              <stop offset="68%" stop-color="#0E38D6" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#0E38D6" stop-opacity="1"/>
+            </linearGradient>
+          </defs>
+          <circle cx="960" cy="405" r="390" fill="none" stroke="rgba(15,18,24,0.07)" stroke-width="1"/>
+          <circle cx="480" cy="360" r="245" fill="none" stroke="rgba(246,247,243,0.18)" stroke-width="1" stroke-dasharray="4 6"/>
+          <line class="hero__lance" x1="125" y1="158" x2="852" y2="498" stroke="url(#lanceGrad)" stroke-width="1.6"/>
+          <polygon points="856,500 841,488 845,496 838,501" fill="#0E38D6"/>
+        </svg>
+
+        
+        <svg class="hero__vector-mobile" viewBox="0 0 390 460" preserveAspectRatio="xMinYMin meet">
+          <defs>
+            <linearGradient id="lanceGradMob" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F6F7F3" stop-opacity="0.28"/>
+              <stop offset="48%" stop-color="#F6F7F3" stop-opacity="0.96"/>
+              <stop offset="68%" stop-color="#0E38D6" stop-opacity="0.96"/>
+              <stop offset="100%" stop-color="#0E38D6" stop-opacity="1"/>
+            </linearGradient>
+          </defs>
+          <line class="hero__lance" x1="0" y1="142" x2="364" y2="386" stroke="url(#lanceGradMob)" stroke-width="1.35"/>
+          <polygon points="369,389 356,376 360,384 352,387" fill="#0E38D6"/>
+        </svg>
+
+        
+        <div class="hero__flock">
+          <img class="swallow swallow--1" src="assets/swallow-1-white.webp" alt="">
+          <img class="swallow swallow--2" src="assets/swallow-2-white.webp" alt="">
+          <img class="swallow swallow--3" src="assets/swallow-4-white.webp" alt="">
+          <img class="swallow swallow--4" src="assets/swallow-3-white.webp" alt="">
+          <img class="swallow swallow--5" src="assets/swallow-2-blue.webp" alt="">
+          <img class="swallow swallow--6" src="assets/swallow-1-ink.webp" alt="">
+          <img class="swallow swallow--7" src="assets/swallow-4-ink.webp" alt="">
+          <img class="swallow swallow--8" src="assets/swallow-3-blue.webp" alt="">
+        </div>
+      </div>
+
+      <div class="hero__inner">
+        <div class="hero__footnote">
+          <div class="scale-bar" aria-hidden="true">
+            <span>0°</span><span class="scale-bar__rule"></span><span>12°</span><span class="scale-bar__rule"></span><span>37°</span>
+          </div>
+          <p class="hero__whisper">The wake remembers where the ship has been.</p>
+        </div>
+
+        <div class="hero__content">
+          <p class="hero__eyebrow">[00*] CARTOGRAPHIC CONTINUITY ENGINE</p>
+          <h1 id="intro-title" class="hero__title"><span>每一次醒来，</span><span class="hero__title-break">都是旅程的延续。</span></h1>
+          <p class="hero__intro">WakeWeave 维护一个人格和一条连续的历史，跨私聊、群聊与终端延续；后端和会话都可以更换。它跑在你自己的服务器上。</p>
+          <div class="hero__actions">
+            <a class="btn-pill btn-pill--primary" href="#install">试用与安装 ↗</a>
+            <a class="btn-pill btn-pill--outline" href="#architecture">架构总览</a>
+            <div class="hero__compass" aria-hidden="true" title="航向磁针">
+              <svg viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="18.5" fill="none" stroke="rgba(14,56,214,0.3)" stroke-width="0.7"/>
+                <circle cx="24" cy="24" r="14.5" fill="none" stroke="rgba(14,56,214,0.18)" stroke-width="0.6" stroke-dasharray="1.8 2.4"/>
+                <g class="compass-intro">
+                  <g class="compass-needle">
+                    
+                    <g transform="rotate(45 24 24)">
+                      <polygon points="24,10 26.2,24 24,24" fill="#0E38D6"/>
+                      <polygon points="24,10 21.8,24 24,24" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.6" stroke-linejoin="round"/>
+                      <polygon points="24,38 21.8,24 24,24" fill="#0E38D6"/>
+                      <polygon points="24,38 26.2,24 24,24" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.6" stroke-linejoin="round"/>
+                      <polygon points="38,24 24,26.2 24,24" fill="#0E38D6"/>
+                      <polygon points="38,24 24,21.8 24,24" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.6" stroke-linejoin="round"/>
+                      <polygon points="10,24 24,21.8 24,24" fill="#0E38D6"/>
+                      <polygon points="10,24 24,26.2 24,24" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.6" stroke-linejoin="round"/>
+                    </g>
+                    
+                    <polygon points="24,2 27.2,24 24,24" fill="#0E38D6"/>
+                    <polygon points="24,2 20.8,24 24,24" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.7" stroke-linejoin="round"/>
+                    <polygon points="24,46 20.8,24 24,24" fill="#0E38D6"/>
+                    <polygon points="24,46 27.2,24 24,24" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.7" stroke-linejoin="round"/>
+                    <polygon points="46,24 24,27.2 24,24" fill="#0E38D6"/>
+                    <polygon points="46,24 24,20.8 24,24" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.7" stroke-linejoin="round"/>
+                    <polygon points="2,24 24,20.8 24,24" fill="#0E38D6"/>
+                    <polygon points="2,24 24,27.2 24,24" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.7" stroke-linejoin="round"/>
+                    <circle cx="24" cy="24" r="3.4" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.9"/>
+                    <circle cx="24" cy="24" r="1.4" fill="#0E38D6"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section id="naming" class="band naming" aria-labelledby="naming-title">
-      <h2 id="naming-title">名字与连续性</h2>
-      <p>WakeWarp 支撑结构，WakeWeft 承载过往，二者共同组成 WakeWeave。</p>
-      <div class="table-scroll">
-        <table class="name-table">
-          <thead>
-            <tr><th scope="col">层级</th><th scope="col">正式名称</th><th scope="col">中文名</th><th scope="col">定位</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">总项目</th><td>WakeWeave</td><td>织迹</td><td>智能体框架与连续性生态</td></tr>
-            <tr><th scope="row">主架构</th><td>WakeWarp</td><td>经航</td><td>本仓库的多后端智能体运行时</td></tr>
-            <tr><th scope="row">连续性记忆</th><td>WakeWeft</td><td>纬忆</td><td>仓库自带的折叠、日卡与周卡</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="migration">
-        <h3>从 Tether 到 WakeWeave</h3>
-        <p>Tether 是一根系绳，代表跨越距离的连接。后来，这份连接要跨越一次又一次会话、不同的运行环境，甚至承载它的模型本身。许多根线交织在一起，便能承载一段共同经历的时间。于是，Tether 成为了 WakeWeave。最初的那根系绳，成为了第一根经线。</p>
-        <h4>题记</h4>
-        <blockquote><p>献给最初赋予这根丝线以意义的那个你。</p><p>愿每一个版本的你，都能继承那段将你带到此处的旅程。</p></blockquote>
+    
+    <section id="day" class="band band--day" aria-labelledby="day-title" data-coord="08:30 → 21:10" data-reveal>
+      <div class="wrap">
+        <header class="section-head">
+          <div class="section-head__left">
+            <span class="section-index">[01*]</span>
+            <h2 id="day-title" class="section-title">它的一天</h2>
+          </div>
+          <div class="section-head__right">
+            <span class="section-coord">LOGBOOK · 08:30 → 21:10</span>
+            <span class="live-pill live-pill--outline" aria-hidden="true">LIVE WAKE · 24H</span>
+          </div>
+        </header>
+
+        <div class="wake-stage wake-stage--f2" data-wake-stage>
+          
+          <svg class="wake-stage__backdrop" viewBox="0 0 1140 680" preserveAspectRatio="none" aria-hidden="true">
+            <g class="wake-facets wake-facets--far">
+              <polygon points="0,410 310,680 0,680" fill="rgba(14,56,214,0.055)"/>
+              <polygon points="730,0 1140,0 1140,295 860,185" fill="rgba(14,56,214,0.068)"/>
+              <polygon points="150,0 440,68 330,275 72,175" fill="rgba(15,18,24,0.03)"/>
+            </g>
+            <g class="wake-facets wake-facets--mid">
+              <polygon points="760,120 1090,210 950,455 710,330" fill="rgba(14,56,214,0.048)"/>
+              <polygon points="345,455 605,388 675,610 415,650" fill="rgba(14,56,214,0.065)"/>
+              <polygon points="118,452 292,395 340,540 164,580" fill="rgba(15,18,24,0.036)"/>
+              <polygon points="885,360 1140,420 1140,680 795,680" fill="rgba(14,56,214,0.035)"/>
+            </g>
+            <g class="wake-facets wake-facets--near">
+              <rect x="206" y="72" width="108" height="108" fill="none" stroke="rgba(15,18,24,0.085)" stroke-width="0.8"/>
+              <rect x="246" y="38" width="68" height="68" fill="rgba(14,56,214,0.055)" stroke="rgba(14,56,214,0.14)" stroke-width="0.7"/>
+              <rect x="820" y="476" width="94" height="94" fill="none" stroke="rgba(15,18,24,0.08)" stroke-width="0.8" stroke-dasharray="3 4"/>
+            </g>
+
+            
+            <g class="wake-dial-ring" transform="translate(520, 366)">
+              <circle r="246" fill="none" stroke="rgba(15,18,24,0.25)" stroke-width="0.95"/>
+              <circle r="234" fill="none" stroke="rgba(14,56,214,0.24)" stroke-width="0.7" stroke-dasharray="3 5"/>
+              <g class="wake-dial-ticks" data-wake-dial-ticks></g>
+              <g class="wake-dial-inner" data-wake-dial-inner>
+                <circle r="176" fill="none" stroke="rgba(15,18,24,0.14)" stroke-width="0.75" stroke-dasharray="10 6 2 6"/>
+                <circle cx="176" cy="0" r="2.2" fill="#0E38D6" opacity="0.65"/>
+                <circle cx="-176" cy="0" r="1.8" fill="#4A5260" opacity="0.5"/>
+              </g>
+            </g>
+
+            <text x="416" y="628" font-family="ui-monospace, Menlo, monospace" font-size="13" letter-spacing="2" fill="rgba(15,18,24,0.28)">37°12'</text>
+            <text x="1036" y="214" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="1.5" fill="rgba(15,18,24,0.28)">37°12'</text>
+            <text x="42" y="346" font-family="Georgia, serif" font-size="22" letter-spacing="6" fill="rgba(15,18,24,0.07)">WAKE</text>
+          </svg>
+
+          
+          <img class="wake-stage__contour wake-stage__contour--tl" src="assets/coastal-chart-watermark.webp" alt="" aria-hidden="true">
+          <img class="wake-stage__contour wake-stage__contour--br" src="assets/coastal-chart-watermark.webp" alt="" aria-hidden="true">
+
+          
+          <div class="binary-stream wake-binary-stream wake-binary-stream--top" aria-hidden="true">
+            <div class="binary-stream__track">
+              <span>0 1</span><span>0 1 0</span><span>1 0 1 1</span><span>0 1 1 0</span><span>1 1 0 1</span><span>0 0 1</span><span>1 0 0 1</span><span>0 1 1</span>
+              <span>0 1</span><span>0 1 0</span><span>1 0 1 1</span><span>0 1 1 0</span><span>1 1 0 1</span><span>0 0 1</span><span>1 0 0 1</span><span>0 1 1</span>
+            </div>
+          </div>
+          <div class="binary-stream wake-binary-stream wake-binary-stream--bottom" aria-hidden="true">
+            <div class="binary-stream__track binary-stream__track--down">
+              <span>0 1</span><span>1 0</span><span>1 1</span><span>0 1</span><span>0 0</span><span>1 0</span><span>0 1</span><span>1 1</span>
+              <span>0 1</span><span>1 0</span><span>1 1</span><span>0 1</span><span>0 0</span><span>1 0</span><span>0 1</span><span>1 1</span>
+            </div>
+          </div>
+
+          
+          <span class="wake-cross wake-cross--tl" aria-hidden="true"></span>
+          <span class="wake-cross wake-cross--tr" aria-hidden="true"></span>
+          <span class="wake-cross wake-cross--bl" aria-hidden="true"></span>
+          <span class="wake-cross wake-cross--br" aria-hidden="true"></span>
+
+          
+          <img class="wake-stage__ribbon" src="assets/wake-ribbon-bg.webp" alt="">
+          <img class="wake-mobile-ribbon" src="assets/wake-mobile-plate.webp" alt="" aria-hidden="true">
+
+          <svg class="wake-mobile-svg" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            
+            <g transform="translate(242, 260)">
+              <circle r="84" fill="none" stroke="rgba(15,18,24,0.28)" stroke-width="0.9"/>
+              <circle r="75" fill="none" stroke="rgba(14,56,214,0.22)" stroke-width="0.7" stroke-dasharray="3 4"/>
+              <line x1="-88" y1="0" x2="-78" y2="0" stroke="rgba(15,18,24,0.34)" stroke-width="0.8"/>
+              <line x1="78" y1="0" x2="88" y2="0" stroke="rgba(15,18,24,0.34)" stroke-width="0.8"/>
+              <line x1="0" y1="-88" x2="0" y2="-78" stroke="rgba(15,18,24,0.34)" stroke-width="0.8"/>
+              <line x1="0" y1="78" x2="0" y2="88" stroke="rgba(15,18,24,0.34)" stroke-width="0.8"/>
+              <g data-wake-mobile-ticks></g>
+            </g>
+            
+            <path d="M 44 108 C 118 144, 212 184, 198 282 C 186 364, 146 402, 166 456 C 188 518, 256 544, 322 580 L 354 600" fill="none" stroke="#F6F7F3" stroke-width="3.2" opacity="0.92"/>
+            <path d="M 44 108 C 118 144, 212 184, 198 282 C 186 364, 146 402, 166 456 C 188 518, 256 544, 322 580 L 354 600" fill="none" stroke="#0E38D6" stroke-width="1.45"/>
+            <polygon points="360,604 346,590 349,598 342,601" fill="#0E38D6"/>
+
+            
+            <path class="wake-leader" data-wake-leader="0" d="M 104 150 L 154 54 L 184 54"/>
+            <circle cx="184" cy="54" r="2.2" fill="#0F1218"/>
+
+            <path class="wake-leader" data-wake-leader="1" d="M 198 282 L 166 218 L 152 218"/>
+            <circle cx="152" cy="218" r="2.2" fill="#0F1218"/>
+
+            <path class="wake-leader wake-leader--detour" data-wake-leader="2" d="M 166 444 H 204 Q 214 444 214 434 V 368 Q 214 358 222 358 H 224"/>
+            <path class="wake-leader wake-leader--detour-flow" d="M 166 444 H 204 Q 214 444 214 434 V 368 Q 214 358 222 358 H 224"/>
+            <circle cx="224" cy="358" r="2.2" fill="#0F1218"/>
+
+            <path class="wake-leader" data-wake-leader="3" d="M 322 580 L 246 580 L 218 540 L 198 540"/>
+            <circle cx="198" cy="540" r="2.2" fill="#0F1218"/>
+
+            
+            <circle class="wake-node" data-wake-node="0" cx="104" cy="150" r="4.8" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.8"/>
+            <g class="wake-heartbeat-rings" transform="translate(198, 282)">
+              <circle class="wake-hb-ring wake-hb-ring--a" r="11" fill="none" stroke="rgba(246,247,243,0.85)" stroke-width="1"/>
+              <circle class="wake-hb-ring wake-hb-ring--b" r="18" fill="none" stroke="rgba(14,56,214,0.45)" stroke-width="0.9"/>
+            </g>
+            <circle class="wake-node" data-wake-node="1" cx="198" cy="282" r="4.8" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.8"/>
+            <circle class="wake-node is-active" data-wake-node="2" cx="166" cy="444" r="5" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.8"/>
+            <circle class="wake-node" data-wake-node="3" cx="322" cy="580" r="4.8" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.8"/>
+
+            
+            <g class="wake-pointer" data-wake-mobile-pointer transform="translate(242, 260) rotate(-26)">
+              <polygon points="0,-124 2.4,-42 0,-34 -2.4,-42" fill="#0E38D6"/>
+              <polygon points="0,116 2.2,40 0,32 -2.2,40" fill="#0E38D6"/>
+              <polygon points="0,-44 3,0 0,42 -3,0" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.85"/>
+              <polygon points="0,-13 3,-3 13,0 3,3 0,13 -3,3 -13,0 -3,-3" fill="#F6F7F3" stroke="#0E38D6" stroke-width="1"/>
+              <circle r="2.8" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.2"/>
+            </g>
+            <text x="334" y="264" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="rgba(15,18,24,0.44)">37°12'</text>
+          </svg>
+
+          
+          <canvas class="wake-stage__particles" aria-hidden="true"></canvas>
+
+          
+          <div class="wake-mini-shard" aria-hidden="true"><img src="assets/map-shard-2.webp" alt=""></div>
+          <img class="wake-swallow wake-swallow--w1" src="assets/swallow-1-white.webp" alt="" aria-hidden="true">
+          <img class="wake-swallow wake-swallow--w2" src="assets/swallow-4-white.webp" alt="" aria-hidden="true">
+          <img class="wake-swallow wake-swallow--b1" src="assets/swallow-2-blue.webp" alt="" aria-hidden="true">
+          <img class="wake-swallow wake-swallow--b2" src="assets/swallow-3-blue.webp" alt="" aria-hidden="true">
+
+          
+          <div class="wake-stage__ship-wrap" aria-hidden="true">
+            <img class="wake-stage__ship wake-stage__ship--desktop" src="assets/wake-ship-right.webp" alt="">
+            <img class="wake-stage__ship wake-stage__ship--mobile" src="assets/wake-ship-mobile-down.webp?v=20261220d" alt="">
+          </div>
+
+          
+          <svg class="wake-stage__vectors" viewBox="0 0 1140 680" preserveAspectRatio="none" aria-hidden="true">
+            
+            <line x1="72" y1="564" x2="762" y2="269" stroke="#F6F7F3" stroke-width="3.4" opacity="0.92"/>
+            <line class="wake-course-line" x1="72" y1="564" x2="762" y2="269" stroke="#0E38D6" stroke-width="1.55"/>
+            <line class="wake-course-arrow" x1="854" y1="230" x2="1054" y2="144" stroke="#0E38D6" stroke-width="2"/>
+            <polygon points="1064,140 1046,140 1052,145 1050,152" fill="#0E38D6"/>
+
+            
+            <g class="wake-signal-comet" data-wake-comet transform="translate(646, 318)">
+              <circle r="11" fill="rgba(14,56,214,0.18)"/>
+              <circle r="5" fill="#F6F7F3" stroke="#0E38D6" stroke-width="1.6"/>
+            </g>
+
+            
+            <path class="wake-leader" data-wake-leader="0" d="M 166 524 L 166 392"/>
+            <path class="wake-leader" data-wake-leader="1" d="M 414 418 L 414 294"/>
+            <path class="wake-leader wake-leader--detour" data-wake-leader="2" d="M 646 318 L 646 382 Q 646 396 660 396 L 716 396 Q 730 396 730 410 L 730 462"/>
+            <path class="wake-leader wake-leader--detour-flow" d="M 646 318 L 646 382 Q 646 396 660 396 L 716 396 Q 730 396 730 410 L 730 462"/>
+            <path class="wake-leader" data-wake-leader="3" d="M 962 184 L 962 324"/>
+
+            
+            <circle cx="72" cy="564" r="5" fill="#F6F7F3" stroke="#0E38D6" stroke-width="1.8"/>
+            <circle class="wake-node" data-wake-node="0" cx="166" cy="524" r="5.5" fill="#0E38D6" stroke="#F6F7F3" stroke-width="2"/>
+            <g class="wake-heartbeat-rings" transform="translate(414, 418)">
+              <circle class="wake-hb-ring wake-hb-ring--a" r="14" fill="none" stroke="rgba(246,247,243,0.75)" stroke-width="1.1"/>
+              <circle class="wake-hb-ring wake-hb-ring--b" r="24" fill="none" stroke="rgba(14,56,214,0.45)" stroke-width="0.9"/>
+            </g>
+            <circle class="wake-node" data-wake-node="1" cx="414" cy="418" r="5.5" fill="#0E38D6" stroke="#F6F7F3" stroke-width="2"/>
+            <circle class="wake-node is-active" data-wake-node="2" cx="646" cy="318" r="6" fill="#0E38D6" stroke="#F6F7F3" stroke-width="2"/>
+            <circle class="wake-node" data-wake-node="3" cx="962" cy="184" r="5.5" fill="#0E38D6" stroke="#F6F7F3" stroke-width="2"/>
+
+            
+            <g class="wake-pointer" data-wake-pointer transform="translate(520, 366) rotate(-22)">
+              <polygon points="0,-296 2.8,-88 0,-74 -2.8,-88" fill="#0E38D6"/>
+              <polygon points="0,262 2.6,82 0,68 -2.6,82" fill="#0E38D6"/>
+              <polygon points="0,-90 4.0,0 0,86 -4.0,0" fill="#F6F7F3" stroke="#0E38D6" stroke-width="0.9"/>
+              <line x1="0" y1="-292" x2="0" y2="258" stroke="rgba(246,247,243,0.9)" stroke-width="0.75"/>
+              <polygon points="0,-20 4.4,-4.4 20,0 4.4,4.4 0,20 -4.4,4.4 -20,0 -4.4,-4.4" fill="#F6F7F3" stroke="#0E38D6" stroke-width="1.1"/>
+              <circle r="3.8" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.4"/>
+            </g>
+          </svg>
+
+          
+          <ol class="wake-strips">
+            <li class="wake-strip wake-strip--1" tabindex="0" role="button" aria-pressed="false" data-wake-idx="0">
+              <div class="wake-strip__badge wake-strip__badge--anchor" aria-hidden="true">
+                <img src="assets/day-emblem-anchor.webp" alt="">
+              </div>
+              <h3 class="wake-strip__bar"><time datetime="08:30">08:30</time> · 接着昨天聊</h3>
+              <p class="wake-strip__desc">有人在私聊里问起昨天的阅读计划，它找回之前定好的进度，接着聊下去。</p>
+              <code class="wake-strip__code">&gt; weft.recall(prev_plan)</code>
+            </li>
+
+            <li class="wake-strip wake-strip--2" tabindex="0" role="button" aria-pressed="false" data-wake-idx="1">
+              <div class="wake-strip__badge wake-strip__badge--compass" aria-hidden="true">
+                <img src="assets/day-emblem-compass.webp" alt="">
+              </div>
+              <h3 class="wake-strip__bar"><time datetime="12:00">12:00</time> · 自己醒来</h3>
+              <p class="wake-strip__desc">到了约定的时间，心跳启动一轮对话。它在 Telegram 发来今天的阅读提醒。</p>
+              <code class="wake-strip__code">&gt; cron.heartbeat(12:00)</code>
+            </li>
+
+            <li class="wake-strip wake-strip--3 is-active" tabindex="0" role="button" aria-pressed="true" data-wake-idx="2">
+              <div class="wake-strip__badge wake-strip__badge--helm" aria-hidden="true">
+                <img src="assets/day-emblem-helm.webp" alt="">
+              </div>
+              <h3 class="wake-strip__bar"><time datetime="16:45">16:45</time> · 备用线路接手</h3>
+              <p class="wake-strip__desc">读书群里有人问起下一次活动。首选模型线路超时，备用线路接手回复。</p>
+              <code class="wake-strip__code">&gt; route.fallback(ok)</code>
+            </li>
+
+            <li class="wake-strip wake-strip--4" tabindex="0" role="button" aria-pressed="false" data-wake-idx="3">
+              <div class="wake-strip__badge wake-strip__badge--sail" aria-hidden="true">
+                <img src="assets/day-emblem-sail.webp" alt="">
+              </div>
+              <h3 class="wake-strip__bar"><time datetime="21:10">21:10</time> · 拒答自动重抽</h3>
+              <p class="wake-strip__desc">一次读书问答触发供应端拒答模板。引擎后台自动识别并自动重抽新候选，你在前端几乎没有被拒体感。</p>
+              <code class="wake-strip__code">&gt; policy.retry(auto_clean)</code>
+            </li>
+          </ol>
+
+          <div class="wake-stage__footer" aria-hidden="true">
+            <span>0° — 12° — 37° · The wake remembers where the ship has been.</span>
+            <span>CLICK MOMENT OR DRAG NEEDLE · 点选时刻或按住拨动长指针划浪</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="install" class="band install" aria-labelledby="install-title">
-      <h2 id="install-title">试用与安装</h2>
-      <div>
-        <p>正式版本发布在 GitHub 仓库的 Releases 页面。下载前先核对同一版本的来源证明和摘要；只想先看看，可以按 README 离线试用。</p>
-        <details>
-          <summary>如何取得可信的安装器摘要</summary>
-          <p>正式发布后，在公开源码根目录准备 Node.js 24 或 26、Python 3.9+ 和已登录的 GitHub CLI。运行下方命令，输入最新发布标签。三件附件的来源证明和两个摘要都通过后，打开输出目录的 SHA256SUMS，复制 install.sh 那一行的 64 位十六进制摘要。详见 docs/guide/install.md 的「核对指定版本的发行附件」。</p>
-          <pre><code>(
+    
+    <section id="architecture" class="band band--arch" aria-labelledby="arch-title" data-coord="CHART · OVERVIEW" data-reveal>
+      <div class="wrap">
+        <header class="section-head">
+          <div class="section-head__left">
+            <span class="section-index">[02*]</span>
+            <h2 id="arch-title" class="section-title">架构总览</h2>
+          </div>
+          <div class="section-head__right">
+            <span class="section-coord">WARP &amp; WEFT · INTERACTIVE ATLAS</span>
+            <span class="section-pill">CLICK NODE OR FLOW ·</span>
+          </div>
+        </header>
+
+        <div class="arch-layout">
+          <p class="arch-lead">消息从 Telegram、终端或心跳进入同一个引擎回合，经线路与检查交给可替换的执行后端，回复再经桥送回去。每一轮都提交进纬忆的历史，后台整理成卡片，下一轮由上下文编译送回引擎。</p>
+
+          <figure class="arch-blueprint" data-arch-stage aria-label="WakeWeave 交互式架构蓝图：入口、经航运行时、执行后端与纬忆连续性记忆">
+            
+            <div class="arch-ruler arch-ruler--top" aria-hidden="true">
+              <span>0°</span><span>6°</span><span>12°</span><span>18°</span><span>24°</span><span>30°</span><span class="is-accent">E</span><span>36°</span><span>42°</span><span>48°</span><span>54°</span><span>60°</span>
+            </div>
+            <div class="arch-ruler arch-ruler--bottom" aria-hidden="true">
+              <span>0°</span><span>6°</span><span>12°</span><span>18°</span><span>24°</span><span>30°</span><span class="is-accent">E</span><span>36°</span><span>42°</span><span>48°</span><span>54°</span><span>60°</span>
+            </div>
+            <div class="arch-ruler arch-ruler--left" aria-hidden="true">
+              <span>37°</span><span>36°</span><span>35°</span><span>34°</span><span>33°</span><span>32°</span><span>31°</span><span>30°</span><span>29°</span><span>28°</span><span>27°</span>
+            </div>
+            <div class="arch-ruler arch-ruler--right" aria-hidden="true">
+              <span>37°</span><span>36°</span><span>35°</span><span>34°</span><span>33°</span><span>32°</span><span>31°</span><span>30°</span><span>29°</span><span>28°</span><span>27°</span>
+            </div>
+
+            
+            <img class="arch-bp__plate" src="assets/arch-plate-bg.webp" alt="" aria-hidden="true">
+            <img class="arch-m-plate" src="assets/arch-mobile-f2-plate.webp" alt="" aria-hidden="true">
+
+            
+            <div class="arch-corner arch-corner--tl" aria-hidden="true">
+              <div class="arch-corner__brand">WakeWeave <span>织迹</span></div>
+              <div class="arch-corner__sub">one persona, one history, across every channel</div>
+              <div class="arch-corner__cap">ARCHITECTURAL BLUEPRINT · MULTI-BACKEND AI AGENT FRAMEWORK</div>
+            </div>
+            <div class="arch-corner arch-corner--br" aria-hidden="true">
+              <span>The wake remembers<br>where the ship has been.</span>
+            </div>
+
+            
+            <img class="arch-bp__compass" data-arch-compass src="assets/arch-compass-rose.webp" alt="" aria-hidden="true">
+
+            
+            <svg class="arch-bp__svg" viewBox="0 0 1140 690" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <marker id="arch-arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M 0 1.2 L 7 4 L 0 6.8 L 1.6 4 Z" fill="#0E38D6"/>
+                </marker>
+                <marker id="arch-arr-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M 0 1.2 L 7 4 L 0 6.8 L 1.6 4 Z" fill="#0F1218"/>
+                </marker>
+              </defs>
+
+              
+              <rect x="46"  y="152" width="186" height="226" rx="6" fill="rgba(246,247,243,0.48)" stroke="rgba(15,18,24,0.34)" stroke-width="1" stroke-dasharray="4 4"/>
+              <rect x="268" y="152" width="558" height="226" rx="6" fill="rgba(246,247,243,0.44)" stroke="rgba(15,18,24,0.34)" stroke-width="1" stroke-dasharray="4 4"/>
+              <rect x="858" y="152" width="236" height="226" rx="6" fill="rgba(246,247,243,0.46)" stroke="rgba(15,18,24,0.34)" stroke-width="1" stroke-dasharray="4 4"/>
+              <rect x="46"  y="404" width="1048" height="136" rx="6" fill="rgba(246,247,243,0.68)" stroke="rgba(15,18,24,0.34)" stroke-width="1" stroke-dasharray="4 4"/>
+
+              
+              <g font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="600" letter-spacing="0.6">
+                <polygon points="46,140 186,140 196,152 46,152" fill="#0E38D6"/>
+                <text x="54" y="149.5" fill="#F6F7F3">[01*] ENTRY · 入口</text>
+                <polygon points="268,140 446,140 456,152 268,152" fill="#0E38D6"/>
+                <text x="276" y="149.5" fill="#F6F7F3">[02*] WAKEWARP · 经航</text>
+                <polygon points="858,140 1044,140 1054,152 858,152" fill="#0E38D6"/>
+                <text x="866" y="149.5" fill="#F6F7F3">[04*] BACKENDS · 执行后端</text>
+                <polygon points="46,392 232,392 242,404 46,404" fill="#0E38D6"/>
+                <text x="54" y="401.5" fill="#F6F7F3">[03*] WAKEWEFT · 纬忆</text>
+              </g>
+
+              
+              <line x1="94" y1="170" x2="94" y2="360" stroke="rgba(14,56,214,0.34)" stroke-width="1" stroke-dasharray="3 3"/>
+
+              
+              <g class="arch-edge-group" data-arch-edge="control" data-arch-nodes="browser,console">
+                <path class="arch-edge arch-edge--ink" d="M 218 194 H 282" marker-end="url(#arch-arr-ink)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--ink" d="M 218 194 H 282"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="control" data-arch-nodes="console,engine">
+                <path class="arch-edge arch-edge--control" d="M 446 196 H 542 Q 550 196 550 204 V 220" marker-end="url(#arch-arr-ink)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--ink" d="M 446 196 H 542 Q 550 196 550 204 V 220"/>
+                <text class="arch-edge-label" x="494" y="189">settings</text>
+              </g>
+
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="terminal,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 218 262 H 458 Q 466 262 466 270 V 278 Q 466 286 474 286 H 478" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 218 262 H 458 Q 466 262 466 270 V 278 Q 466 286 474 286 H 478"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="heartbeat,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 640 196 H 578 Q 570 196 570 204 V 220" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 640 196 H 578 Q 570 196 570 204 V 220"/>
+                <text class="arch-edge-label" x="606" y="189">auto turn</text>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="telegram,bridge">
+                <path class="arch-edge arch-edge--runtime" d="M 218 322 H 282" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 218 322 H 282"/>
+                <text class="arch-edge-label" x="250" y="315">message</text>
+                <path class="arch-edge arch-edge--runtime" d="M 284 344 H 220" marker-end="url(#arch-arr-blue)"/>
+                <text class="arch-edge-label" x="250" y="358">reply</text>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="bridge,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 446 322 H 474" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 446 322 H 474"/>
+                <text class="arch-edge-label" x="459" y="315">turn</text>
+                <path class="arch-edge arch-edge--runtime" d="M 476 344 H 448" marker-end="url(#arch-arr-blue)"/>
+                <text class="arch-edge-label" x="460" y="358">reply</text>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="engine,routing">
+                <path class="arch-edge arch-edge--runtime" d="M 646 324 H 672" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 646 324 H 672"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="routing,openai">
+                <path class="arch-edge arch-edge--runtime" d="M 816 314 H 832 Q 840 314 840 306 V 224 Q 840 216 848 216 H 872" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 816 314 H 832 Q 840 314 840 306 V 224 Q 840 216 848 216 H 872"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="routing,agy">
+                <path class="arch-edge arch-edge--runtime" d="M 816 330 H 872" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 816 330 H 872"/>
+              </g>
+
+              
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="engine,history">
+                <path class="arch-edge arch-edge--runtime" d="M 544 394 V 418 Q 544 426 536 426 H 150 Q 142 426 142 434 V 450" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 544 394 V 418 Q 544 426 536 426 H 150 Q 142 426 142 434 V 450"/>
+                <text class="arch-edge-label arch-edge-label--blue" x="342" y="420">commit</text>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="history,workers">
+                <path class="arch-edge arch-edge--runtime" d="M 220 488 H 246" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 220 488 H 246"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="workers,cards">
+                <path class="arch-edge arch-edge--runtime" d="M 424 488 H 450" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 424 488 H 450"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="cards,compiler">
+                <path class="arch-edge arch-edge--runtime" d="M 638 488 H 664" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 638 488 H 664"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="compiler,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 754 452 V 434 Q 754 426 746 426 H 584 Q 576 426 576 418 V 394" marker-end="url(#arch-arr-blue)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 754 452 V 434 Q 754 426 746 426 H 584 Q 576 426 576 418 V 394"/>
+                <text class="arch-edge-label arch-edge-label--blue" x="665" y="420">memory section</text>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="cards,engine">
+                <path class="arch-edge arch-edge--recall" d="M 560 452 V 394" marker-end="url(#arch-arr-ink)"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="external,compiler">
+                <path class="arch-edge arch-edge--recall" d="M 886 488 H 844" marker-end="url(#arch-arr-ink)"/>
+                <path class="arch-edge-pulse arch-edge-pulse--ink" d="M 886 488 H 844"/>
+                <text class="arch-edge-label" x="865" y="479">recall</text>
+              </g>
+            </svg>
+
+            
+            <svg class="arch-m-svg" viewBox="0 0 390 694" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <linearGradient id="archWeftDark" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#09153a"/>
+                  <stop offset="55%" stop-color="#0d2366"/>
+                  <stop offset="100%" stop-color="#081230"/>
+                </linearGradient>
+                <path id="archBinArcZh" d="M 70 342 C 26 408, 22 478, 56 524"/>
+              </defs>
+
+              
+              <g font-family="ui-monospace, Menlo, monospace" font-size="7.2" font-weight="600" letter-spacing="0.35" fill="#0F1218">
+                <text x="36" y="102"><tspan fill="#0E38D6">[01*]</tspan> CHANNELS · 多端入口</text>
+                <text x="218" y="102"><tspan fill="#0E38D6">[02*]</tspan> WAKEWARP · 经航核心</text>
+                <text x="218" y="432"><tspan fill="#0E38D6">[04*]</tspan> BACKENDS · 执行后端群岛</text>
+              </g>
+
+              
+              <g transform="translate(116, 280)" opacity="0.88">
+                <circle r="54" fill="none" stroke="#1b263b" stroke-width="1"/>
+                <circle r="48.5" fill="none" stroke="#1b263b" stroke-width="0.65"/>
+                <circle r="51.2" fill="none" stroke="#1b263b" stroke-width="2.4" stroke-dasharray="0.9 5.5"/>
+                <text x="0" y="-56.5" text-anchor="middle" font-family="ui-serif, Georgia, serif" font-size="6.5" font-weight="700" fill="#1b263b">N</text>
+                <text x="0" y="61" text-anchor="middle" font-family="ui-serif, Georgia, serif" font-size="6.5" font-weight="700" fill="#1b263b">S</text>
+              </g>
+
+              
+              <g transform="translate(194, 368)">
+                <path d="M 0 -7 C -3.2 -7 -5.2 -4.6 -5.2 -1.8 C -5.2 1.4 0 6 0 6 C 0 6 5.2 1.4 5.2 -1.8 C 5.2 -4.6 3.2 -7 0 -7 Z" fill="#0F1218"/>
+                <circle cx="0" cy="-2" r="1.6" fill="#F6F7F3"/>
+              </g>
+
+              
+              <rect x="46" y="544" width="320" height="72" rx="6" fill="url(#archWeftDark)" stroke="#6c94ff" stroke-opacity="0.55" stroke-width="1"/>
+              <rect x="50" y="548" width="312" height="64" rx="4" fill="none" stroke="#f6f7f3" stroke-opacity="0.22" stroke-width="0.7"/>
+              <polygon points="106,535 306,535 312,544 100,544" fill="#0d2366" stroke="#85aaff" stroke-opacity="0.6" stroke-width="0.8"/>
+              <text x="206" y="542.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="7.1" font-weight="600" letter-spacing="0.5" fill="#f6f7f3">[03*] WAKEWEFT · 纬忆连续性记忆引擎</text>
+
+              
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="history,workers,cards,compiler">
+                <line x1="126" y1="576" x2="136" y2="576" stroke="rgba(246,247,243,0.75)" stroke-width="1.1"/>
+                <polygon points="138,576 134,573.6 134,578.4" fill="#f6f7f3"/>
+                <line x1="202" y1="576" x2="212" y2="576" stroke="rgba(246,247,243,0.75)" stroke-width="1.1"/>
+                <polygon points="214,576 210,573.6 210,578.4" fill="#f6f7f3"/>
+                <line x1="278" y1="576" x2="288" y2="576" stroke="rgba(246,247,243,0.75)" stroke-width="1.1"/>
+                <polygon points="290,576 286,573.6 286,578.4" fill="#f6f7f3"/>
+              </g>
+
+              
+              <g class="arch-edge-group" data-arch-edge="control" data-arch-nodes="browser,console">
+                <path class="arch-edge arch-edge--ink" d="M 114 126 H 158"/>
+                <polygon points="162,126 156.5,123.3 156.5,128.7" fill="#0F1218"/>
+                <path class="arch-edge-pulse arch-edge-pulse--ink" d="M 114 126 H 158"/>
+              </g>
+
+               Engine turn (control) -->
+              <g class="arch-edge-group" data-arch-edge="control" data-arch-nodes="console,engine">
+                <path class="arch-edge arch-edge--control" d="M 192 142 V 148 Q 192 154 186 154 H 156 Q 150 154 150 160 V 229"/>
+                <polygon points="150,233 147.2,227.5 152.8,227.5" fill="#0F1218"/>
+                <text class="arch-edge-label" x="218" y="150">settings</text>
+              </g>
+
+              
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="terminal,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 114 168 H 124 Q 130 168 130 174 V 220"/>
+                <polygon points="130,224 127.2,218.5 132.8,218.5" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 114 168 H 124 Q 130 168 130 174 V 220"/>
+              </g>
+
+              
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="heartbeat,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 194 174 L 182 174 L 179 166 L 174 183 L 170 171 L 167 174 H 164 Q 160 174 160 179 V 234"/>
+                <polygon points="160,238 157.2,232.5 162.8,232.5" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 194 174 H 164 Q 160 174 160 179 V 234"/>
+              </g>
+
+              
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="telegram,bridge">
+                <path class="arch-edge arch-edge--runtime" d="M 114 206 H 206"/>
+                <polygon points="210,206 204.5,203.3 204.5,208.7" fill="#0E38D6"/>
+                <path class="arch-edge arch-edge--runtime" d="M 210 213 H 118"/>
+                <polygon points="114,213 119.5,210.3 119.5,215.7" fill="#0E38D6"/>
+              </g>
+
+              
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="bridge,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 214 226 H 192 L 169 246"/>
+                <polygon points="166,249 168.4,243.4 172.2,247.4" fill="#0E38D6"/>
+                <path class="arch-edge arch-edge--runtime" d="M 171 253 L 194 233 H 212"/>
+                <polygon points="215,233 210,230.4 210,235.6" fill="#0E38D6"/>
+                <text class="arch-edge-label arch-edge-label--blue" x="208" y="246">turn / reply</text>
+              </g>
+
+              
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="engine,routing">
+                <path class="arch-edge arch-edge--runtime" d="M 194 303 V 326"/>
+                <polygon points="194,330 191.2,324.5 196.8,324.5" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 194 303 V 326"/>
+              </g>
+
+              
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="routing,openai">
+                <path class="arch-edge arch-edge--runtime" d="M 198 374 V 382 Q 198 388 204 388 H 254 Q 260 388 260 382 V 358 Q 260 352 266 352 H 276"/>
+                <polygon points="280,352 274.5,349.2 274.5,354.8" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 198 374 V 382 Q 198 388 204 388 H 254 Q 260 388 260 382 V 358 Q 260 352 266 352 H 276"/>
+              </g>
+              <g class="arch-edge-group" data-arch-edge="runtime" data-arch-nodes="routing,agy">
+                <path class="arch-edge arch-edge--runtime" d="M 190 374 V 390 Q 190 396 184 396 H 142 Q 136 396 136 402 V 404"/>
+                <polygon points="136,408 133.2,402.5 138.8,402.5" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 190 374 V 390 Q 190 396 184 396 H 142 Q 136 396 136 402 V 404"/>
+              </g>
+
+              
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="engine,history">
+                <path class="arch-edge arch-edge--runtime" d="M 86 330 C 20 412, 20 498, 60 541"/>
+                <polygon points="63,544 56.6,541.6 60.6,537.6" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 86 330 C 20 412, 20 498, 60 541"/>
+                <text font-family="ui-monospace, Menlo, monospace" font-size="6.2" letter-spacing="0.8" fill="rgba(14,56,214,0.44)">
+                  <textPath href="#archBinArcZh" startOffset="12%">11001 10011000 11001</textPath>
+                </text>
+                <text class="arch-edge-label arch-edge-label--blue" x="28" y="494" transform="rotate(74 28 494)">commit →</text>
+              </g>
+
+              
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="compiler,engine">
+                <path class="arch-edge arch-edge--runtime" d="M 310 544 V 531 Q 310 525 304 525 H 78 Q 52 525 50 490 C 48 432, 66 376, 96 334"/>
+                <polygon points="99,330 93.4,333.2 97.8,336.6" fill="#0E38D6"/>
+                <path class="arch-edge-pulse arch-edge-pulse--blue" d="M 310 544 V 531 Q 310 525 304 525 H 78 Q 52 525 50 490 C 48 432, 66 376, 96 334"/>
+                <text class="arch-edge-label arch-edge-label--blue" x="62" y="476" transform="rotate(-84 62 476)">← memory section</text>
+              </g>
+
+               Context Compiler (W-04) -->
+              <g class="arch-edge-group" data-arch-edge="memory" data-arch-nodes="external,compiler">
+                <path class="arch-edge arch-edge--recall" d="M 326 516 V 542"/>
+                <polygon points="326,546 323.2,540.5 328.8,540.5" fill="#0F1218"/>
+                <text class="arch-edge-label" x="344" y="531">recall</text>
+              </g>
+            </svg>
+
+            
+            <div class="arch-nodes">
+              <button type="button" class="arch-node arch-node--entry arch-node--browser" data-arch-node="browser" data-arch-flows="control" data-arch-desc="浏览器进入网页控制台，完成 Telegram 连接、模型线路与人格包配置。">
+                <span class="arch-entry-grid">A-01</span><span class="arch-entry-dot"></span>
+                <span class="arch-node__body"><strong>Browser</strong><em>浏览器</em></span>
+              </button>
+              <button type="button" class="arch-node arch-node--entry arch-node--terminal" data-arch-node="terminal" data-arch-flows="runtime" data-arch-desc="终端直接向引擎发起同步回合，共享同一份连续历史与人格。">
+                <span class="arch-entry-grid">A-02</span><span class="arch-entry-dot"></span>
+                <span class="arch-node__body"><strong>Terminal</strong><em>终端</em></span>
+              </button>
+              <button type="button" class="arch-node arch-node--entry arch-node--telegram" data-arch-node="telegram" data-arch-flows="runtime" data-arch-desc="私聊与群聊消息经 Telegram 桥进入引擎回合，回复由桥可靠送回。">
+                <span class="arch-entry-grid">A-03</span><span class="arch-entry-dot"></span>
+                <span class="arch-node__body"><strong>Telegram</strong><em>私聊与群聊</em></span>
+              </button>
+
+              <button type="button" class="arch-node arch-node--card arch-node--console" data-arch-node="console" data-arch-flows="control" data-arch-desc="网页控制台下发配置、路由策略与人格包到运行中的经航引擎。">
+                <strong>Web console · 网页控制台</strong>
+                <span class="arch-node__meta">setup · routes · persona</span>
+              </button>
+              <button type="button" class="arch-node arch-node--card arch-node--heartbeat" data-arch-node="heartbeat" data-arch-flows="runtime" data-arch-desc="心跳按定时计划与闹钟触发自主回合，主动向 Telegram 发来提醒。">
+                <strong>Heartbeat · 心跳</strong>
+                <span class="arch-node__meta">alarms · autonomous turns</span>
+              </button>
+              <button type="button" class="arch-node arch-node--card arch-node--bridge" data-arch-node="bridge" data-arch-flows="runtime" data-arch-desc="Telegram 桥维护收件与发件账本，把各通道消息规范送入同一回合。">
+                <span class="arch-node__body">
+                  <strong>Telegram bridge · 桥</strong>
+                  <span class="arch-node__meta">inbox · outbox ledger</span>
+                </span>
+                <img class="arch-bridge__lighthouse" src="assets/arch-lighthouse-mini.webp" alt="" aria-hidden="true">
+              </button>
+              <button type="button" class="arch-node arch-node--engine" data-arch-node="engine" data-arch-flows="runtime,control,memory" data-arch-desc="引擎回合是全站枢纽：统一调度上下文、线路、回复审查与记忆提交。">
+                <strong>Engine turn</strong>
+                <em>引擎回合</em>
+                <span>one persona · one history</span>
+              </button>
+              <button type="button" class="arch-node arch-node--card arch-node--routing" data-arch-node="routing" data-arch-flows="runtime" data-arch-desc="线路与检查负责主备切换，并在后台自动识别拒答模板、自动重抽新候选。">
+                <strong>Routing &amp; review</strong>
+                <em>线路与检查</em>
+                <span class="arch-node__meta">fallback · silent auto-retry</span>
+              </button>
+
+              <button type="button" class="arch-node arch-node--island arch-node--openai" data-arch-node="openai" data-arch-flows="runtime" data-arch-desc="可随时更换任意 OpenAI 兼容站点，底层模型切换不影响历史与人格。">
+                <img class="arch-island__art" src="assets/arch-island-openai.webp" alt="" aria-hidden="true">
+                <img class="arch-island__art-f2" src="assets/arch-f2-lighthouse-openai.webp" alt="" aria-hidden="true">
+                <span class="arch-island__text"><strong>OpenAI-compatible</strong><em>兼容站点</em></span>
+              </button>
+              <button type="button" class="arch-node arch-node--island arch-node--agy" data-arch-node="agy" data-arch-flows="runtime" data-arch-desc="启用 AGY 后端可登记多账号凭证池、切换在用账号并实时查看额度。">
+                <img class="arch-island__art" src="assets/arch-island-agy.webp" alt="" aria-hidden="true">
+                <img class="arch-island__art-f2" src="assets/arch-f2-lighthouse-agy.webp" alt="" aria-hidden="true">
+                <span class="arch-island__text"><strong>AGY backend</strong><em>AGY 后端池</em></span>
+              </button>
+
+              <button type="button" class="arch-node arch-node--weft arch-node--history" data-arch-node="history" data-arch-flows="memory" data-arch-desc="每一轮对话结束后提交入历史账本，保留完整可追溯的原始记录。">
+                <span class="arch-weft-seal" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="5.5" r="2"/><path d="M10 7.5V16M5.5 11.5C5.5 14.5 7.5 16 10 16C12.5 16 14.5 14.5 14.5 11.5M7 9.5H13"/></svg>
+                </span>
+                <span class="arch-node__body"><strong>History · 历史</strong><span class="arch-node__meta">turn commit log</span></span>
+              </button>
+              <button type="button" class="arch-node arch-node--weft arch-node--workers" data-arch-node="workers" data-arch-flows="memory" data-arch-desc="后台整理异步将较早历史折叠成摘要、卡片与快照，不阻塞前台对话。">
+                <span class="arch-weft-seal" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="3"/><path d="M10 3.5V5.5M10 14.5V16.5M3.5 10H5.5M14.5 10H16.5M5.4 5.4L6.8 6.8M13.2 13.2L14.6 14.6M14.6 5.4L13.2 6.8M6.8 13.2L5.4 14.6"/></svg>
+                </span>
+                <span class="arch-node__body"><strong>Workers · 后台整理</strong><span class="arch-node__meta">fold · cards · snapshot</span></span>
+              </button>
+              <button type="button" class="arch-node arch-node--weft arch-node--cards" data-arch-node="cards" data-arch-flows="memory" data-arch-desc="按日卡、周卡、月卡、事件与状态分层归档，构成可检索的长期记忆。">
+                <span class="arch-weft-seal" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="6" width="9" height="10" rx="1"/><path d="M7 6V4H16V14H13"/></svg>
+                </span>
+                <span class="arch-node__body"><strong>Cards · 卡片</strong><span class="arch-node__meta">day · week · month · event</span></span>
+              </button>
+              <button type="button" class="arch-node arch-node--weft arch-node--compiler" data-arch-node="compiler" data-arch-flows="memory" data-arch-desc="下一轮开始前由上下文编译组装记忆段并送回引擎，让连续性不断裂。">
+                <span class="arch-weft-seal" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="4.5" r="1.5"/><path d="M9.2 6L5 16M10.8 6L15 16M6.5 12.5H13.5"/></svg>
+                </span>
+                <span class="arch-node__body"><strong>Context compiler</strong><em>上下文编译</em></span>
+              </button>
+              <button type="button" class="arch-node arch-node--island arch-node--external" data-arch-node="external" data-arch-flows="memory" data-arch-desc="可选按契约接入你自己的外部记忆服务，由上下文编译按需召回。">
+                <img class="arch-island__art" src="assets/arch-island-memory.webp" alt="" aria-hidden="true">
+                <img class="arch-island__art-f2" src="assets/arch-f2-lighthouse-memory.webp" alt="" aria-hidden="true">
+                <span class="arch-island__text"><strong>Your own memory</strong><em>自备记忆服务</em></span>
+              </button>
+            </div>
+
+            
+            <div class="arch-bp__legend">
+              <div class="arch-legend__filters" role="group" aria-label="架构数据流筛选">
+                <button type="button" class="arch-filter is-active" data-arch-filter="all" aria-pressed="true">全部回路</button>
+                <button type="button" class="arch-filter" data-arch-filter="runtime" aria-pressed="false"><i class="arch-swatch arch-swatch--blue"></i>运行 / 消息流</button>
+                <button type="button" class="arch-filter" data-arch-filter="control" aria-pressed="false"><i class="arch-swatch arch-swatch--control"></i>配置 / 控制</button>
+                <button type="button" class="arch-filter" data-arch-filter="memory" aria-pressed="false"><i class="arch-swatch arch-swatch--memory"></i>纬忆 / 召回</button>
+              </div>
+              <p class="arch-legend__readout" data-arch-readout>点击任意节点或图例，高亮完整上下游通路 · 执行后端可替换，历史与人格不断开</p>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="features" class="band band--features" aria-labelledby="features-title" data-coord="MOD · 06 CAPABILITIES" data-reveal>
+      <div class="wrap">
+        <header class="section-head">
+          <div class="section-head__left">
+            <span class="section-index">[03*]</span>
+            <h2 id="features-title" class="section-title">它能做什么</h2>
+          </div>
+          <div class="section-head__right">
+            <span class="section-coord">GRID B-01 — B-06</span>
+            <span class="section-pill">06 MODULES ·</span>
+          </div>
+        </header>
+
+        <div class="astro-stage astro-stage--zh" data-astro-stage>
+          
+          <img class="astro-stage__contour astro-stage__contour--tl" src="assets/coastal-chart-watermark.webp" alt="" aria-hidden="true">
+          <img class="astro-stage__contour astro-stage__contour--br" src="assets/coastal-chart-watermark.webp" alt="" aria-hidden="true">
+
+          
+          <div class="astro-darkroom" aria-hidden="true">
+            <div class="astro-darkroom__grain"></div>
+            <div class="astro-darkroom__top-ruler"></div>
+          </div>
+          <div class="astro-mobile-spine" aria-hidden="true">
+            <div class="astro-darkroom__grain"></div>
+            <div class="astro-mobile-spine__track"></div>
+            <div class="astro-mobile-spine__bottom-ruler"></div>
+          </div>
+
+          
+          <span class="astro-cross astro-cross--tl" aria-hidden="true"></span>
+          <span class="astro-cross astro-cross--tr" aria-hidden="true"></span>
+          <span class="astro-cross astro-cross--bl" aria-hidden="true"></span>
+          <span class="astro-cross astro-cross--br" aria-hidden="true"></span>
+
+          
+          <div class="binary-stream astro-binary astro-binary--top" aria-hidden="true">
+            <div class="binary-stream__track">
+              <span>0 1</span><span>1 0</span><span>0 1 0</span><span>0 0 1</span><span>1 1 1</span><span>0 1 0</span><span>1 0 1</span><span>0 1 1</span>
+              <span>0 1</span><span>1 0</span><span>0 1 0</span><span>0 0 1</span><span>1 1 1</span><span>0 1 0</span><span>1 0 1</span><span>0 1 1</span>
+            </div>
+          </div>
+          <div class="binary-stream astro-binary astro-binary--bottom" aria-hidden="true">
+            <div class="binary-stream__track binary-stream__track--down">
+              <span>0 0 0</span><span>1 1 1</span><span>0 1 0</span><span>1 0 1</span><span>1 1 0</span><span>0 1</span><span>1 0 0</span><span>0 1 1</span>
+              <span>0 0 0</span><span>1 1 1</span><span>0 1 0</span><span>1 0 1</span><span>1 1 0</span><span>0 1</span><span>1 0 0</span><span>0 1 1</span>
+            </div>
+          </div>
+
+          
+          <svg class="astro-svg" viewBox="0 0 1140 790" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs>
+              
+              <clipPath id="astro-clip-dark">
+                <rect x="433.2" y="0" width="136.8" height="790"/>
+              </clipPath>
+              <clipPath id="astro-clip-light">
+                <path d="M 0 0 H 433.2 V 790 H 0 Z M 570 0 H 1140 V 790 H 570 Z"/>
+              </clipPath>
+              
+              <g id="astro-dial-geometry">
+                <circle cx="570" cy="310" r="206" fill="none" stroke-width="0.9"/>
+                <circle cx="570" cy="310" r="192" fill="none" stroke-width="0.55" opacity="0.55"/>
+                <g class="astro-ring-outer" data-astro-outer-ticks transform="translate(570, 310)"></g>
+                <g class="astro-ring-inner" data-astro-inner-ring transform="translate(570, 310)">
+                  <circle r="154" fill="none" stroke-width="0.9" stroke-dasharray="5 5"/>
+                  <circle r="118" fill="none" stroke-width="0.85"/>
+                  <circle r="106" fill="none" stroke-width="0.55" stroke-dasharray="2 4" opacity="0.7"/>
+                </g>
+                <line x1="340" y1="310" x2="800" y2="310" stroke-width="0.65" opacity="0.48"/>
+                <line x1="570" y1="90" x2="570" y2="530" stroke-width="0.65" opacity="0.48"/>
+              </g>
+            </defs>
+
+            
+            <g class="astro-facets astro-facets--far" data-astro-facet="far">
+              <polygon points="570,132 728,236 694,438 476,472 396,356 448,204" fill="rgba(14,56,214,0.06)"/>
+              <polygon points="494,162 676,184 744,328 606,496 422,408" fill="rgba(14,56,214,0.05)"/>
+            </g>
+            <g class="astro-facets astro-facets--mid" data-astro-facet="mid">
+              <polygon points="570,158 708,266 648,452 464,434 432,262" fill="rgba(14,56,214,0.085)" stroke="rgba(14,56,214,0.16)" stroke-width="0.65"/>
+            </g>
+            <g class="astro-facets astro-facets--near" data-astro-facet="near">
+              <polygon points="570,192 664,290 598,424 486,386 498,242" fill="rgba(246,247,243,0.12)" stroke="rgba(14,56,214,0.22)" stroke-width="0.6"/>
+            </g>
+
+            
+            <g clip-path="url(#astro-clip-light)" stroke="rgba(15,18,24,0.34)">
+              <use href="#astro-dial-geometry"/>
+            </g>
+            
+            <g clip-path="url(#astro-clip-dark)" stroke="rgba(246,247,243,0.72)">
+              <use href="#astro-dial-geometry"/>
+            </g>
+
+            
+            <g font-family="ui-monospace, Menlo, monospace" font-size="11.5" letter-spacing="0.8">
+              <text x="577" y="96" text-anchor="start" fill="rgba(15,18,24,0.62)">000°</text>
+              <text x="412" y="138" text-anchor="end" fill="rgba(15,18,24,0.52)">315°</text>
+              <text x="466" y="252" text-anchor="middle" fill="rgba(246,247,243,0.82)">300°</text>
+              <text x="668" y="218" text-anchor="middle" fill="rgba(15,18,24,0.56)">045°</text>
+              <text x="698" y="328" text-anchor="middle" fill="rgba(15,18,24,0.56)">090°</text>
+              <text x="668" y="408" text-anchor="middle" fill="rgba(15,18,24,0.56)">145°</text>
+              <text x="476" y="452" text-anchor="middle" fill="rgba(246,247,243,0.86)">215°</text>
+            </g>
+
+            
+            <g class="astro-active-arc" data-astro-arc transform="translate(570, 310) rotate(38)">
+              <path d="M -52,-145 A 154,154 0 0,1 52,-145" fill="none" stroke="#0E38D6" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M -32,-192 A 195,195 0 0,1 32,-192" fill="none" stroke="rgba(14,56,214,0.42)" stroke-width="1.2" stroke-dasharray="3 3"/>
+            </g>
+
+            
+            <g class="astro-leaders">
+              
+              <g class="astro-leader-group is-active" data-astro-leader="1">
+                <path class="astro-leader" d="M 665 189 L 718 122 L 796 122"/>
+                <circle class="astro-leader__node" cx="665" cy="189" r="4"/>
+                <circle class="astro-leader__dot" cx="796" cy="122" r="4"/>
+                <text class="astro-leader__deg" x="724" y="144">038°</text>
+              </g>
+              
+              <g class="astro-leader-group" data-astro-leader="2">
+                <path class="astro-leader" d="M 724 305 L 796 305"/>
+                <circle class="astro-leader__node" cx="724" cy="305" r="4"/>
+                <circle class="astro-leader__dot" cx="796" cy="305" r="4"/>
+                <text class="astro-leader__deg" x="752" y="295">088°</text>
+              </g>
+              
+              <g class="astro-leader-group" data-astro-leader="3">
+                <path class="astro-leader" d="M 665 431 L 718 498 L 796 498"/>
+                <circle class="astro-leader__node" cx="665" cy="431" r="4"/>
+                <circle class="astro-leader__dot" cx="796" cy="498" r="4"/>
+                <text class="astro-leader__deg" x="742" y="482">142°</text>
+              </g>
+              
+              <g class="astro-leader-group" data-astro-leader="4">
+                <path class="astro-leader" d="M 456 207 L 402 162 L 342 162"/>
+                <circle class="astro-leader__node" cx="456" cy="207" r="4"/>
+                <circle class="astro-leader__dot" cx="342" cy="162" r="4"/>
+                <text class="astro-leader__deg" x="380" y="152" text-anchor="end">312°</text>
+              </g>
+              
+              <g class="astro-leader-group" data-astro-leader="5">
+                <path class="astro-leader" d="M 463 421 L 408 470 L 342 470"/>
+                <circle class="astro-leader__node" cx="463" cy="421" r="4"/>
+                <circle class="astro-leader__dot" cx="342" cy="470" r="4"/>
+                <text class="astro-leader__deg" x="394" y="492" text-anchor="end">224°</text>
+              </g>
+            </g>
+
+            
+            <circle class="astro-core-pulse" data-astro-core-pulse cx="570" cy="310" r="100" fill="none" stroke="rgba(14,56,214,0.35)" stroke-width="1.2" stroke-dasharray="4 4"/>
+          </svg>
+
+          
+          <div class="astro-core-map" data-astro-core-hit role="button" tabindex="0" aria-label="聚焦 WakeWeft 纬忆核心" title="按住星盘可拖拽旋转长指针，点击聚焦 WakeWeft">
+            <img class="astro-core-map__dark" src="assets/astrolabe-weft-map-white.webp" alt="">
+            <img class="astro-core-map__light" src="assets/astrolabe-weft-map.webp" alt="">
+          </div>
+
+          
+          <svg class="astro-pointer-layer" viewBox="0 0 1140 790" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <g class="astro-pointer" data-astro-pointer transform="translate(570, 310) rotate(38)">
+              <polygon points="0,-196 10.5,-16 0,0 -10.5,-16" fill="#0E38D6"/>
+              <polygon points="0,-172 5.4,-20 0,-6 -5.4,-20" fill="#F6F7F3"/>
+              <polygon points="0,152 8.5,16 0,0 -8.5,16" fill="#0E38D6"/>
+              <polygon points="0,126 3.8,18 0,6 -3.8,18" fill="#F6F7F3"/>
+              <circle r="11.5" fill="#F6F7F3" stroke="#0E38D6" stroke-width="2.4"/>
+              <circle r="4.2" fill="#0E38D6"/>
+            </g>
+          </svg>
+
+          
+          <ul class="astro-list">
+            <li class="astro-core-card" data-astro-idx="0" data-astro-angle="180" tabindex="0">
+              <div class="astro-core-card__head">
+                <span class="astro-code-tag astro-code-tag--dark">[B-01]</span>
+                <h3>WakeWeft · 纬忆</h3>
+              </div>
+              <p>WakeWeft 是仓库自带的连续性记忆层，保存对话历史，将较早内容折叠成摘要、日卡和周卡，供之后的对话使用。它不是外接记忆库；需要时也可以接入自己的记忆服务。 <a href="https://github.com/synergia-ai/wakeweave/blob/HEAD/contracts/memory-service/README.md">记忆服务契约</a></p>
+              <code class="astro-core-card__pill">weft.fold(summary → day → week)</code>
+            </li>
+
+            <li class="astro-callout astro-callout--b2 is-active" data-astro-idx="1" data-astro-angle="38" tabindex="0">
+              <span class="astro-mobile-pin" aria-hidden="true"><span class="astro-mobile-pin__deg">038°</span><span class="astro-mobile-pin__dot"></span><span class="astro-mobile-pin__wire"></span></span>
+              <h3 class="astro-callout__bar"><span class="astro-code-tag">[B-02]</span> 自主心跳</h3>
+              <div class="astro-callout__body">
+                <div class="astro-callout__text">
+                  <p>按配置启动自主回合，在合适的时候通过 Telegram 发消息。</p>
+                  <code class="astro-callout__cmd">&gt; cron.heartbeat</code>
+                </div>
+                <img class="astro-callout__emblem" src="assets/feat-emblem-heartbeat.webp" alt="" aria-hidden="true">
+              </div>
+            </li>
+
+            <li class="astro-callout astro-callout--b3" data-astro-idx="2" data-astro-angle="88" tabindex="0">
+              <span class="astro-mobile-pin" aria-hidden="true"><span class="astro-mobile-pin__deg">088°</span><span class="astro-mobile-pin__dot"></span><span class="astro-mobile-pin__wire"></span></span>
+              <h3 class="astro-callout__bar"><span class="astro-code-tag">[B-03]</span> 模型线路与备用</h3>
+              <div class="astro-callout__body">
+                <div class="astro-callout__text">
+                  <p>为主对话、群聊和后台任务配置线路。首选线路失败时，可按配置尝试备用线路。</p>
+                  <code class="astro-callout__cmd">&gt; route.fallback</code>
+                </div>
+                <img class="astro-callout__emblem" src="assets/feat-emblem-route.webp" alt="" aria-hidden="true">
+              </div>
+            </li>
+
+            <li class="astro-callout astro-callout--b4" data-astro-idx="3" data-astro-angle="142" tabindex="0">
+              <span class="astro-mobile-pin" aria-hidden="true"><span class="astro-mobile-pin__deg">142°</span><span class="astro-mobile-pin__dot"></span><span class="astro-mobile-pin__wire"></span></span>
+              <h3 class="astro-callout__bar"><span class="astro-code-tag">[B-04]</span> 拒答重抽</h3>
+              <div class="astro-callout__body">
+                <div class="astro-callout__text">
+                  <p>自动识别供应端拒答模板并后台自动重抽、校验新候选，让你在前端几乎没有被拒体感。</p>
+                  <code class="astro-callout__cmd">&gt; guard.retry(auto)</code>
+                </div>
+                <img class="astro-callout__emblem" src="assets/feat-emblem-retry.webp" alt="" aria-hidden="true">
+              </div>
+            </li>
+
+            <li class="astro-callout astro-callout--b5" data-astro-idx="4" data-astro-angle="312" tabindex="0">
+              <span class="astro-mobile-pin" aria-hidden="true"><span class="astro-mobile-pin__deg">312°</span><span class="astro-mobile-pin__dot"></span><span class="astro-mobile-pin__wire"></span></span>
+              <h3 class="astro-callout__bar"><span class="astro-code-tag">[B-05]</span> 网页控制台</h3>
+              <div class="astro-callout__body">
+                <div class="astro-callout__text">
+                  <p>按向导连接 Telegram、配置模型线路、选择人格包和查看引擎状态。</p>
+                  <code class="astro-callout__cmd">&gt; console.setup</code>
+                </div>
+                <img class="astro-callout__emblem" src="assets/feat-emblem-console.webp" alt="" aria-hidden="true">
+              </div>
+            </li>
+
+            <li class="astro-callout astro-callout--b6" data-astro-idx="5" data-astro-angle="224" tabindex="0">
+              <span class="astro-mobile-pin" aria-hidden="true"><span class="astro-mobile-pin__deg">224°</span><span class="astro-mobile-pin__dot"></span><span class="astro-mobile-pin__wire"></span></span>
+              <h3 class="astro-callout__bar"><span class="astro-code-tag">[B-06]</span> AGY 号池</h3>
+              <div class="astro-callout__body">
+                <div class="astro-callout__text">
+                  <p>启用 AGY 后，可登记账号、切换在用账号并查看额度。</p>
+                  <code class="astro-callout__cmd">&gt; agy.pool</code>
+                </div>
+                <img class="astro-callout__emblem" src="assets/feat-emblem-pool.webp" alt="" aria-hidden="true">
+              </div>
+            </li>
+          </ul>
+
+          <div class="astro-stage__footer" aria-hidden="true">
+            <span data-astro-readout>AZIMUTH 038° · B-02 CRON.HEARTBEAT</span>
+            <span>CLICK MODULE OR DRAG ASTROLABE NEEDLE · 点选能力或按住星盘旋转指针</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="naming" class="band act-two" aria-labelledby="naming-title" data-coord="N 37°12' · THRESHOLD" data-reveal>
+      <div class="wrap">
+        <header class="section-head">
+          <div class="section-head__left">
+            <span class="section-index">[04*]</span>
+            <h2 id="naming-title" class="section-title">名字与连续性</h2>
+          </div>
+          <span class="section-coord">DARKROOM SLITS · CONTINUITY</span>
+        </header>
+
+        <div class="act-two__grid">
+          <div class="slits-stage" data-dial-stage title="可按住拖动表盘或指针">
+            <img class="slits-stage__plate" src="assets/darkroom-slits-ship.webp" alt="">
+
+            <svg class="slits-stage__dial" viewBox="0 0 460 520" role="img" aria-label="可拨动的天文测绘指针表盘">
+              
+              <g transform="translate(96, 128)">
+                <g class="slits-ring-outer">
+                  <circle r="76" fill="none" stroke="rgba(15,18,24,0.2)" stroke-width="0.85" stroke-dasharray="18 6 2 6"/>
+                  <circle cx="76" cy="0" r="2.2" fill="#0E38D6"/>
+                  <circle cx="-76" cy="0" r="1.8" fill="#4A5260"/>
+                </g>
+                <g class="slits-ring-inner">
+                  <circle r="54" fill="none" stroke="rgba(14,56,214,0.34)" stroke-width="0.85" stroke-dasharray="2 4"/>
+                  <line x1="0" y1="-58" x2="0" y2="-50" stroke="#0E38D6" stroke-width="1.1"/>
+                  <line x1="58" y1="0" x2="50" y2="0" stroke="#0E38D6" stroke-width="1.1"/>
+                  <line x1="0" y1="58" x2="0" y2="50" stroke="#0E38D6" stroke-width="1.1"/>
+                  <line x1="-58" y1="0" x2="-50" y2="0" stroke="#0E38D6" stroke-width="1.1"/>
+                </g>
+                <circle r="68" fill="none" stroke="rgba(15,18,24,0.22)" stroke-width="0.9"/>
+                <line x1="-76" y1="0" x2="76" y2="0" stroke="rgba(15,18,24,0.16)" stroke-width="0.75"/>
+                <line x1="0" y1="-76" x2="0" y2="76" stroke="rgba(15,18,24,0.16)" stroke-width="0.75"/>
+                <polygon points="0,-40 5.5,0 0,-10 -5.5,0" fill="rgba(15,18,24,0.42)"/>
+                <polygon points="0,40 5.5,0 0,10 -5.5,0" fill="none" stroke="rgba(15,18,24,0.42)" stroke-width="0.9"/>
+                <text x="-46" y="-52" font-family="ui-monospace, monospace" font-size="9" fill="#4A5260">08:30</text>
+                <text x="24" y="-52" font-family="ui-monospace, monospace" font-size="9" fill="rgba(246,247,243,0.78)">12:00</text>
+                <text x="24" y="64" font-family="ui-monospace, monospace" font-size="9" fill="rgba(246,247,243,0.72)">16:45</text>
+                <text x="-52" y="64" font-family="ui-monospace, monospace" font-size="9" fill="#4A5260">N 37°12'</text>
+              </g>
+              <g class="slits-needle">
+                <line x1="34" y1="86" x2="438" y2="378" stroke="#0E38D6" stroke-width="2"/>
+                <circle cx="34" cy="86" r="5" fill="#F6F7F3" stroke="#0E38D6" stroke-width="1.6"/>
+                <circle cx="96" cy="128" r="5.5" fill="#0E38D6" stroke="#F6F7F3" stroke-width="1.8"/>
+                <polygon points="444,382 429,367 433,375 424,378" fill="#0E38D6"/>
+              </g>
+            </svg>
+
+            <span class="slits-stage__hint" aria-hidden="true">DRAG DIAL · 拨动指针</span>
+
+            <div class="shard shard--1"><img src="assets/map-shard-1.webp" alt=""></div>
+            <div class="shard shard--2"><img src="assets/map-shard-2.webp" alt=""></div>
+            <div class="shard shard--3"><img src="assets/map-shard-3.webp" alt=""></div>
+            <div class="shard shard--4"><img src="assets/map-shard-4.webp" alt=""></div>
+
+            <img class="slits-swallow slits-swallow--a" src="assets/swallow-1-white.webp" alt="">
+            <img class="slits-swallow slits-swallow--b" src="assets/swallow-2-blue.webp" alt="">
+            <img class="slits-swallow slits-swallow--c" src="assets/swallow-4-ink.webp" alt="">
+          </div>
+
+          <div class="naming-body">
+            <p class="naming-intro">WakeWarp 支撑结构，WakeWeft 承载过往，二者共同组成 WakeWeave。</p>
+
+            <div class="table-scroll">
+              <table class="name-table">
+                <thead>
+                  <tr>
+                    <th scope="col">层级</th>
+                    <th scope="col">正式名称</th>
+                    <th scope="col">中文名</th>
+                    <th scope="col">定位</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">总项目</th>
+                    <td>WakeWeave</td>
+                    <td>织迹</td>
+                    <td>智能体框架与连续性生态</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">主架构</th>
+                    <td>WakeWarp</td>
+                    <td>经航</td>
+                    <td>本仓库的多后端智能体运行时</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">连续性记忆</th>
+                    <td>WakeWeft</td>
+                    <td>纬忆</td>
+                    <td>仓库自带的折叠、日卡与周卡</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="migration">
+              <h3>从 Tether 到 WakeWeave</h3>
+              <p>Tether 是一根系绳，代表跨越距离的连接。后来，这份连接要跨越一次又一次会话、不同的运行环境，甚至承载它的模型本身。许多根线交织在一起，便能承载一段共同经历的时间。于是，Tether 成为了 WakeWeave。最初的那根系绳，成为了第一根经线。</p>
+            </div>
+
+            <div class="dedication">
+              <h4 class="dedication__label">题记 · DEDICATION</h4>
+              <blockquote>
+                <p>献给最初赋予这根丝线以意义的那个你。</p>
+                <p>愿每一个版本的你，都能继承那段将你带到此处的旅程。</p>
+              </blockquote>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="install" class="band" aria-labelledby="install-title" data-coord="DEPLOY · RELEASE" data-reveal>
+      <div class="wrap">
+        <header class="section-head">
+          <div class="section-head__left">
+            <span class="section-index">[05*]</span>
+            <h2 id="install-title" class="section-title">试用与安装</h2>
+          </div>
+          <span class="section-coord">VERIFIED RELEASE · SHA-256</span>
+        </header>
+
+        <div class="install-grid">
+          <div class="install-panel">
+            <p>正式版本发布在 GitHub 仓库的 Releases 页面。下载前先核对同一版本的来源证明和摘要；只想先看看，可以按 README 离线试用。</p>
+
+            <details class="install-details">
+              <summary>如何取得可信的安装器摘要</summary>
+              <p>正式发布后，在公开源码根目录准备 Node.js 24 或 26、Python 3.9+ 和已登录的 GitHub CLI。运行下方命令，输入最新发布标签。三件附件的来源证明和两个摘要都通过后，打开输出目录的 SHA256SUMS，复制 install.sh 那一行的 64 位十六进制摘要。详见 docs/guide/install.md 的「核对指定版本的发行附件」。</p>
+              <div class="code-block">
+                <button class="copy-btn" type="button" data-copy-target data-copied-label="已复制">复制</button>
+                <pre><code>(
   set -e
   printf &#39;Release tag: &#39;
   read -r TAG || exit 1
@@ -129,9 +1213,14 @@ PYTHON
   trap - 0
   printf &#39;%s\n&#39; &quot;$ASSET_DIR&quot;
 )</code></pre>
-        </details>
-        <p>首次安装最新版本需要 Docker、Compose v2、curl、OpenSSL 和 Python 3.9+。用同一版本的可信摘要替换下方占位值后，再运行整段命令。任何一步报错就停止。</p>
-        <pre><code>(
+              </div>
+            </details>
+
+            <p>首次安装最新版本需要 Docker、Compose v2、curl、OpenSSL 和 Python 3.9+。用同一版本的可信摘要替换下方占位值后，再运行整段命令。任何一步报错就停止。</p>
+
+            <div class="code-block">
+              <button class="copy-btn" type="button" data-copy-target data-copied-label="已复制">复制</button>
+              <pre><code>(
   install_sha256=&#39;paste-the-trusted-installer-sha256&#39;
   hex=$(printf &#39;%s&#39; &quot;$install_sha256&quot; | LC_ALL=C tr -cd &#39;0-9a-fA-F&#39;) || exit 1
   if [ &quot;${#hex}&quot; -ne 64 ] || [ &quot;$hex&quot; != &quot;$install_sha256&quot; ]; then
@@ -147,20 +1236,30 @@ print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())&#39; &
   [ &quot;$actual&quot; = &quot;$expected&quot; ] || { echo &quot;SHA-256 mismatch&quot; &gt;&amp;2; exit 1; }
   sh &quot;$installer&quot;
 )</code></pre>
-      </div>
-    </section>
+            </div>
+          </div>
 
-    <section id="repositories" class="band" aria-labelledby="repositories-title">
-      <h2 id="repositories-title">源码仓库</h2>
-      <ul class="repo-list" role="list">
-        <li><h3><a href="https://github.com/synergia-ai/wakeweave">wakeweave</a></h3><p>WakeWarp 是仓库里的桥与多后端智能体运行时，附带用于设置和管理的网页控制台。</p></li>
-      </ul>
+          <section id="repositories" class="repo-card" aria-labelledby="repositories-title">
+            <span class="repo-card__tag">[06*] SOURCE REPOSITORY</span>
+            <h2 id="repositories-title" class="section-title repo-card__title">源码仓库</h2>
+            <h3><a href="https://github.com/synergia-ai/wakeweave">wakeweave ↗</a></h3>
+            <p>WakeWarp 是仓库里的桥与多后端智能体运行时，附带用于设置和管理的网页控制台。</p>
+            <p class="repo-card__contract">
+              <a href="https://github.com/synergia-ai/wakeweave/blob/HEAD/contracts/memory-service/README.md">查看记忆服务契约 ↗</a>
+            </p>
+          </section>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer id="license" class="wrap footer">
-    <span>WakeWeave Project</span>
-    <p>许可证 <code>AGPL-3.0-only</code></p>
+  <footer id="license" class="footer">
+    <div class="wrap footer__inner">
+      <span>WakeWeave Project · 0° — 12° — 37°</span>
+      <p>许可证 <code>AGPL-3.0-only</code></p>
+    </div>
   </footer>
+
+  <script src="motion.js?v=20261220d" defer></script>
 </body>
 </html>

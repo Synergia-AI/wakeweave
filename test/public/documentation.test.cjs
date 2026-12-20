@@ -100,7 +100,7 @@ function read(page) {
   const source = fs.readFileSync(path.join(root, page), 'utf8');
   // 模板中的地址由站点渲染器填充。填充后的两份 HTML 也在发行锁内检查。
   return markdownLines(page === 'site/templates/index.html'
-    ? source.replace(/\b(href|src)="\{\{[^{}"]+\}\}"/gu, '$1=""') : source);
+    ? source.replace(/\b(href|src)="[^"]*\{\{[^{}"]+\}\}[^"]*"/gu, '$1=""') : source);
 }
 
 function brokenLinks(page, lines, published) {

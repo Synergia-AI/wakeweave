@@ -1,0 +1,115 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ==========================================================================
+   WakeWeave 织迹介绍主页 · tokens.css（三层设计真源）
+   --------------------------------------------------------------------------
+   版本：v1.0  ·  状态：正式版冻结
+   视觉基底：测绘编辑风（克莱因蓝、冷白档案纸、颗粒炭黑）与复古航海海图
+   对比度实测：
+     #0F1218 / #F6F7F3 = 17.6:1 · #0E38D6 / #F6F7F3 = 8.4:1 · #4A5260 / #F6F7F3 = 7.3:1
+   ========================================================================== */
+
+:root {
+  /* ── 第一层 · 原始值（所有具体数值仅在此层出现） ──────────────────────── */
+
+  /* 颜色：三色主体系 + 中性灰阶 */
+  --color-blue: #0E38D6; /* @accent */ /* 电光克莱因蓝：核心强调、指针、胶囊、航迹 */
+  --color-blue-hover: #0A2BB0;         /* 克莱因蓝深一档：按钮悬停 */
+  --color-blue-wash: rgb(14 56 214 / 0.055); /* 极淡蓝晒水洗：重点卡底色面 */
+  --color-blue-a24: rgb(14 56 214 / 0.24);   /* 克莱因蓝透明档：细线与光环 */
+  --color-paper: #F6F7F3;              /* 冷白档案纸：全页底色 */
+  --color-paper-pure: #FFFFFF;         /* 纯白：负片反白字与高光卡片 */
+  --color-ink: #0F1218;                /* 炭黑：暗潮底色与主文字墨色 */
+  --color-ink-muted: #4A5260;          /* 石墨灰：说明正文与次要文字（对比度 7.3:1） */
+  --color-ink-a14: rgb(15 18 24 / 0.14); /* 测绘细实线与框线 */
+  --color-ink-a28: rgb(15 18 24 / 0.28); /* 测绘虚线与刻度线 */
+  --color-ink-a06: rgb(15 18 24 / 0.06); /* 极淡网格坐标线 */
+  --color-white-a72: rgb(246 247 243 / 0.72); /* 暗潮上的次级白字 */
+  --color-white-a24: rgb(246 247 243 / 0.24); /* 暗潮上的细线 */
+
+  /* 字体族（零外部字体请求，全走本机优雅衬线与等宽栈） */
+  --font-display: "Songti SC", "STSong", "Noto Serif CJK SC", "Baskerville", "Georgia", serif;
+  --font-body: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif-latin: "Baskerville", "Didot", "Georgia", "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
+
+  /* 字号：正文 13px 起步，标题克制大字 */
+  --fs-hero: 32px;
+  --fs-section: 22px;
+  --fs-card-title: 15px;
+  --fs-body: 13px;
+  --fs-aux: 12px;
+  --fs-label: 11px;
+
+  /* 字重与行高 */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --lh-hero: 1.24;
+  --lh-title: 1.32;
+  --lh-body: 1.68;
+  --lh-tight: 1.4;
+
+  /* 间距（4px 基准刻度） */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+
+  /* 圆角 */
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-pill: 999px;
+
+  /* 阴影（克制 2 档） */
+  --shadow-shard: 0 10px 28px rgb(15 18 24 / 0.14);
+  --shadow-card: 0 2px 10px rgb(15 18 24 / 0.05);
+
+  /* 控件尺寸（桌面 32px，手机 36–40px） */
+  --size-control: 32px;
+  --size-control-touch: 38px;
+  --size-target-main: 44px;
+
+  /* ── 第二层 · 语义层（仅 var() 引用第一层） ──────────────────────────── */
+
+  --color-bg: var(--color-paper);
+  --color-surface: var(--color-paper-pure);
+  --color-surface-accent: var(--color-blue-wash);
+  --color-dark-bg: var(--color-ink);
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-ink-muted);
+  --color-text-on-dark: var(--color-paper);
+  --color-text-on-dark-muted: var(--color-white-a72);
+  --color-accent: var(--color-blue);
+  --color-accent-hover: var(--color-blue-hover);
+  --color-line: var(--color-ink-a14);
+  --color-line-strong: var(--color-ink-a28);
+  --color-grid: var(--color-ink-a06);
+  --color-line-accent: var(--color-blue-a24);
+  --color-line-dark: var(--color-white-a24);
+
+  /* ── 第三层 · 组件层 ─────────────────────────────────────────────────── */
+
+  --space-frame-inset: var(--space-16); /* 框里的框距可见边 ≥16px（宽屏） */
+  --space-card-pad: var(--space-16);
+  --space-card-gap: var(--space-16);
+  --radius-control: var(--radius-pill);
+  --container-max: 1240px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --fs-hero: 26px;
+    --fs-section: 19px;
+    --space-frame-inset: var(--space-12); /* 手机框内距 ≥12px */
+    --space-card-pad: var(--space-12);
+    --space-64: 40px;
+    --space-96: 56px;
+  }
+}
