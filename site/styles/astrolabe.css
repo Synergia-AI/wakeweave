@@ -1,0 +1,289 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── [03*] 它能做什么 · G3 暗房裂隙径向星盘蓝图 ──────────────────────────── */
+
+.section-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid rgb(14 56 214 / 0.55);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  background: rgb(14 56 214 / 0.04);
+}
+
+.astro-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1140 / 790;
+  min-height: 740px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(to right, rgb(15 18 24 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 18 24 / 0.045) 1px, transparent 1px),
+    repeating-linear-gradient(to right, rgb(15 18 24 / 0.24) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(to right, rgb(15 18 24 / 0.24) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(to bottom, rgb(15 18 24 / 0.22) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(to bottom, rgb(15 18 24 / 0.22) 0 1px, transparent 1px 12px);
+  background-size:
+    114px 114px,
+    114px 114px,
+    100% 9px,
+    100% 9px,
+    9px 100%,
+    9px 100%;
+  background-position:
+    0 0,
+    0 0,
+    top left,
+    bottom left,
+    top left,
+    top right;
+  background-repeat:
+    repeat,
+    repeat,
+    no-repeat,
+    no-repeat,
+    no-repeat,
+    no-repeat;
+  user-select: none;
+}
+
+.astro-stage__contour {
+  position: absolute;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.14;
+  z-index: 1;
+}
+
+.astro-stage__contour--tl {
+  top: -18px;
+  left: -24px;
+  width: 300px;
+}
+
+.astro-stage__contour--br {
+  right: -36px;
+  bottom: -24px;
+  width: 340px;
+  transform: rotate(180deg);
+}
+
+/* 居中纵贯炭黑至克莱因蓝暗房裂隙（精准覆盖 x = 38%..50%，右缘切过星盘圆心） */
+.astro-darkroom {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 38%;
+  width: 12%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #0b0e17 0%,
+    #0f1833 26%,
+    #0e32b5 56%,
+    #0e38d6 74%,
+    #0a1d5a 100%
+  );
+  box-shadow: inset -1px 0 0 rgb(246 247 243 / 0.16);
+}
+
+.astro-darkroom__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.24;
+  background-image:
+    radial-gradient(rgb(246 247 243 / 0.45) 0.65px, transparent 0.65px),
+    radial-gradient(rgb(11 14 23 / 0.6) 0.75px, transparent 0.75px);
+  background-size: 5px 5px, 7px 7px;
+  background-position: 0 0, 2px 3px;
+}
+
+.astro-darkroom__top-ruler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 11px;
+  background-image: repeating-linear-gradient(
+    to right,
+    rgb(246 247 243 / 0.42) 0 1px,
+    transparent 1px 10px
+  );
+}
+
+/* 四角光学十字准星 */
+.astro-cross {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.astro-cross::before,
+.astro-cross::after {
+  content: "";
+  position: absolute;
+  background: rgb(15 18 24 / 0.44);
+}
+
+.astro-cross::before { top: 6.5px; left: 0; right: 0; height: 1px; }
+.astro-cross::after  { left: 6.5px; top: 0; bottom: 0; width: 1px; }
+.astro-cross--tl { top: 18px; left: 18px; }
+.astro-cross--tr { top: 18px; right: 18px; }
+.astro-cross--bl { bottom: 18px; left: 18px; }
+.astro-cross--br { bottom: 18px; right: 18px; }
+
+/* 缓慢流动的纵排二进制织码流带 */
+.astro-binary {
+  z-index: 3;
+}
+
+.astro-binary--top {
+  left: 59.8%;
+  top: 28px;
+  height: 112px;
+}
+
+.astro-binary--bottom {
+  left: 31.8%;
+  top: 594px;
+  height: 102px;
+  text-align: right;
+}
+
+/* 全舞台精密星盘与方位角引线层 */
+.astro-svg,
+.astro-pointer-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.astro-svg {
+  z-index: 4;
+}
+
+.astro-pointer-layer {
+  z-index: 7;
+}
+
+.astro-stage.is-offscreen .astro-core-pulse {
+  animation-play-state: paused;
+}
+
+.astro-facets {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.astro-leader {
+  fill: none;
+  stroke: rgb(15 18 24 / 0.42);
+  stroke-width: 1.15;
+  transition: stroke 0.28s ease, stroke-width 0.28s ease;
+}
+
+.astro-leader__node {
+  fill: var(--color-accent);
+  stroke: var(--color-bg);
+  stroke-width: 1.4;
+  transition: transform 0.28s ease, r 0.28s ease;
+}
+
+.astro-leader__dot {
+  fill: var(--color-accent);
+  opacity: 0.65;
+  transition: opacity 0.28s ease, r 0.28s ease;
+}
+
+.astro-leader__deg {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: rgb(15 18 24 / 0.56);
+  letter-spacing: 0.04em;
+  transition: fill 0.28s ease;
+}
+
+.astro-leader-group.is-active .astro-leader {
+  stroke: var(--color-accent);
+  stroke-width: 1.85;
+}
+
+.astro-leader-group.is-active .astro-leader__dot {
+  opacity: 1;
+}
+
+.astro-leader-group.is-active .astro-leader__deg {
+  fill: var(--color-accent);
+  font-weight: 600;
+}
+
+.astro-core-pulse {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 570px 310px;
+  transition: opacity 0.35s ease;
+}
+
+.astro-stage.is-core-focus .astro-core-pulse {
+  opacity: 1;
+  animation: astro-core-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes astro-core-breathe {
+  0%, 100% { transform: scale(0.98); opacity: 0.55; }
+  50%      { transform: scale(1.06); opacity: 1; }
+}
+
+/* 中心折叠经纬海图：左半暗房发光反白、右半暖白纸炭墨无缝劈合 */
+.astro-core-map {
+  position: absolute;
+  left: 50%;
+  top: 39.24%;
+  width: 16.4%;
+  aspect-ratio: 560 / 486;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  cursor: grab;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.astro-stage.is-dragging .astro-core-map,
+.astro-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.astro-core-map:hover {
+  transform: translate(-50%, -50%) scale(1.03);
+}
+
+.astro-core-map img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.astro-core-map__dark {
+  clip-path: inset(0 50% 0 0);
+}
+
+.astro-core-map__light {
+  clip-path: inset(0 0 0 50%);
+}
+
+.astro-pointer {
+  filter: drop-shadow(0 2px 5px rgb(15 18 24 / 0.16));
+}

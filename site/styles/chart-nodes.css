@@ -1,0 +1,348 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* 12 个交互式实体架构节点 */
+.arch-nodes {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+.arch-m-plate,
+.arch-m-svg,
+.arch-mobile-group-label,
+.arch-island__art-f2 {
+  display: none;
+}
+
+.arch-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  font: inherit;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.25s ease, background-color 0.22s ease;
+}
+
+.arch-node:hover,
+.arch-node.is-selected {
+  z-index: 9;
+}
+
+.arch-node strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+.arch-node em {
+  display: block;
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--color-text-muted);
+  line-height: 1.25;
+}
+
+.arch-node__meta {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9.2px;
+  color: rgb(15 18 24 / 0.56);
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+/* 入口列节点（GRID A-01..03） */
+.arch-node--entry {
+  gap: 7px;
+  padding: 4px 8px 4px 4px;
+  background: rgb(246 247 243 / 0.84);
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+
+.arch-node--entry:hover,
+.arch-node--entry.is-selected {
+  border-color: var(--color-accent);
+  background: rgb(246 247 243 / 0.98);
+  box-shadow: 0 4px 14px rgb(14 56 214 / 0.14);
+}
+
+.arch-entry-grid {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: rgb(15 18 24 / 0.55);
+  width: 28px;
+  flex: none;
+}
+
+.arch-entry-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  border: 2px solid var(--color-accent);
+  flex: none;
+  box-shadow: 0 0 0 2px rgb(14 56 214 / 0.12);
+}
+
+.arch-node--entry.is-selected .arch-entry-dot {
+  background: var(--color-accent);
+}
+
+/* 经航运行时切角白卡 */
+.arch-node--card {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6px 10px;
+  background: rgb(246 247 243 / 0.94);
+  border: 1px solid rgb(15 18 24 / 0.48);
+  box-shadow: 0 2px 8px rgb(15 18 24 / 0.05);
+}
+
+.arch-node--card::before,
+.arch-node--card::after,
+.arch-node--weft::before,
+.arch-node--weft::after {
+  content: "+";
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1;
+  color: rgb(15 18 24 / 0.36);
+  pointer-events: none;
+}
+
+.arch-node--card::before,
+.arch-node--weft::before { top: 2px; left: 4px; }
+.arch-node--card::after,
+.arch-node--weft::after  { bottom: 2px; right: 4px; }
+
+.arch-node--card:hover,
+.arch-node--card.is-selected {
+  border-color: var(--color-accent);
+  box-shadow: 0 6px 18px rgb(14 56 214 / 0.16);
+  transform: translateY(-1px);
+}
+
+.arch-node--bridge {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.arch-bridge__lighthouse {
+  width: 22px;
+  height: auto;
+  flex: none;
+  opacity: 0.9;
+}
+
+/* 中心枢纽：深午夜蓝双细金边铭牌稳坐古典四芒星大罗盘正中（与原图一脉相承，极高可读性） */
+.arch-node--engine {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 7px 8px;
+  background: linear-gradient(155deg, #0a163f 0%, #0d2b86 100%);
+  color: #f6f7f3;
+  border: 1.4px solid #d5ba7c;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 2px rgb(246 247 243 / 0.2), 0 4px 14px rgb(11 20 51 / 0.36);
+}
+
+.arch-engine__mobile-compass {
+  display: none;
+}
+
+.arch-node--engine strong {
+  color: #ffffff;
+  font-family: var(--font-serif-latin);
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.arch-node--engine em {
+  color: #e6efff;
+  font-size: 10.8px;
+  margin-top: 1px;
+}
+
+.arch-node--engine span {
+  font-family: var(--font-mono);
+  font-size: 7.6px;
+  color: rgb(246 247 243 / 0.86);
+  margin-top: 3px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.arch-node--engine:hover,
+.arch-node--engine.is-selected {
+  box-shadow: inset 0 0 0 2px rgb(246 247 243 / 0.4), 0 0 0 2px #0e38d6, 0 8px 22px rgb(14 56 214 / 0.44);
+}
+
+/* 真实手绘铜版灯塔等高线海岛卡 */
+.arch-node--island {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arch-island__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.arch-island__text {
+  position: relative;
+  z-index: 2;
+  padding: 6px 26px 4px 14px;
+  text-align: center;
+}
+
+.arch-node--external .arch-island__text {
+  padding-top: 16px;
+}
+
+.arch-node--island:hover .arch-island__art,
+.arch-node--island.is-selected .arch-island__art {
+  transform: scale(1.03);
+  filter: drop-shadow(0 4px 12px rgb(14 56 214 / 0.28));
+}
+
+/* 纬忆四张极淡淡蓝切角卡片 ＋ 小圆章图标 */
+.arch-node--weft {
+  gap: 8px;
+  padding: 8px 10px;
+  background: linear-gradient(135deg, rgb(14 56 214 / 0.075) 0%, rgb(14 56 214 / 0.035) 100%), #f6f7f3;
+  border: 1px solid rgb(14 56 214 / 0.36);
+}
+
+.arch-node--weft:hover,
+.arch-node--weft.is-selected {
+  border-color: var(--color-accent);
+  background: linear-gradient(135deg, rgb(14 56 214 / 0.14) 0%, rgb(14 56 214 / 0.06) 100%), #f6f7f3;
+  box-shadow: 0 6px 18px rgb(14 56 214 / 0.18);
+  transform: translateY(-1px);
+}
+
+.arch-weft-seal {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.2px solid var(--color-accent);
+  background: rgb(246 247 243 / 0.9);
+  color: var(--color-accent);
+  display: grid;
+  place-items: center;
+}
+
+.arch-weft-seal svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* 桌面端 15 个节点精确对位（对应 SVG viewBox 1140×690，避开上下手绘铜版大海浪！） */
+.arch-node--browser   { left: 4.91%;  top: 24.78%; width: 14.21%; height: 6.52%; }
+.arch-node--terminal  { left: 4.91%;  top: 34.64%; width: 14.21%; height: 6.52%; }
+.arch-node--telegram  { left: 4.91%;  top: 44.35%; width: 14.21%; height: 7.83%; }
+.arch-node--console   { left: 24.91%; top: 24.20%; width: 14.21%; height: 8.55%; }
+.arch-node--heartbeat { left: 56.14%; top: 24.20%; width: 14.56%; height: 8.55%; }
+.arch-node--bridge    { left: 24.91%; top: 43.48%; width: 14.21%; height: 9.13%; }
+.arch-node--engine    { left: 49.12%; top: 44.60%; width: 12.2%;  height: auto; min-height: 54px; transform: translate(-50%, -50%); }
+.arch-node--routing   { left: 59.12%; top: 42.03%; width: 12.46%; height: 9.86%; }
+.arch-node--openai    { left: 76.2%;  top: 24.4%;  width: 19.2%;  height: 14.2%; }
+.arch-node--agy       { left: 76.2%;  top: 39.8%;  width: 19.2%;  height: 14.4%; }
+.arch-node--history   { left: 5.61%;  top: 65.51%; width: 13.68%; height: 10.14%; }
+.arch-node--workers   { left: 21.75%; top: 65.51%; width: 15.44%; height: 10.14%; }
+.arch-node--cards     { left: 39.65%; top: 65.51%; width: 16.32%; height: 10.14%; }
+.arch-node--compiler  { left: 58.42%; top: 65.51%; width: 15.44%; height: 10.14%; }
+.arch-node--external  { left: 77.6%;  top: 63.0%;  width: 18.2%;  height: 14.6%; }
+
+/* 交互筛选高亮 / 柔淡态 */
+.arch-blueprint.has-focus .arch-node { opacity: 0.28; }
+.arch-blueprint.has-focus .arch-node.is-lit { opacity: 1; }
+.arch-blueprint.has-focus .arch-edge-group { opacity: 0.16; }
+.arch-blueprint.has-focus .arch-edge-group.is-lit { opacity: 1; }
+.arch-blueprint.has-focus .arch-edge-group.is-lit .arch-edge-pulse { opacity: 1; stroke-width: 2.8; }
+
+/* 底部可交互图例滤镜与实时解说条（稳放左下浪带边缘下，柔和白雾托底不遮海浪） */
+.arch-bp__legend {
+  position: absolute;
+  left: 46px;
+  right: 300px;
+  bottom: 28px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.arch-legend__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.arch-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3.5px 10px;
+  border: 1px solid rgb(15 18 24 / 0.28);
+  border-radius: 999px;
+  background: rgb(246 247 243 / 0.94);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.arch-filter:hover,
+.arch-filter.is-active {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #f6f7f3;
+}
+
+.arch-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 2px solid currentColor;
+}
+
+.arch-swatch--blue    { border-top-color: #0e38d6; }
+.arch-swatch--control { border-top-style: dashed; border-top-color: #0f1218; }
+.arch-swatch--memory  { border-top-style: dotted; border-top-color: #0e38d6; }
+.arch-filter.is-active .arch-swatch { border-top-color: #f6f7f3; }
+
+.arch-legend__readout {
+  font-size: 11px;
+  color: var(--color-ink);
+  background: rgb(246 247 243 / 0.92);
+  padding: 2px 8px;
+  border-left: 2px solid var(--color-accent);
+  line-height: 1.38;
+  width: fit-content;
+  max-width: 100%;
+}

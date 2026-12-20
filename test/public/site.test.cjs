@@ -54,17 +54,42 @@ function links(page) {
   return Array.from(page.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gu), (match) => match[1]);
 }
 
-const styles = ['tokens.css', 'style.css', 'reading.css', 'voyage.css', 'atlas.css'];
-const scripts = ['motion.js', 'voyage.js'];
+const sections = [
+  'styles/page.css',
+  'styles/hero.css',
+  'styles/day.css',
+  'styles/chart.css',
+  'styles/chart-nodes.css',
+  'styles/astrolabe.css',
+  'styles/capabilities.css',
+  'styles/reading.css',
+  'styles/responsive.css',
+  'styles/mobile-voyage.css',
+  'styles/mobile-chart.css',
+  'styles/mobile-dial.css',
+  'styles/preferences.css',
+];
+const motion = [
+  'motion/page.js',
+  'motion/day.js',
+  'motion/charts.js',
+  'motion/hero.js',
+  'motion/main.js',
+];
+const styles = ['tokens.css', ...sections, 'reading.css', 'voyage.css', 'atlas.css'];
+const scripts = [...motion, 'voyage.js'];
 const localFiles = [...styles, ...scripts].map((name) => 'site/' + name);
 
 function assertResources(page, copy, pageDir, allowed = repoUrls, site = config) {
   const prefix = pageDir === 'site' ? '' : '../';
   const assetsPrefix = prefix + 'assets';
   const cssList = styles.map((name) => read('site/' + name));
-  const expectedLinks = [copy.tokensStylesheet, copy.stylesheet, copy.readingStylesheet, copy.voyageStylesheet, copy.atlasStylesheet];
-  const expectedScripts = [copy.motionScript, copy.voyageScript];
-  assert.deepEqual([...expectedLinks, ...expectedScripts].map((url) => url.split('?')[0]),
+  assert.equal(copy.siteDir, prefix || './');
+  const sectionUrl = (name) => copy.siteDir + name + '?v=20261220a';
+  const expectedLinks = [copy.tokensStylesheet, ...sections.map(sectionUrl),
+    copy.readingStylesheet, copy.voyageStylesheet, copy.atlasStylesheet];
+  const expectedScripts = [...motion.map(sectionUrl), copy.voyageScript];
+  assert.deepEqual([...expectedLinks, ...expectedScripts].map((url) => url.split('?')[0].replace(/^\.\//u, '')),
     [...styles, ...scripts].map((name) => prefix + name));
   // 安装命令是可复制的文本，可能包含地址。资源检查覆盖标签及其属性。
   const base = site.siteOrigin + site.siteRootPath;
@@ -93,7 +118,7 @@ function assertResources(page, copy, pageDir, allowed = repoUrls, site = config)
     [...expectedLinks, ...icons.map((name) => `${assetsPrefix}/${name}`)]);
   assert.deepEqual(Array.from(page.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/giu), (m) => m[0]),
     expectedScripts.map((src) => `<script src="${src}" defer></script>`),
-    '只按顺序加载两份本地脚本，不接受内联脚本或额外属性');
+    '只按顺序加载规定的本地脚本，不接受内联脚本或额外属性');
   for (const name of scripts) assert.ok(fs.statSync(path.join(root, 'site', name)).isFile());
   const imgSrcs = Array.from(page.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/giu), (m) => m[1]);
   assert.ok(imgSrcs.length > 0, '页面应加载本地手绘素材');

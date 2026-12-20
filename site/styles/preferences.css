@@ -1,0 +1,36 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+@media (min-width: 461px) and (max-width: 767px) {
+  .hero__mobile-plate {
+    -webkit-mask-image: linear-gradient(to right, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 84%, transparent 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero__tide,
+  .hero__ship,
+  .hero__lance,
+  .swallow,
+  .compass-needle,
+  .compass-intro,
+  .wake-stage__ribbon,
+  .wake-stage__ship,
+  .binary-stream__track,
+  .arch-edge-pulse,
+  .arch-bp__ship,
+  .astro-ring-outer,
+  .astro-ring-inner,
+  .astro-core-pulse {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

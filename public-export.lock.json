@@ -532,8 +532,8 @@
     {
       "path": "apps/scripts/refactor/check-source-lines.cjs",
       "mode": "0644",
-      "size": 1961,
-      "sha256": "031878f7d43848668f75f9f901744b09e2d6c9c1c2304df9609ad145065c387f"
+      "size": 3023,
+      "sha256": "51964851a009324fafb9c2b2ec5d3cf06d8c02e64f29d0546593212261d466c9"
     },
     {
       "path": "apps/scripts/refactor/dep-graph.baseline.json",
@@ -5710,20 +5710,44 @@
     {
       "path": "site/en/index.html",
       "mode": "0644",
-      "size": 86953,
-      "sha256": "c13a9ad33079cc225ac86b941658347698968aee709d8fdaeb4647690ffd9a0f"
+      "size": 88041,
+      "sha256": "24fa64eb2ad48243a4a1d370b215ce4b16fe599807c8e3d6fe2957a5500dbd6f"
     },
     {
       "path": "site/index.html",
       "mode": "0644",
-      "size": 86570,
-      "sha256": "148f51fe17ce692a75f24f48dbdff7e21d4403ab36f4b39f8f3d5d3638fc0595"
+      "size": 87646,
+      "sha256": "6f267cc0c18a7b1464bd033b8e28007fed55e0de0ca4f2c0188098ecbe98a77e"
     },
     {
-      "path": "site/motion.js",
+      "path": "site/motion/charts.js",
       "mode": "0644",
-      "size": 63992,
-      "sha256": "4c3ac18400b2a838aa730dc90a090331b0b2c2805a81ef55f614e5d1287fd0cc"
+      "size": 14897,
+      "sha256": "27e04b7d142b794efd504a72f02a13056214f17d4c9b7cbac6861fd491f2f4f4"
+    },
+    {
+      "path": "site/motion/day.js",
+      "mode": "0644",
+      "size": 16435,
+      "sha256": "cfc7e3c39022faae6966c46ee99a8f4d753b03422f00c62c97be88e0a1a6e401"
+    },
+    {
+      "path": "site/motion/hero.js",
+      "mode": "0644",
+      "size": 13679,
+      "sha256": "ee4b7a49d0389fe251c716b74fd5ad06dbd1ded305fe2a3312f1ad0322c582bb"
+    },
+    {
+      "path": "site/motion/main.js",
+      "mode": "0644",
+      "size": 11980,
+      "sha256": "5f3abd1addb6383bbc24386fc06e9880332c90e3f8edbd96fb88a3c170b7dff2"
+    },
+    {
+      "path": "site/motion/page.js",
+      "mode": "0644",
+      "size": 8348,
+      "sha256": "fe66c110aa451a44d97aab5edbccded38c9970c9ca3e603bcb06dc1103dc5b9a"
     },
     {
       "path": "site/reading.css",
@@ -5738,10 +5762,82 @@
       "sha256": "b4bdbc3fa2534390664f46c0ec281687ff4168d57d029adb51bf3d9503484817"
     },
     {
-      "path": "site/style.css",
+      "path": "site/styles/astrolabe.css",
       "mode": "0644",
-      "size": 86230,
-      "sha256": "4604395e1856f93d3c0bacb1743d77b10163264a8f5d7c3fd4d3c03765f06e54"
+      "size": 6201,
+      "sha256": "4de0723b529a2ca962c88a84fff103c02e138beda542dde44675700a02844db9"
+    },
+    {
+      "path": "site/styles/capabilities.css",
+      "mode": "0644",
+      "size": 5230,
+      "sha256": "db85e12adc08ed36fdcdbbe2fb31a5923fe1e553a5c716e4e08dc60287ff8285"
+    },
+    {
+      "path": "site/styles/chart-nodes.css",
+      "mode": "0644",
+      "size": 8994,
+      "sha256": "f55d0464625709b8e691bbdc86a9c94d92aa7733419ce71f396ebcc20d902032"
+    },
+    {
+      "path": "site/styles/chart.css",
+      "mode": "0644",
+      "size": 4888,
+      "sha256": "1d9717fcb5ee164d769e431de185c6138956fedb1b3cc250b2bd2b7e25a87c02"
+    },
+    {
+      "path": "site/styles/day.css",
+      "mode": "0644",
+      "size": 11687,
+      "sha256": "18c096f150c8ff8377011f1170079bfa9c6d631bc17a8bad3e0f3fc7b8b912da"
+    },
+    {
+      "path": "site/styles/hero.css",
+      "mode": "0644",
+      "size": 8221,
+      "sha256": "bdd924fae083c93d63d542b2f26cf78fca43a5bc309403ca4351146f1f34c840"
+    },
+    {
+      "path": "site/styles/mobile-chart.css",
+      "mode": "0644",
+      "size": 10021,
+      "sha256": "dbc0f7d40c7bce7059061c3810d79c86080ea337023f137919abb5090fbcfecb"
+    },
+    {
+      "path": "site/styles/mobile-dial.css",
+      "mode": "0644",
+      "size": 4060,
+      "sha256": "ab3c1cb75f3c3eea329abc831e89642e6e439c840c1b7ba66998af40337351b5"
+    },
+    {
+      "path": "site/styles/mobile-voyage.css",
+      "mode": "0644",
+      "size": 8796,
+      "sha256": "afb31f8dd7600049caa9bf59ba05fea06c7f3075fa6b61c2a8a72711cbdcccf5"
+    },
+    {
+      "path": "site/styles/page.css",
+      "mode": "0644",
+      "size": 7865,
+      "sha256": "b7c2d867f5cf917146327ce44ab8c933a6816c33d390456ca810f32dbf9d77db"
+    },
+    {
+      "path": "site/styles/preferences.css",
+      "mode": "0644",
+      "size": 868,
+      "sha256": "ca4d19fb71b46fb3518543dc7b03cfec6f46733dd4814efadf25228ec719a7d4"
+    },
+    {
+      "path": "site/styles/reading.css",
+      "mode": "0644",
+      "size": 8912,
+      "sha256": "3b55cb415cdd5e28c5a618a8c15aab09892dd58e5fafba49eafd71c10d7b2689"
+    },
+    {
+      "path": "site/styles/responsive.css",
+      "mode": "0644",
+      "size": 1076,
+      "sha256": "87c1260594ddceddc979bd1b1641ac0d6e1f309870b3d013b133c00d2c1ae99d"
     },
     {
       "path": "site/templates/architecture.html",
@@ -5752,8 +5848,8 @@
     {
       "path": "site/templates/copy.json",
       "mode": "0644",
-      "size": 24279,
-      "sha256": "0a8e2420951ece110fbbde1020727b268e55c114e82db1ed4c7f16f97e267da8"
+      "size": 24140,
+      "sha256": "83c477b502b70c9654e375e3cd27e9f8421895c6dcfd2046cf5379bc8629e1cc"
     },
     {
       "path": "site/templates/day.html",
@@ -5770,8 +5866,8 @@
     {
       "path": "site/templates/index.html",
       "mode": "0644",
-      "size": 19321,
-      "sha256": "f95e32a651a9ae384a41e3ea9130de6151da5d84b161b9d45d555f80be5e6642"
+      "size": 20651,
+      "sha256": "ad92ffbe88130acd1d3309b587a8ec5546a726e0560f85d42a0e65c6aa7fe130"
     },
     {
       "path": "site/tokens.css",
@@ -6386,10 +6482,16 @@
       "sha256": "9b26b0c673065e55369068bcbe7bb485d48a2364cfb93bafc7993e2e2bf6f765"
     },
     {
+      "path": "test/public/site-source-lines.test.cjs",
+      "mode": "0644",
+      "size": 2531,
+      "sha256": "981dbd9bf24a7a2247aa0fb05606e20fa4b93356b91ed9eae51b8cfe99dc9b3d"
+    },
+    {
       "path": "test/public/site.test.cjs",
       "mode": "0644",
-      "size": 15947,
-      "sha256": "1f3b35bbb226e432f135688ae98faf6d16c674cf7d3c70862c90c3a9e836d6cc"
+      "size": 16585,
+      "sha256": "11be2058021efc39e462bca3cdde83251d4d00991fde7fbc8f3cb0bf9d41c6be"
     },
     {
       "path": "test/public/station-library-http.test.cjs",

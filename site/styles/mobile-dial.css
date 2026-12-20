@@ -1,0 +1,182 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+@media (max-width: 767px) {
+  /* ── M3 9:16 竖屏 [03*] 它能做什么 顶到底纵贯暗房裂隙与方位角标尺 ── */
+  .astro-stage {
+    aspect-ratio: auto;
+    min-height: 0;
+    padding: 304px 12px 36px;
+  }
+  .astro-darkroom {
+    left: calc(50% - 81.6px);
+    width: 81.6px;
+    height: 312px;
+    bottom: auto;
+  }
+  .astro-mobile-spine {
+    display: block;
+    position: absolute;
+    left: 12px;
+    top: 312px;
+    bottom: 0;
+    width: 82px;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(180deg, #0b1433 0%, #0d267a 52%, #0b0e17 100%);
+    box-shadow: inset -1px 0 0 rgb(246 247 243 / 0.16);
+  }
+  .astro-mobile-spine__track {
+    position: absolute;
+    right: 18px;
+    top: 0;
+    bottom: 14px;
+    width: 1.5px;
+    background: linear-gradient(180deg, #5d8bff 0%, #0e38d6 55%, #3d6dff 100%);
+    opacity: 0.9;
+  }
+  .astro-mobile-spine__bottom-ruler {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 11px;
+    background-image: repeating-linear-gradient(
+      to right,
+      rgb(246 247 243 / 0.42) 0 1px,
+      transparent 1px 8px
+    );
+  }
+  .astro-svg,
+  .astro-pointer-layer {
+    width: 680px;
+    height: 472px;
+    left: 50%;
+    right: auto;
+    top: -22px;
+    bottom: auto;
+    transform: translateX(-50%);
+  }
+  .astro-leaders,
+  .astro-binary {
+    display: none;
+  }
+  .astro-binary--top {
+    display: block;
+    left: 72%;
+    top: 44px;
+    height: 72px;
+    font-size: 9.5px;
+  }
+  .astro-core-map {
+    top: 163px;
+    width: 112px;
+  }
+  .astro-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .astro-core-card,
+  .astro-stage--en .astro-core-card {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    padding: 14px 15px 13px;
+    margin-bottom: 6px;
+  }
+  .astro-callout,
+  .astro-callout--b2,
+  .astro-callout--b3,
+  .astro-callout--b4,
+  .astro-callout--b5,
+  .astro-callout--b6 {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    padding-left: 92px;
+  }
+  .astro-mobile-pin {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 90px;
+    height: 18px;
+    pointer-events: none;
+  }
+  .astro-mobile-pin__deg {
+    width: 52px;
+    text-align: right;
+    padding-right: 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: rgb(246 247 243 / 0.78);
+    transition: color 0.22s ease;
+  }
+  .astro-mobile-pin__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #0e38d6;
+    border: 1.8px solid #f6f7f3;
+    flex: none;
+    margin-left: 1px;
+    box-shadow: 0 0 0 2px rgb(14 56 214 / 0.35);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .astro-mobile-pin__wire {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgb(246 247 243 / 0.85) 0%, #0e38d6 55%);
+    margin-left: 2px;
+  }
+  .astro-callout.is-active .astro-mobile-pin__deg {
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .astro-callout.is-active .astro-mobile-pin__dot {
+    transform: scale(1.25);
+    box-shadow: 0 0 0 4px rgb(120 165 255 / 0.45);
+  }
+  .astro-callout__bar {
+    font-size: 13.5px;
+    padding: 3.5px 8px 4px;
+    margin-bottom: 5px;
+  }
+  .astro-callout__body {
+    grid-template-columns: minmax(0, 1fr) 36px;
+    gap: 8px;
+  }
+  .astro-callout__text p {
+    font-size: 11.6px;
+    line-height: 1.46;
+  }
+  .astro-callout__emblem {
+    width: 36px;
+    height: 36px;
+  }
+  .astro-stage__footer {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    margin-top: 14px;
+    padding-left: 92px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: 9.5px;
+  }
+  .astro-stage__footer span:last-child {
+    display: none;
+  }
+
+  .section-head__right { flex-wrap: wrap; }
+  .slits-stage__dial { width: 100%; left: 0; }
+  .section-head { flex-direction: column; gap: var(--space-4); }
+}

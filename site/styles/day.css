@@ -1,0 +1,461 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── [01*] 它的一天 · 纯正 F2 空气通透版（浅色多边形碎片 ＋ 跨浪双刃长指针 ＋ 无封闭重框色条代码行） ── */
+
+.band--day .wrap,
+.band--arch .wrap,
+.band--features .wrap {
+  max-width: 1204px;
+}
+
+.wake-stage {
+  position: relative;
+  width: 100%;
+  min-height: 680px;
+  border: 1px solid var(--color-line);
+  background:
+    repeating-linear-gradient(to right, rgb(15 18 24 / 0.12) 0 1px, transparent 1px 10px) top left / 100% 6px no-repeat,
+    repeating-linear-gradient(to right, rgb(15 18 24 / 0.12) 0 1px, transparent 1px 10px) bottom left / 100% 6px no-repeat,
+    repeating-linear-gradient(to bottom, rgb(15 18 24 / 0.12) 0 1px, transparent 1px 10px) top left / 6px 100% no-repeat,
+    repeating-linear-gradient(to bottom, rgb(15 18 24 / 0.12) 0 1px, transparent 1px 10px) top right / 6px 100% no-repeat,
+    rgb(246 247 243 / 0.42);
+  overflow: hidden;
+  user-select: none;
+  cursor: grab;
+}
+
+.wake-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.wake-cross {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  z-index: 8;
+  opacity: 0.55;
+}
+
+.wake-cross::before,
+.wake-cross::after {
+  content: "";
+  position: absolute;
+  background: var(--color-ink);
+}
+
+.wake-cross::before { top: 6px; left: 0; width: 13px; height: 1px; }
+.wake-cross::after  { left: 6px; top: 0; width: 1px; height: 13px; }
+.wake-cross--tl { top: 10px; left: 10px; }
+.wake-cross--tr { top: 10px; right: 10px; }
+.wake-cross--bl { bottom: 10px; left: 10px; }
+.wake-cross--br { bottom: 10px; right: 10px; }
+
+.wake-stage__backdrop,
+.wake-stage__vectors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wake-stage__backdrop { z-index: 1; }
+.wake-stage__vectors  { z-index: 4; overflow: visible; }
+
+.wake-facets,
+.wake-dial-ring,
+.wake-dial-ticks,
+.wake-dial-inner {
+  will-change: transform;
+}
+
+.wake-dial-ticks,
+.wake-dial-inner {
+  transform-origin: 0px 0px;
+}
+
+.wake-stage__ribbon {
+  position: absolute;
+  left: 3%;
+  top: 27.6%;
+  width: 72%;
+  max-width: 830px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.96;
+  animation: wake-ribbon-swell 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.wake-stage__particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* 缓慢垂直流动二进制电报流带（[01*] 与 [03*] 通用，上下边缘渐隐，视口外自动暂停） */
+.binary-stream {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.48;
+  letter-spacing: 0.1em;
+  color: rgb(15 18 24 / 0.3);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+
+.binary-stream__track {
+  display: flex;
+  flex-direction: column;
+  animation: binary-scroll-up 16s linear infinite;
+  will-change: transform;
+}
+
+.binary-stream__track--down {
+  animation: binary-scroll-down 19s linear infinite;
+}
+
+@keyframes binary-scroll-up {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-50%); }
+}
+
+@keyframes binary-scroll-down {
+  from { transform: translateY(-50%); }
+  to   { transform: translateY(0); }
+}
+
+.wake-stage.is-offscreen .binary-stream__track,
+.astro-stage.is-offscreen .binary-stream__track {
+  animation-play-state: paused;
+}
+
+.wake-stage__contour {
+  position: absolute;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.14;
+  z-index: 1;
+}
+
+.wake-stage__contour--tl { top: -22px; left: -24px; width: 260px; }
+.wake-stage__contour--br { right: -30px; bottom: -26px; width: 320px; transform: rotate(180deg); }
+
+.wake-binary-stream { z-index: 3; }
+.wake-binary-stream--top { left: 50.8%; top: 21%; height: 122px; }
+.wake-binary-stream--bottom { left: 48.2%; top: 65%; height: 96px; }
+
+.wake-stage__ship-wrap {
+  position: absolute;
+  left: 61.8%;
+  top: 17.6%;
+  width: clamp(142px, 14.8%, 170px);
+  z-index: 5;
+  pointer-events: none;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.wake-stage__ship {
+  width: 100%;
+  filter: drop-shadow(0 5px 12px rgb(15 18 24 / 0.16));
+  animation: ship-swell 8.5s ease-in-out infinite alternate;
+}
+
+.wake-mini-shard {
+  position: absolute;
+  left: 36.5%;
+  bottom: 9.5%;
+  width: 74px;
+  padding: 3px;
+  border: 1px dashed var(--color-line-strong);
+  background: rgb(246 247 243 / 0.45);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.86;
+  transform: rotate(-7deg);
+}
+
+.wake-swallow {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wake-swallow--w1 { left: 42%; top: 47%; width: 26px; animation: swallow-bob 7s ease-in-out infinite alternate; }
+.wake-swallow--w2 { left: 43%; top: 56%; width: 22px; animation: swallow-bob 9s ease-in-out -2s infinite alternate; }
+.wake-swallow--b1 { left: 78.8%; top: 16.5%; width: 29px; animation: swallow-bob 6.5s ease-in-out -1s infinite alternate; }
+.wake-swallow--b2 { left: 79.4%; top: 30.2%; width: 23px; animation: swallow-bob 8s ease-in-out -3s infinite alternate; }
+
+@keyframes swallow-bob {
+  0%   { transform: translate3d(0, 0, 0) rotate(-3deg); }
+  100% { transform: translate3d(5px, -6px, 0) rotate(4deg); }
+}
+
+.wake-leader {
+  fill: none;
+  stroke: rgb(15 18 24 / 0.52);
+  stroke-width: 1.15;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease;
+}
+
+.wake-leader--detour {
+  stroke: rgb(14 56 214 / 0.35);
+  stroke-dasharray: 4 4;
+}
+
+.wake-leader--detour-flow {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 8 14;
+  animation: wake-flow-dash 2.2s linear infinite;
+}
+
+@keyframes wake-flow-dash {
+  to { stroke-dashoffset: -44; }
+}
+
+.wake-leader.is-active {
+  stroke: var(--color-accent);
+  stroke-width: 1.65;
+}
+
+/* 12:00 自主二连心跳脉冲环 */
+.wake-hb-ring {
+  transform-origin: 0px 0px;
+}
+
+.wake-hb-ring--a {
+  animation: wake-heartbeat-a 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.wake-hb-ring--b {
+  animation: wake-heartbeat-b 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes wake-heartbeat-a {
+  0%   { transform: scale(0.55); opacity: 0.9; }
+  18%  { transform: scale(1.25); opacity: 0.4; }
+  30%  { transform: scale(0.75); opacity: 0.85; }
+  58%  { transform: scale(1.95); opacity: 0; }
+  100% { transform: scale(1.95); opacity: 0; }
+}
+
+@keyframes wake-heartbeat-b {
+  0%, 16% { transform: scale(0.55); opacity: 0; }
+  28%     { transform: scale(0.95); opacity: 0.65; }
+  72%     { transform: scale(2.1); opacity: 0; }
+  100%    { transform: scale(2.1); opacity: 0; }
+}
+
+.wake-pointer {
+  will-change: transform;
+}
+
+/* F2 四组无封闭重框的通透半透明色条注记 ＋ 微型器物锚件 ＋ 等宽代码行 */
+.wake-strips {
+  position: relative;
+  z-index: 7;
+  width: 100%;
+  height: 680px;
+}
+
+.wake-strip {
+  position: absolute;
+  width: 242px;
+  padding: 6px 8px 8px;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wake-strip--1 { left: 3.5%;  top: 39%; width: 224px; }
+.wake-strip--2 { left: 23.8%; top: 18.2%; width: 236px; }
+.wake-strip--3 { left: 53.2%; top: 68%; width: 256px; }
+.wake-strip--3 .wake-strip__bar { padding-right: 12px; }
+.wake-strip--4 { left: 75.5%; top: 47.5%; width: 236px; }
+
+.wake-strip:hover {
+  transform: translateY(-2px);
+}
+
+/* F2 半透明灰蓝/淡蓝玻璃感标题条（无封闭卡片框！） */
+.wake-strip__bar {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  padding: 5px 10px;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: var(--fw-semibold);
+  line-height: 1.32;
+  color: var(--color-ink);
+  background: linear-gradient(90deg, rgb(14 56 214 / 0.085) 0%, rgb(14 56 214 / 0.03) 100%);
+  border-left: 2px solid rgb(14 56 214 / 0.34);
+  backdrop-filter: blur(2px);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.wake-strip__bar time {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: var(--fw-semibold);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s ease;
+}
+
+.wake-strip:hover .wake-strip__bar,
+.wake-strip.is-active .wake-strip__bar {
+  background: rgb(14 56 214 / 0.14);
+  border-left-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.wake-strip:hover .wake-strip__bar time,
+.wake-strip.is-active .wake-strip__bar time {
+  color: var(--color-accent);
+}
+
+.wake-strip__desc {
+  margin-top: 6px;
+  padding: 2px 4px;
+  font-size: var(--fs-body);
+  line-height: 1.56;
+  color: var(--color-text);
+  background: radial-gradient(ellipse at 45% 50%, rgb(246 247 243 / 0.88) 55%, rgb(246 247 243 / 0) 100%);
+}
+
+.wake-strip__code {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 5px;
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--color-ink-muted);
+  background: rgb(246 247 243 / 0.72);
+  transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.wake-strip.is-active .wake-strip__code,
+.wake-strip:hover .wake-strip__code {
+  color: var(--color-accent);
+  background: rgb(14 56 214 / 0.08);
+}
+
+/* 激活态终端扫描微光标 */
+.wake-strip.is-active .wake-strip__code::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 11px;
+  margin-left: 5px;
+  background: var(--color-accent);
+  animation: wake-cursor-blink 1.05s steps(2, start) infinite;
+}
+
+@keyframes wake-cursor-blink {
+  50% { opacity: 0; }
+}
+
+/* F2 每组右上方轻盈点缀的微型铜版/蓝晒器物锚件 */
+.wake-strip__badge {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.wake-strip__badge img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wake-strip__badge--anchor {
+  right: 2px;
+  top: -38px;
+  width: 46px;
+  padding: 4px;
+  border: 1px dashed rgb(15 18 24 / 0.32);
+  background: rgb(246 247 243 / 0.5);
+  opacity: 0.88;
+}
+
+.wake-strip__badge--compass {
+  right: 0;
+  top: -36px;
+  width: 46px;
+  opacity: 0.86;
+}
+
+.wake-strip__badge--helm {
+  right: -22px;
+  top: auto;
+  bottom: 4px;
+  width: 52px;
+  filter: drop-shadow(0 4px 10px rgb(15 18 24 / 0.16));
+}
+
+.wake-strip__badge--sail {
+  right: -4px;
+  top: -48px;
+  width: 44px;
+  padding: 3px;
+  border: 1px dashed rgb(14 56 214 / 0.35);
+  background: rgb(14 56 214 / 0.06);
+  transform: rotate(5deg);
+}
+
+.wake-strip:hover .wake-strip__badge--compass,
+.wake-strip.is-active .wake-strip__badge--compass {
+  transform: rotate(24deg) scale(1.08);
+  opacity: 1;
+}
+
+.wake-strip:hover .wake-strip__badge--helm,
+.wake-strip.is-active .wake-strip__badge--helm {
+  transform: translateY(-4px) scale(1.06);
+}
+
+.wake-strip:hover .wake-strip__badge--anchor,
+.wake-strip.is-active .wake-strip__badge--anchor {
+  transform: translateY(-3px) rotate(-4deg);
+  border-color: var(--color-accent);
+}
+
+.wake-strip:hover .wake-strip__badge--sail,
+.wake-strip.is-active .wake-strip__badge--sail {
+  transform: translate(3px, -4px) rotate(8deg);
+}
+
+.wake-stage__footer {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  bottom: 12px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+@keyframes wake-ribbon-swell {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(5px, -4px, 0) scale(1.015); }
+}

@@ -1,0 +1,236 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── [02*] 架构总览 · 活体交互航海蓝图（蓝白黑三色、严格横平竖直圆角导线） ── */
+
+.arch-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+}
+
+.arch-lead {
+  max-width: 66ch;
+  color: var(--color-text-muted);
+  font-size: var(--fs-body);
+}
+
+.arch-blueprint {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1140 / 690;
+  min-height: 640px;
+  overflow: hidden;
+  border: 1px solid var(--color-line-strong);
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(to right, rgb(14 56 214 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(14 56 214 / 0.045) 1px, transparent 1px);
+  background-size: 95px 95px;
+  box-shadow: var(--shadow-card);
+}
+
+/* 四边经纬度标尺 */
+.arch-ruler {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: rgb(15 18 24 / 0.56);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.arch-ruler .is-accent {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.arch-ruler--top,
+.arch-ruler--bottom {
+  left: 30px;
+  right: 30px;
+  height: 24px;
+  padding: 0 10px;
+}
+
+.arch-ruler--top {
+  top: 0;
+  border-bottom: 1px solid rgb(15 18 24 / 0.24);
+}
+
+.arch-ruler--bottom {
+  bottom: 0;
+  border-top: 1px solid rgb(15 18 24 / 0.24);
+}
+
+.arch-ruler--left,
+.arch-ruler--right {
+  top: 24px;
+  bottom: 24px;
+  width: 28px;
+  flex-direction: column;
+  padding: 8px 0;
+}
+
+.arch-ruler--left {
+  left: 0;
+  border-right: 1px solid rgb(15 18 24 / 0.24);
+}
+
+.arch-ruler--right {
+  right: 0;
+  border-left: 1px solid rgb(15 18 24 / 0.24);
+}
+
+.arch-bp__plate {
+  position: absolute;
+  inset: 24px 28px;
+  width: calc(100% - 56px);
+  height: calc(100% - 48px);
+  object-fit: cover;
+  object-position: center center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.arch-bp__compass {
+  position: absolute;
+  left: 49.12%;
+  top: 44.6%;
+  width: 17.8%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 14px rgb(11 20 51 / 0.14));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+
+.arch-blueprint.has-focus .arch-bp__compass {
+  filter: drop-shadow(0 6px 20px rgb(14 56 214 / 0.24));
+}
+
+/* 叠于手绘颗粒蓝角上的锐利矢量品牌铭文与题记（背景透明，完全露出手绘颗粒蓝底！） */
+.arch-corner {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  color: #f6f7f3;
+  text-shadow: 0 1px 6px rgb(11 20 51 / 0.35);
+}
+
+.arch-corner--tl {
+  top: 52px;
+  left: 48px;
+  width: 326px;
+  padding: 0;
+}
+
+.arch-corner__brand {
+  font-family: var(--font-serif-latin);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.12;
+}
+
+.arch-corner__brand span {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  opacity: 0.92;
+  margin-left: 7px;
+}
+
+.arch-corner__sub {
+  font-family: var(--font-serif-latin);
+  font-style: italic;
+  font-size: 10.2px;
+  letter-spacing: 0.02em;
+  opacity: 0.9;
+  margin-top: 3px;
+}
+
+.arch-corner__cap {
+  font-family: var(--font-mono);
+  font-size: 6.8px;
+  letter-spacing: 0.09em;
+  opacity: 0.78;
+  margin-top: 4px;
+}
+
+.arch-corner--br {
+  right: 46px;
+  bottom: 54px;
+  width: 192px;
+  text-align: right;
+  font-family: var(--font-serif-latin);
+  font-style: italic;
+  font-size: 10.2px;
+  letter-spacing: 0.025em;
+  line-height: 1.38;
+  opacity: 0.92;
+}
+
+/* 精密 SVG 导线与中心四芒星刻度罗盘层 */
+.arch-bp__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.arch-edge-group {
+  transition: opacity 0.28s ease;
+}
+
+.arch-edge {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.arch-edge--runtime { stroke: var(--color-accent); }
+.arch-edge--ink     { stroke: var(--color-ink); }
+.arch-edge--control { stroke: var(--color-ink); stroke-dasharray: 4 3; }
+.arch-edge--recall  { stroke: var(--color-ink); stroke-dasharray: 3 3; }
+
+.arch-edge-pulse {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 6 38;
+  opacity: 0.72;
+  animation: arch-flow-dash 2.6s linear infinite;
+}
+
+.arch-edge-pulse--blue { stroke: #76a2ff; }
+.arch-edge-pulse--ink  { stroke: var(--color-accent); }
+
+.arch-blueprint.is-offscreen .arch-edge-pulse,
+.arch-blueprint.is-offscreen .arch-bp__ship {
+  animation-play-state: paused;
+}
+
+@keyframes arch-flow-dash {
+  to { stroke-dashoffset: -44; }
+}
+
+.arch-edge-label {
+  font-family: var(--font-serif-latin);
+  font-style: italic;
+  font-size: 10.5px;
+  fill: rgb(15 18 24 / 0.78);
+  text-anchor: middle;
+}
+
+.arch-edge-label--blue {
+  fill: var(--color-accent);
+  font-weight: 600;
+}

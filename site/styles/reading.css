@@ -1,0 +1,403 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── [04*] 名字与连续性 · N 路暗房双裂隙第二幕 ───────────────────────────── */
+
+.act-two {
+  position: relative;
+  overflow: hidden;
+}
+
+.act-two__grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.96fr) minmax(0, 1.04fr);
+  gap: var(--space-48);
+  align-items: start;
+}
+
+.slits-stage {
+  position: relative;
+  min-height: 540px;
+  padding: var(--space-16);
+  display: grid;
+  place-items: center;
+  border-right: 1px solid var(--color-line);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.slits-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.slits-stage__hint {
+  position: absolute;
+  left: var(--space-16);
+  bottom: var(--space-12);
+  z-index: 8;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.slits-ring-outer,
+.slits-ring-inner {
+  transform-origin: 0px 0px;
+  will-change: transform;
+}
+
+.name-table tbody tr {
+  transition: background-color 0.25s ease;
+}
+
+.name-table tbody tr.is-dial-active {
+  background: var(--color-surface-accent);
+}
+
+.name-table tbody tr.is-dial-active th {
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.slits-stage__plate {
+  position: relative;
+  width: 82%;
+  max-width: 410px;
+  z-index: 2;
+  will-change: transform;
+}
+
+.slits-stage__dial {
+  position: absolute;
+  top: 6%;
+  left: -4%;
+  width: 112%;
+  height: 88%;
+  z-index: 5;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.slits-needle {
+  transform-origin: 96px 128px;
+  will-change: transform;
+}
+
+.shard {
+  position: absolute;
+  z-index: 4;
+  padding: 4px;
+  border: 1px dashed var(--color-line-strong);
+  background: rgb(246 247 243 / 0.35);
+  box-shadow: var(--shadow-shard);
+  transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0);
+  will-change: transform;
+}
+
+.shard img {
+  width: 100%;
+  display: block;
+}
+
+.shard--1 { top: 58%; left: 0%; width: 78px; }
+.shard--2 { top: 71%; left: 5%; width: 96px; }
+.shard--3 { top: 69%; right: 11%; width: 92px; }
+.shard--4 { top: 80%; right: 4%; width: 86px; }
+
+.slits-swallow {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.slits-swallow--a { top: 15%; left: 25%; width: 26px; }
+.slits-swallow--b { top: 30%; right: 16%; width: 32px; }
+.slits-swallow--c { bottom: 14%; left: 17%; width: 34px; }
+
+.naming-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.naming-intro {
+  color: var(--color-text-muted);
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+}
+
+.name-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--fs-body);
+}
+
+.name-table th,
+.name-table td {
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.name-table thead th {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  background: var(--color-surface-accent);
+}
+
+.name-table tbody tr:last-child th,
+.name-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.name-table tbody th {
+  font-weight: var(--fw-semibold);
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.name-table td:nth-child(2) {
+  font-family: var(--font-serif-latin);
+  font-weight: var(--fw-semibold);
+  color: var(--color-accent);
+}
+
+.migration {
+  padding-top: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.migration h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: var(--fw-semibold);
+  color: var(--color-ink);
+}
+
+.migration p {
+  color: var(--color-text-muted);
+}
+
+.dedication {
+  margin-top: var(--space-12);
+  padding: var(--space-20) var(--space-24);
+  background: var(--color-dark-bg);
+  color: var(--color-text-on-dark);
+  border-left: 3px solid var(--color-accent);
+}
+
+.dedication__label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.1em;
+  color: var(--color-text-on-dark-muted);
+  margin-bottom: var(--space-8);
+}
+
+.dedication blockquote p {
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--color-text-on-dark);
+}
+
+/* ── [05*] 试用与安装 ＋ [06*] 源码仓库 ──────────────────────────────────── */
+
+.install-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+  gap: var(--space-32);
+  align-items: start;
+}
+
+.install-panel {
+  min-width: 0;
+  padding: var(--space-frame-inset);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.install-panel p {
+  color: var(--color-text-muted);
+}
+
+.install-details {
+  border: 1px dashed var(--color-line-strong);
+  padding: var(--space-12) var(--space-16);
+  background: var(--color-bg);
+}
+
+.install-details summary {
+  min-height: var(--size-control);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: var(--fw-semibold);
+  color: var(--color-accent);
+}
+
+.install-details p {
+  margin: var(--space-12) 0;
+}
+
+.code-block {
+  position: relative;
+}
+
+.code-block pre {
+  padding: var(--space-16);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: var(--fs-aux);
+  line-height: 1.6;
+  overflow-x: auto;
+  border-left: 2px solid var(--color-accent);
+}
+
+.copy-btn {
+  position: absolute;
+  top: var(--space-8);
+  right: var(--space-8);
+  height: 28px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--color-line-dark);
+  border-radius: var(--radius-control);
+  background: rgb(15 18 24 / 0.85);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.copy-btn:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.repo-card {
+  min-width: 0;
+  padding: var(--space-frame-inset);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.repo-card__tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--color-accent);
+}
+
+.repo-card h3 {
+  font-family: var(--font-serif-latin);
+  font-size: 18px;
+}
+
+.repo-card h3 a {
+  text-decoration: none;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-accent);
+  padding-bottom: 2px;
+}
+
+.repo-card h3 a:hover {
+  color: var(--color-accent);
+}
+
+.repo-card p {
+  color: var(--color-text-muted);
+}
+
+.repo-card__title {
+  font-size: 16px;
+}
+
+.repo-card__contract {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+}
+
+/* ── 页尾 ────────────────────────────────────────────────────────────────── */
+
+.footer {
+  padding: var(--space-32) 0 var(--space-48);
+}
+
+.footer__inner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  font-size: var(--fs-aux);
+  color: var(--color-text-muted);
+}
+
+.footer code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  padding: 2px 6px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* ── 滚入渐显节奏 ────────────────────────────────────────────────────────── */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── 关键帧动效 ──────────────────────────────────────────────────────────── */
+
+@keyframes tide-breathe {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-10px, 6px, 0) scale(1.028); }
+}
+
+@keyframes ship-swell {
+  0%   { transform: translate3d(0, 0, 0) rotate(-0.8deg); }
+  100% { transform: translate3d(4px, -6px, 0) rotate(1.1deg); }
+}
+
+@keyframes draw-lance {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes swallow-arrive {
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes needle-settle {
+  0%   { transform: rotate(-38deg); opacity: 0; }
+  72%  { transform: rotate(7deg); opacity: 1; }
+  100% { transform: rotate(0deg); opacity: 1; }
+}

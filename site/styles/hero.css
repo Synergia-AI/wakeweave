@@ -1,0 +1,370 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── 第一幕 · 首屏（I 路纯净版画海图 × 海洋尾流粒子） ────────────────────── */
+
+.hero {
+  --hero-w: clamp(768px, 100vw, 1520px);
+  --hero-h: calc(var(--hero-w) * 0.5625);
+  position: relative;
+  min-height: min(100dvh, 860px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.hero__stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero__chart {
+  position: absolute;
+  inset: -4% -2%;
+  width: 104%;
+  height: 108%;
+  object-fit: cover;
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+  will-change: transform;
+}
+
+.hero__tide-wrap {
+  position: absolute;
+  top: calc(var(--hero-h) * -0.03);
+  left: calc(var(--hero-w) * -0.03);
+  width: calc(var(--hero-w) * 0.76);
+  height: calc(var(--hero-h) * 0.76);
+  will-change: transform;
+}
+
+.hero__tide {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+  animation: tide-breathe 18s ease-in-out infinite alternate;
+  transform-origin: 18% 22%;
+}
+
+.hero__ship-wrap {
+  position: absolute;
+  top: calc(var(--hero-h) * 0.16);
+  left: calc(var(--hero-w) * 0.25);
+  width: calc(var(--hero-w) * 0.205);
+  z-index: 4;
+  will-change: transform;
+}
+
+.hero__ship {
+  width: 100%;
+  filter: drop-shadow(0 6px 18px rgb(15 18 24 / 0.45));
+  animation: ship-swell 9s ease-in-out infinite alternate;
+}
+
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.hero__vector-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--hero-w);
+  height: var(--hero-h);
+  z-index: 5;
+}
+
+.hero__mobile-plate,
+.hero__vector-mobile,
+.wake-mobile-ribbon,
+.wake-mobile-svg,
+.wake-stage__ship--mobile,
+.astro-mobile-spine,
+.astro-mobile-pin {
+  display: none;
+}
+
+.hero__lance {
+  stroke-dasharray: 980;
+  stroke-dashoffset: 980;
+  animation: draw-lance 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+}
+
+.hero__flock {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--hero-w);
+  height: var(--hero-h);
+  z-index: 6;
+  will-change: transform;
+}
+
+.swallow {
+  position: absolute;
+  opacity: 0;
+  transform: translate(-18px, -10px) scale(0.92);
+  animation: swallow-arrive 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.3s) forwards;
+}
+
+.swallow--1 { top: 18%; left: 14%; width: 34px; --delay: 0.22s; }
+.swallow--2 { top: 22%; left: 20%; width: 28px; --delay: 0.32s; }
+.swallow--3 { top: 31%; left: 18%; width: 32px; --delay: 0.40s; }
+.swallow--4 { top: 41%; left: 42%; width: 42px; --delay: 0.50s; }
+.swallow--5 { top: 48%; left: 47%; width: 46px; --delay: 0.58s; }
+.swallow--6 { top: 47%; left: 53%; width: 44px; --delay: 0.66s; }
+.swallow--7 { top: 56%; left: 45%; width: 42px; --delay: 0.72s; }
+.swallow--8 { top: 58%; left: 52%; width: 48px; --delay: 0.80s; }
+
+/* 首屏内容层（严格反重力；左下加极轻纸色柔晕保护比例尺字迹不被等高线干扰） */
+.hero__inner {
+  position: relative;
+  z-index: 12;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 120px var(--space-32) var(--space-48);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+  align-items: end;
+  gap: var(--space-32);
+}
+
+.hero__footnote {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  align-items: flex-start;
+  justify-self: start;
+  padding: var(--space-12) var(--space-16) var(--space-8) var(--space-12);
+  margin-left: calc(var(--space-12) * -1);
+  background: radial-gradient(ellipse at 40% 50%, rgb(246 247 243 / 0.92) 45%, rgb(246 247 243 / 0) 100%);
+}
+
+.scale-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.scale-bar__rule {
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background: var(--color-line-strong);
+}
+
+.hero__whisper {
+  font-family: var(--font-serif-latin);
+  font-style: italic;
+  font-size: var(--fs-aux);
+  color: var(--color-text-muted);
+}
+
+.hero__content {
+  padding: var(--space-8) 0 var(--space-4);
+}
+
+.hero__eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.1em;
+  color: var(--color-accent);
+  margin-bottom: var(--space-12);
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-hero);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-hero);
+  letter-spacing: 0.02em;
+  color: var(--color-ink);
+  margin-bottom: var(--space-16);
+}
+
+.hero__title-break {
+  display: block;
+}
+
+.hero__intro {
+  font-size: var(--fs-body);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-24);
+  max-width: 34em;
+}
+
+.hero__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+}
+
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  height: var(--size-control);
+  padding: 0 var(--space-20);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-pill--primary {
+  background: var(--color-accent);
+  color: var(--color-paper-pure);
+}
+
+.btn-pill--primary:hover {
+  background: var(--color-accent-hover);
+  transform: translateY(-1px);
+}
+
+.btn-pill--outline {
+  background: transparent;
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.btn-pill--outline:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.hero__compass {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.hero__compass svg {
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+}
+
+.compass-intro {
+  transform-origin: 24px 24px;
+  animation: needle-settle 1.1s cubic-bezier(0.22, 1.32, 0.36, 1) 0.2s both;
+}
+
+.compass-needle {
+  transform-origin: 24px 24px;
+  will-change: transform;
+}
+
+/* ── 通用区块容器与测绘节头 ──────────────────────────────────────────────── */
+
+.wrap {
+  position: relative;
+  z-index: 4;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 var(--space-32);
+}
+
+.band {
+  position: relative;
+  padding: var(--space-64) 0;
+  border-bottom: 1px solid var(--color-line);
+  overflow-x: clip;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-bottom: var(--space-32);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.section-head__left {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+}
+
+.section-index {
+  font-family: var(--font-mono);
+  font-size: var(--fs-aux);
+  font-weight: var(--fw-semibold);
+  color: var(--color-accent);
+  letter-spacing: 0.06em;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-section);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-title);
+  color: var(--color-ink);
+}
+
+.section-coord {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--color-text-muted);
+  letter-spacing: 0.08em;
+}
+
+.section-head__right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 11px;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-paper-pure);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.1em;
+}
+
+.live-pill::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-paper-pure);
+}
+
+.live-pill--outline {
+  background: rgb(246 247 243 / 0.85);
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent);
+}
+
+.live-pill--outline::after {
+  background: var(--color-accent);
+}
