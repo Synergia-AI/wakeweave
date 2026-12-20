@@ -24,6 +24,7 @@
 
 ## 改
 
+- [AI 架构与代码地图指南](../ai-guide.md)面向 AI 编程助手与开发者，一次讲清进程拓扑、功能到文件索引、核心数据流、RPC 协议、状态文件与运行时不变量。 [English](../ai-guide.en.md)
 - [自定义人格包](persona-pack.md)说明怎样改称呼、提示和语气，以及如何核对修改后的快照。 [English](persona-pack.en.md)
 - [架构与模块索引](architecture.md)给出桥、引擎和服务间的调用关系与核心契约。
 - [英文架构导览](architecture.en.md)介绍系统的数据流和各模块共用的接口。

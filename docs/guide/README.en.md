@@ -21,7 +21,7 @@
 
 ## Architecture and development
 
-[Architecture](architecture.en.md) describes the data flow and contracts.
+Start with the [AI Architecture & Codebase Map Guide](../ai-guide.en.md) for a dense feature-to-file map, RPC reference, state ledgers, and runtime invariants ([中文](../ai-guide.md)). [Architecture](architecture.en.md) describes the data flow and contracts.
 
 | Module | Responsibility |
 | --- | --- |

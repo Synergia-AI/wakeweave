@@ -4,6 +4,8 @@
 
 WakeWeave is an open-source multi-backend AI agent framework with seamless backend switching and a built-in continuity memory system. It runs on your own server.
 
+> **For AI agents & developers**: Reading, modifying, or debugging this codebase? Start with the [**AI Architecture & Codebase Map Guide**](docs/ai-guide.en.md) (process topology, 14-module map, feature-to-file index, data flows, RPC protocol, state ledgers, and runtime invariants). Helping the operator install step by step? See [Set up with your AI](docs/setup-with-ai.en.md).
+
 ## Names and continuity
 
 | Layer | Name | Chinese name | Role |

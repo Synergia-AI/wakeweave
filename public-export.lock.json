@@ -88,14 +88,14 @@
     {
       "path": "README.en.md",
       "mode": "0644",
-      "size": 12830,
-      "sha256": "3cdf8dc2e2378a201fc938ac0e8fb072ca902f66a9c3c2c5eff440363b6e48e8"
+      "size": 13211,
+      "sha256": "3955f5ea994cc20c06bd6fee99227da3f31b82db64919b409eeb899195d1b396"
     },
     {
       "path": "README.md",
       "mode": "0644",
-      "size": 11729,
-      "sha256": "5ba909bb36ccde8c8a21622b56314a8d8e40d0f6ffc126f94fbc23d744992c9a"
+      "size": 12111,
+      "sha256": "ae4fbf5e42f31b6f10336ce50a25a2afbe3352e7766c7ec90f9d9151442f452a"
     },
     {
       "path": "SECURITY.md",
@@ -2180,6 +2180,18 @@
       "sha256": "ad5032f9c78f711f1974dab5486c5d98d60e7eef724fb2c60fa2a911a31cc7cf"
     },
     {
+      "path": "docs/ai-guide.en.md",
+      "mode": "0644",
+      "size": 24338,
+      "sha256": "b2277a1b66bab3c2e85aecc737a61661910cd1ae8412fb0394c4cdbbca3d341b"
+    },
+    {
+      "path": "docs/ai-guide.md",
+      "mode": "0644",
+      "size": 24072,
+      "sha256": "7d9ae216dec3c0954fffd9b7f2933f7c2c501c9b0d5139de5e4a68645ed46bb6"
+    },
+    {
       "path": "docs/assets/wakeweave-architecture.webp",
       "mode": "0644",
       "size": 432402,
@@ -2188,14 +2200,14 @@
     {
       "path": "docs/guide/README.en.md",
       "mode": "0644",
-      "size": 3324,
-      "sha256": "59741fc2d417ae9f19bb4424f7e2f60bdaf9554815893b4347726a178ee196cf"
+      "size": 3511,
+      "sha256": "7d23a471bf0506fd9264882f115f757252af3b3b3b02ef5a065bb3490ddbfd0e"
     },
     {
       "path": "docs/guide/README.md",
       "mode": "0644",
-      "size": 4582,
-      "sha256": "7b36607358bf75707cbc786063bf6746845489ce43c77f63259fe2f19ea8e8dd"
+      "size": 4817,
+      "sha256": "3e47625d1d559333879bda1b54e9f19392ce8a59c997a7a5bc694f349c9f5658"
     },
     {
       "path": "docs/guide/agy-account-readings.en.md",
