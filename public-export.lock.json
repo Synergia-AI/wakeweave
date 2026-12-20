@@ -95,7 +95,7 @@
       "path": "README.md",
       "mode": "0644",
       "size": 12516,
-      "sha256": "c474a153631fc7ae5b98e0da11dc3bfc6d48136699bfc70a6bb953446c9fc9e7"
+      "sha256": "e08066a17e9312dc3d6348216819ddc98401303bf70b21653571de6e9615e59d"
     },
     {
       "path": "SECURITY.md",
@@ -574,8 +574,8 @@
     {
       "path": "apps/scripts/site/render-site.cjs",
       "mode": "0644",
-      "size": 3764,
-      "sha256": "a3c0ab9d991d26eaba238feaa3b8ff8300218a67fc966a24df3a6f23dd1f4539"
+      "size": 3808,
+      "sha256": "f23ed8dc9d29e35d94fb2c1f2ea48f146e7455d5afc3abb41103efe67c24a933"
     },
     {
       "path": "apps/shared/deployment-selection.js",
@@ -5498,6 +5498,24 @@
       "sha256": "fad0eadce8d7434000156f51ec30c46e1d64a3bcbc3a501d77c537a8d5302217"
     },
     {
+      "path": "site/assets/compass-180.png",
+      "mode": "0644",
+      "size": 12223,
+      "sha256": "9efdd776867e23d0778904d30c052e7a6c3b6e225a01d85fb095526629ab25cf"
+    },
+    {
+      "path": "site/assets/compass-32.png",
+      "mode": "0644",
+      "size": 2116,
+      "sha256": "5edd382f5218228925fd1bccf6319ac0357d54f97febea9e54ca62ee5826dadc"
+    },
+    {
+      "path": "site/assets/compass.svg",
+      "mode": "0644",
+      "size": 801,
+      "sha256": "4df8f89a4b87262ba46cdd03dc6537785a714550191782398e4a1511697603e4"
+    },
+    {
       "path": "site/assets/darkroom-slits-ship.webp",
       "mode": "0644",
       "size": 85616,
@@ -5588,6 +5606,18 @@
       "sha256": "1f32404c30175db83736cca8fac79d2a3af857e666360523d0a4691a4e0b48bd"
     },
     {
+      "path": "site/assets/share-en.jpg",
+      "mode": "0644",
+      "size": 218769,
+      "sha256": "632511bc888b74ef27740ce1bd7d1e3591222a8ee233b1eae9a82fb761d8be08"
+    },
+    {
+      "path": "site/assets/share-zh.jpg",
+      "mode": "0644",
+      "size": 224781,
+      "sha256": "dc42bb3ea6c8152000fcce68cbe906ded23a0e3eb8bc286c7c8e3b2d5191a5ba"
+    },
+    {
       "path": "site/assets/ship-inverted-white.webp",
       "mode": "0644",
       "size": 101498,
@@ -5672,22 +5702,28 @@
       "sha256": "20f2e8ee8c77f31159ebb2c0b289c718cf424a7d320510f9e8bdc2f545684b41"
     },
     {
+      "path": "site/atlas.css",
+      "mode": "0644",
+      "size": 8902,
+      "sha256": "d85594b937c43b580f5f03e7f54b1312ce949dbd960713eee6a53ee28a1c1887"
+    },
+    {
       "path": "site/en/index.html",
       "mode": "0644",
-      "size": 84656,
-      "sha256": "9c7b207db116e10f64128440db0a293b815086bace46c30837a625bf768ab4af"
+      "size": 86953,
+      "sha256": "c13a9ad33079cc225ac86b941658347698968aee709d8fdaeb4647690ffd9a0f"
     },
     {
       "path": "site/index.html",
       "mode": "0644",
-      "size": 84224,
-      "sha256": "4e1e0b2e757adb449d379085ec9daf3452d5bad755c638331444cd648990c5fb"
+      "size": 86570,
+      "sha256": "148f51fe17ce692a75f24f48dbdff7e21d4403ab36f4b39f8f3d5d3638fc0595"
     },
     {
       "path": "site/motion.js",
       "mode": "0644",
-      "size": 63773,
-      "sha256": "d010458bfb5c54fc39dc36cee43d2f6fda5b05b9478ab4d2ad59b80e7313a92b"
+      "size": 63992,
+      "sha256": "4c3ac18400b2a838aa730dc90a090331b0b2c2805a81ef55f614e5d1287fd0cc"
     },
     {
       "path": "site/reading.css",
@@ -5710,14 +5746,14 @@
     {
       "path": "site/templates/architecture.html",
       "mode": "0644",
-      "size": 29723,
-      "sha256": "acb3d1da9d2911260c1c506bedc1509657028b3be44846ee14f8395d934f5cf4"
+      "size": 30484,
+      "sha256": "b2f31641d6bbc106da90d6594511ae45e5f135dcbb9eedcc811d0255e078985c"
     },
     {
       "path": "site/templates/copy.json",
       "mode": "0644",
-      "size": 21262,
-      "sha256": "894f7df62b457000f048c99d281fab0f9051f980e11fdaf6e2dbb25432cbfc0e"
+      "size": 24279,
+      "sha256": "0a8e2420951ece110fbbde1020727b268e55c114e82db1ed4c7f16f97e267da8"
     },
     {
       "path": "site/templates/day.html",
@@ -5728,14 +5764,14 @@
     {
       "path": "site/templates/features.html",
       "mode": "0644",
-      "size": 14818,
-      "sha256": "1c8ffd925333639c57366624586d392cebded8f059c3154421f3f5816ed3d656"
+      "size": 14829,
+      "sha256": "68da4d4b1e7bc8fb7a2ff5608ae6a8d7ba1651f459fac8c44444078292b5d9f8"
     },
     {
       "path": "site/templates/index.html",
       "mode": "0644",
-      "size": 17923,
-      "sha256": "7086e40337254af37b4119f7858b40d9b4b358109d51b3536481491a6f4a4d49"
+      "size": 19321,
+      "sha256": "f95e32a651a9ae384a41e3ea9130de6151da5d84b161b9d45d555f80be5e6642"
     },
     {
       "path": "site/tokens.css",
@@ -6352,8 +6388,8 @@
     {
       "path": "test/public/site.test.cjs",
       "mode": "0644",
-      "size": 13156,
-      "sha256": "4f8dd212a8f64d2705d7441c6ea3730b13fef0e3b2813ad54391f99e944efe36"
+      "size": 15947,
+      "sha256": "1f3b35bbb226e432f135688ae98faf6d16c674cf7d3c70862c90c3a9e836d6cc"
     },
     {
       "path": "test/public/station-library-http.test.cjs",

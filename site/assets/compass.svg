@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>WakeWeave</title>
+  <circle cx="24" cy="24" r="20.5" fill="#f6f7f3" stroke="#0e38d6" stroke-width="2.5"/>
+  <defs>
+    <g id="ray">
+      <path d="M24 0 29 23 24 24 19 23Z" fill="#f6f7f3" stroke="#072575" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M24 0 29 23 24 24Z" fill="#0e38d6"/>
+    </g>
+    <g id="rose">
+      <use href="#ray"/><use href="#ray" transform="rotate(90 24 24)"/>
+      <use href="#ray" transform="rotate(180 24 24)"/><use href="#ray" transform="rotate(270 24 24)"/>
+    </g>
+  </defs>
+  <use href="#rose" transform="translate(24 24) rotate(45) scale(.64) translate(-24 -24)"/>
+  <use href="#rose"/>
+  <circle cx="24" cy="24" r="3.3" fill="#0e38d6" stroke="#f6f7f3" stroke-width="1.6"/>
+</svg>

@@ -11,6 +11,27 @@
   <link rel="stylesheet" href="{{copy.stylesheet}}">
   <link rel="stylesheet" href="{{copy.readingStylesheet}}">
   <link rel="stylesheet" href="{{copy.voyageStylesheet}}">
+  <link rel="stylesheet" href="{{copy.atlasStylesheet}}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{productName}}">
+  <meta property="og:locale" content="{{copy.ogLocale}}">
+  <meta property="og:locale:alternate" content="{{copy.ogOther}}">
+  <meta property="og:url" content="{{pageUrl}}">
+  <meta property="og:title" content="{{copy.ogTitle}}">
+  <meta property="og:description" content="{{copy.ogDescription}}">
+  <meta property="og:image" content="{{siteOrigin}}{{siteRootPath}}assets/share-{{copy.langAttr}}.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="{{copy.ogAlt}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{copy.ogTitle}}">
+  <meta name="twitter:description" content="{{copy.ogDescription}}">
+  <meta name="twitter:image" content="{{siteOrigin}}{{siteRootPath}}assets/share-{{copy.langAttr}}.jpg">
+  <meta name="twitter:image:alt" content="{{copy.ogAlt}}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{copy.assetsDir}}/compass-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="{{copy.assetsDir}}/compass.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{copy.assetsDir}}/compass-180.png">
 </head>
 <body data-lang="{{copy.langAttr}}">
   <div class="paper-grain" aria-hidden="true"></div>
@@ -122,7 +143,7 @@
           <h1 id="intro-title" class="hero__title"><span>{{copy.headlineLine1}}</span><span class="hero__title-break">{{copy.headlineLine2}}</span></h1>
           <p class="hero__intro">{{copy.intro}}</p>
           <div class="hero__actions">
-            <a class="btn-pill btn-pill--primary" href="#install">{{copy.install}} ↗</a>
+            <a class="btn-pill btn-pill--primary" href="#install">{{copy.board}} ↗</a>
             <a class="hero__compass" href="#architecture" title="{{copy.architecture}}" aria-label="{{copy.architecture}}">
               <svg viewBox="0 0 48 48">
                 <circle cx="24" cy="24" r="18.5" fill="none" stroke="rgba(14,56,214,0.3)" stroke-width="0.7"/>

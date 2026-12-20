@@ -60,9 +60,9 @@ function renderSiteFiles(read, config) {
 
   return [
     ['site/index.html', render(html, { ...config, memoryContractUrl, legacyProductName,
-      copy: resolveCopy(copy.zh, config) }, escapeHtml)],
+      pageUrl: siteUrl, copy: resolveCopy(copy.zh, config) }, escapeHtml)],
     ['site/en/index.html', render(html, { ...config, memoryContractUrl, legacyProductName,
-      copy: resolveCopy(copy.en, config) }, escapeHtml)],
+      pageUrl: siteUrl + 'en/', copy: resolveCopy(copy.en, config) }, escapeHtml)],
     ['release/org-profile/README.md', render(org, { ...config, legacyProductName, homepageLink }, (value, key) =>
       key === 'homepageLink' || key.endsWith('.url') ? value : escapeMarkdown(value))],
   ];

@@ -54,25 +54,43 @@ function links(page) {
   return Array.from(page.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gu), (match) => match[1]);
 }
 
-const styles = ['tokens.css', 'style.css', 'reading.css', 'voyage.css'];
+const styles = ['tokens.css', 'style.css', 'reading.css', 'voyage.css', 'atlas.css'];
 const scripts = ['motion.js', 'voyage.js'];
 const localFiles = [...styles, ...scripts].map((name) => 'site/' + name);
 
-function assertResources(page, copy, pageDir, allowed = repoUrls) {
+function assertResources(page, copy, pageDir, allowed = repoUrls, site = config) {
   const prefix = pageDir === 'site' ? '' : '../';
   const assetsPrefix = prefix + 'assets';
   const cssList = styles.map((name) => read('site/' + name));
-  const expectedLinks = [copy.tokensStylesheet, copy.stylesheet, copy.readingStylesheet, copy.voyageStylesheet];
+  const expectedLinks = [copy.tokensStylesheet, copy.stylesheet, copy.readingStylesheet, copy.voyageStylesheet, copy.atlasStylesheet];
   const expectedScripts = [copy.motionScript, copy.voyageScript];
   assert.deepEqual([...expectedLinks, ...expectedScripts].map((url) => url.split('?')[0]),
     [...styles, ...scripts].map((name) => prefix + name));
   // 安装命令是可复制的文本，可能包含地址。资源检查覆盖标签及其属性。
-  const markup = (page.match(/<[^>]*>/gu) ?? []).join('\n');
+  const base = site.siteOrigin + site.siteRootPath;
+  const en = pageDir === 'site/en';
+  const image = `${base}assets/share-${en ? 'en' : 'zh'}.jpg`;
+  const metadata = [
+    `<meta property="og:url" content="${base}${en ? 'en/' : ''}">`,
+    `<meta property="og:image" content="${image}">`,
+    `<meta name="twitter:image" content="${image}">`,
+  ];
+  let remaining = page;
+  for (const expected of metadata) {
+    assert.ok(remaining.includes(expected), '分享地址必须来自本站配置并对应当前语言');
+    remaining = remaining.replace(expected, '');
+  }
+  const icons = ['compass-32.png', 'compass.svg', 'compass-180.png'];
+  for (const name of [...icons, en ? 'share-en.jpg' : 'share-zh.jpg']) {
+    assert.ok(fs.statSync(path.join(root, 'site/assets', name)).isFile());
+  }
+  const markup = (remaining.match(/<[^>]*>/gu) ?? []).join('\n');
   const addresses = Array.from(markup.matchAll(/(?:[a-z][\w+.-]*:)?\/\/[^\s"'<>]+/giu), (match) => match[0]);
   const allowedSet = new Set([...allowed, ...guides(allowed[1], pageDir === 'site/en')]);
   assert.deepEqual([...new Set(addresses)].sort(), [...allowedSet].sort(), '页面的外部地址只有已登记的仓库、指南和契约链接');
   assert.deepEqual(links(page).filter((link) => allowedSet.has(link)), addresses);
-  assert.deepEqual(Array.from(page.matchAll(/<link\b[^>]*\bhref="([^"]+)"/gu), (match) => match[1]), expectedLinks);
+  assert.deepEqual(Array.from(page.matchAll(/<link\b[^>]*\bhref="([^"]+)"/gu), (match) => match[1]),
+    [...expectedLinks, ...icons.map((name) => `${assetsPrefix}/${name}`)]);
   assert.deepEqual(Array.from(page.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/giu), (m) => m[0]),
     expectedScripts.map((src) => `<script src="${src}" defer></script>`),
     '只按顺序加载两份本地脚本，不接受内联脚本或额外属性');
@@ -134,6 +152,8 @@ test('页面只加载本地样式、脚本与素材，外部链接仅有仓库�
   assert.throws(() => assertResources(`${zh}<script>bad()</script>`, copy.zh, 'site'));
   assert.throws(() => assertResources(en.replace('../voyage.js', '../other.js'), copy.en, 'site/en'));
   assert.throws(() => assertResources(zh.replace('voyage.css', 'other.css'), copy.zh, 'site'));
+  assert.throws(() => assertResources(zh.replace('share-zh.jpg', 'share-en.jpg'), copy.zh, 'site'));
+  assert.throws(() => assertResources(en.replace('../assets/compass.svg', '/compass.svg'), copy.en, 'site/en'));
   assert.throws(() => assertLocalStyles(['@import "https://style.example.invalid/theme.css";']));
 });
 
@@ -203,7 +223,7 @@ test('更换配置可更新三份制品，模板会转义文本', (t) => {
     assert.ok(page.includes('Demo &lt;Agent&gt;'));
     assert.ok(page.includes('docker compose up &amp;&amp; echo &quot;&lt;ready&gt;&quot;'));
     assert.ok(links(page).includes(renamed.repositories.agent.url));
-    assertResources(page, langCopy, pageDir, externalLinks(renamed.repositories));
+    assertResources(page, langCopy, pageDir, externalLinks(renamed.repositories), renamed);
   }
   assert.match(profile, /^# Demo \\\[Project\\\]$/mu);
   assert.ok(profile.includes(`[Demo Agent](${renamed.repositories.agent.url})`));
@@ -261,4 +281,36 @@ test('署名只在指定文件的原句中生效，重复、改写或挪到别�
   assert.equal(maskSiteCredits('elsewhere.html', line), line);
   assert.equal(maskSiteCredits(file, line + '!'), line + '!');
   assert.equal(maskSiteCredits(file, line + '\n' + line), clean + '\n' + line);
+});
+
+test('海图保留双向消息与编译回程，方位、读数与按钮一致', () => {
+  for (const file of outputs.slice(0, 2)) {
+    const page = read(file);
+    const plate = page.split('class="arch-m-svg"')[1].split('</svg>')[0];
+    assert.equal(page.match(/data-arch-node="/gu)?.length, 15);
+    assert.equal(page.match(/data-arch-filter="/gu)?.length, 4);
+    for (const pair of ['telegram,bridge', 'bridge,engine']) {
+      const flow = plate.split(`data-arch-nodes="${pair}"`)[1].split('</g>')[0];
+      assert.equal(flow.match(/marker-end=/gu)?.length, 2);
+    }
+    assert.match(plate, /data-arch-nodes="compiler,engine"/u);
+    assert.equal(page.match(/policy\.retry\(auto_clean\)/gu)?.length, 2);
+    assert.doesNotMatch(page, /guard\.retry|AGY|agy\.pool/u);
+    assert.ok(page.includes('backend.pool'));
+    assert.match(page, /href="#install">(?:登船试用|Come aboard) ↗/u);
+    const angles = Array.from(page.matchAll(/data-astro-idx="[1-5]" data-astro-angle="(\d+)"/gu), (m) => Number(m[1]));
+    assert.deepEqual(angles, [38, 88, 142, 224, 312]);
+    assert.match(page, /<meta name="twitter:card" content="summary_large_image">/u);
+  }
+});
+
+test('区分 AI 人称和程序指代', () => {
+  const zh = read(outputs[0]);
+  const doc = read('README.md');
+  for (const word of ['祂的一天', '祂能做什么', '祂找回', '祂在 Telegram', '它不是外接记忆库']) {
+    assert.ok(zh.includes(word), word);
+  }
+  for (const word of ['祂的一天', '祂是什么样的', '叫祂', '祂给自己', '祂读到', '祂可以', '祂还可以', '发给祂', '它们不覆盖 TCP']) {
+    assert.ok(doc.includes(word), word);
+  }
 });
