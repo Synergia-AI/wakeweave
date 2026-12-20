@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{{copy.tokensStylesheet}}">
   <link rel="stylesheet" href="{{copy.stylesheet}}">
   <link rel="stylesheet" href="{{copy.readingStylesheet}}">
+  <link rel="stylesheet" href="{{copy.voyageStylesheet}}">
 </head>
 <body data-lang="{{copy.langAttr}}">
   <div class="paper-grain" aria-hidden="true"></div>
@@ -37,7 +38,7 @@
       <a href="#repositories">{{copy.repositories}}</a>
     </nav>
     <div class="topbar__actions">
-      <a class="language" href="{{copy.otherLanguageUrl}}" lang="{{copy.otherLanguage}}" hreflang="{{copy.otherLanguage}}">{{copy.otherLanguageLabel}}</a>
+      <a class="language" href="{{copy.otherLanguageUrl}}" lang="{{copy.otherLanguage}}" hreflang="{{copy.otherLanguage}}"><span class="wide-lang">{{copy.otherLanguageLabel}}</span><span class="compact-lang">{{copy.shortLanguageLabel}}</span></a>
       <button class="topbar__menu-btn" type="button" aria-label="{{copy.menuToggle}}" aria-controls="site-nav" aria-expanded="false" data-menu-toggle>
         <span></span><span></span>
       </button>
@@ -48,6 +49,7 @@
     
     <section id="intro" class="hero" aria-labelledby="intro-title" data-coord="N 37°12' · WAKE">
       <div class="hero__stage" aria-hidden="true">
+        <canvas class="flow"></canvas>
         <img class="hero__chart" src="{{copy.assetsDir}}/coastal-chart-watermark.webp" alt="">
         <img class="hero__mobile-plate" src="{{copy.assetsDir}}/hero-mobile-m1-plate.webp?v={{copy.assetVer}}" alt="">
 
@@ -60,10 +62,10 @@
         </div>
 
         
-        <canvas class="hero__canvas" aria-hidden="true"></canvas>
+        <canvas class="sea-foam" aria-hidden="true"></canvas>
 
         
-        <svg class="hero__vector-layer" viewBox="0 0 1440 810" preserveAspectRatio="xMinYMin meet">
+        <svg class="hero__vector-layer" viewBox="0 0 1440 810" preserveAspectRatio="none">
           <defs>
             <linearGradient id="lanceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#F6F7F3" stop-opacity="0.25"/>
@@ -74,12 +76,12 @@
           </defs>
           <circle cx="960" cy="405" r="390" fill="none" stroke="rgba(15,18,24,0.07)" stroke-width="1"/>
           <circle cx="480" cy="360" r="245" fill="none" stroke="rgba(246,247,243,0.18)" stroke-width="1" stroke-dasharray="4 6"/>
-          <line class="hero__lance" x1="125" y1="158" x2="852" y2="498" stroke="url(#lanceGrad)" stroke-width="1.6"/>
-          <polygon points="856,500 841,488 845,496 838,501" fill="#0E38D6"/>
+          <line class="hero__lance" x1="113" y1="121" x2="903" y2="497" stroke="url(#lanceGrad)" stroke-width="1.6"/>
+          <polygon points="910,501 894,490 898,495 892,499" fill="#0E38D6"/>
         </svg>
 
         
-        <svg class="hero__vector-mobile" viewBox="0 0 390 460" preserveAspectRatio="xMinYMin meet">
+        <svg class="hero__vector-mobile" viewBox="0 0 390 460" preserveAspectRatio="none">
           <defs>
             <linearGradient id="lanceGradMob" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#F6F7F3" stop-opacity="0.28"/>
@@ -94,6 +96,8 @@
 
         
         <div class="hero__flock">
+          <img class="swallow swallow--9" src="{{copy.assetsDir}}/swallow-3-white.webp" alt="">
+          <img class="swallow swallow--10" src="{{copy.assetsDir}}/swallow-4-white.webp" alt="">
           <img class="swallow swallow--1" src="{{copy.assetsDir}}/swallow-1-white.webp" alt="">
           <img class="swallow swallow--2" src="{{copy.assetsDir}}/swallow-2-white.webp" alt="">
           <img class="swallow swallow--3" src="{{copy.assetsDir}}/swallow-4-white.webp" alt="">
@@ -119,8 +123,7 @@
           <p class="hero__intro">{{copy.intro}}</p>
           <div class="hero__actions">
             <a class="btn-pill btn-pill--primary" href="#install">{{copy.install}} ↗</a>
-            <a class="btn-pill btn-pill--outline" href="#architecture">{{copy.architecture}}</a>
-            <div class="hero__compass" aria-hidden="true" title="{{copy.compassTitle}}">
+            <a class="hero__compass" href="#architecture" title="{{copy.architecture}}" aria-label="{{copy.architecture}}">
               <svg viewBox="0 0 48 48">
                 <circle cx="24" cy="24" r="18.5" fill="none" stroke="rgba(14,56,214,0.3)" stroke-width="0.7"/>
                 <circle cx="24" cy="24" r="14.5" fill="none" stroke="rgba(14,56,214,0.18)" stroke-width="0.6" stroke-dasharray="1.8 2.4"/>
@@ -151,7 +154,7 @@
                   </g>
                 </g>
               </svg>
-            </div>
+            </a>
           </div>
         </div>
       </div>
@@ -343,5 +346,6 @@
   </footer>
 
   <script src="{{copy.motionScript}}" defer></script>
+  <script src="{{copy.voyageScript}}" defer></script>
 </body>
 </html>

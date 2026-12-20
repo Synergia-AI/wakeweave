@@ -5674,14 +5674,14 @@
     {
       "path": "site/en/index.html",
       "mode": "0644",
-      "size": 84334,
-      "sha256": "702e853f1b0afe8d0b21455312093b819bae580f8ce283eae3e0ab698906cb07"
+      "size": 84656,
+      "sha256": "9c7b207db116e10f64128440db0a293b815086bace46c30837a625bf768ab4af"
     },
     {
       "path": "site/index.html",
       "mode": "0644",
-      "size": 83925,
-      "sha256": "ebe842137c1ec97bc9d53ae2212c6c9f3ed893e5860efb94bd1f1c3708b0ca90"
+      "size": 84224,
+      "sha256": "4e1e0b2e757adb449d379085ec9daf3452d5bad755c638331444cd648990c5fb"
     },
     {
       "path": "site/motion.js",
@@ -5716,8 +5716,8 @@
     {
       "path": "site/templates/copy.json",
       "mode": "0644",
-      "size": 21072,
-      "sha256": "16a8ef270492a06a73554273796988ec0bf5d299dc8e90f4105a43292c73836a"
+      "size": 21262,
+      "sha256": "894f7df62b457000f048c99d281fab0f9051f980e11fdaf6e2dbb25432cbfc0e"
     },
     {
       "path": "site/templates/day.html",
@@ -5734,14 +5734,26 @@
     {
       "path": "site/templates/index.html",
       "mode": "0644",
-      "size": 17572,
-      "sha256": "e37520f3e589457813e6e55f208b37241a41a9c07cb816855381631561ce3da8"
+      "size": 17923,
+      "sha256": "7086e40337254af37b4119f7858b40d9b4b358109d51b3536481491a6f4a4d49"
     },
     {
       "path": "site/tokens.css",
       "mode": "0644",
       "size": 4789,
       "sha256": "5f177154cd814f8c16193d69c764a46ce3cc24f2ce256e2a8a57c91826b0bb8c"
+    },
+    {
+      "path": "site/voyage.css",
+      "mode": "0644",
+      "size": 7630,
+      "sha256": "42a22a2f90d9b6b135e0bc3f524a152aad16510dfcc80b09974232e6550e4d79"
+    },
+    {
+      "path": "site/voyage.js",
+      "mode": "0644",
+      "size": 13586,
+      "sha256": "e7cee45231b4a3010f6cd8e310370a36ef59504aa09187c0b71b248bb415d3a7"
     },
     {
       "path": "test/contracts/chain-settings.contract.cjs",
@@ -6340,8 +6352,8 @@
     {
       "path": "test/public/site.test.cjs",
       "mode": "0644",
-      "size": 12490,
-      "sha256": "1488a8984e0d54cc82b0a67da8d684c300840ef985e50d518def0f1ab9abcf11"
+      "size": 13156,
+      "sha256": "4f8dd212a8f64d2705d7441c6ea3730b13fef0e3b2813ad54391f99e944efe36"
     },
     {
       "path": "test/public/station-library-http.test.cjs",

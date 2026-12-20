@@ -54,7 +54,18 @@ function links(page) {
   return Array.from(page.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gu), (match) => match[1]);
 }
 
-function assertResources(page, cssList, expectedLinks, expectedScript, assetsPrefix, pageDir, allowed = repoUrls) {
+const styles = ['tokens.css', 'style.css', 'reading.css', 'voyage.css'];
+const scripts = ['motion.js', 'voyage.js'];
+const localFiles = [...styles, ...scripts].map((name) => 'site/' + name);
+
+function assertResources(page, copy, pageDir, allowed = repoUrls) {
+  const prefix = pageDir === 'site' ? '' : '../';
+  const assetsPrefix = prefix + 'assets';
+  const cssList = styles.map((name) => read('site/' + name));
+  const expectedLinks = [copy.tokensStylesheet, copy.stylesheet, copy.readingStylesheet, copy.voyageStylesheet];
+  const expectedScripts = [copy.motionScript, copy.voyageScript];
+  assert.deepEqual([...expectedLinks, ...expectedScripts].map((url) => url.split('?')[0]),
+    [...styles, ...scripts].map((name) => prefix + name));
   // 安装命令是可复制的文本，可能包含地址。资源检查覆盖标签及其属性。
   const markup = (page.match(/<[^>]*>/gu) ?? []).join('\n');
   const addresses = Array.from(markup.matchAll(/(?:[a-z][\w+.-]*:)?\/\/[^\s"'<>]+/giu), (match) => match[0]);
@@ -62,10 +73,10 @@ function assertResources(page, cssList, expectedLinks, expectedScript, assetsPre
   assert.deepEqual([...new Set(addresses)].sort(), [...allowedSet].sort(), '页面的外部地址只有已登记的仓库、指南和契约链接');
   assert.deepEqual(links(page).filter((link) => allowedSet.has(link)), addresses);
   assert.deepEqual(Array.from(page.matchAll(/<link\b[^>]*\bhref="([^"]+)"/gu), (match) => match[1]), expectedLinks);
-  const scripts = Array.from(page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/giu), (m) => ({ attrs: m[1], body: m[2] }));
-  assert.equal(scripts.length, 1, '页面只加载唯一一份本地动效脚本');
-  assert.equal(scripts[0].body.trim(), '', '禁止内联脚本正文');
-  assert.match(scripts[0].attrs, new RegExp(`\\bsrc="${expectedScript.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}"`, 'u'));
+  assert.deepEqual(Array.from(page.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/giu), (m) => m[0]),
+    expectedScripts.map((src) => `<script src="${src}" defer></script>`),
+    '只按顺序加载两份本地脚本，不接受内联脚本或额外属性');
+  for (const name of scripts) assert.ok(fs.statSync(path.join(root, 'site', name)).isFile());
   const imgSrcs = Array.from(page.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/giu), (m) => m[1]);
   assert.ok(imgSrcs.length > 0, '页面应加载本地手绘素材');
   for (const src of imgSrcs) {
@@ -74,6 +85,10 @@ function assertResources(page, cssList, expectedLinks, expectedScript, assetsPre
     assert.ok(fs.statSync(path.join(root, pageDir, clean), { throwIfNoEntry: false })?.isFile(), `图片素材缺失：${clean}`);
   }
   assert.doesNotMatch(page, /<(?:base|style)\b|\b(?:srcset|poster|style)\s*=/iu);
+  assertLocalStyles(cssList);
+}
+
+function assertLocalStyles(cssList) {
   for (const css of cssList) assert.doesNotMatch(css, /@import\b|url\s*\(/iu);
 }
 
@@ -113,11 +128,26 @@ test('两种语言的区块、标签和链接对应，并可互相切换', () =>
 test('页面只加载本地样式、脚本与素材，外部链接仅有仓库、指南和契约地址', () => {
   const [zh, en] = outputs.slice(0, 2).map(read);
   const copy = JSON.parse(read('site/templates/copy.json'));
-  const cssList = [read('site/tokens.css'), read('site/style.css'), read('site/reading.css')];
-  assertResources(zh, cssList, [copy.zh.tokensStylesheet, copy.zh.stylesheet, copy.zh.readingStylesheet], copy.zh.motionScript, 'assets', 'site');
-  assertResources(en, cssList, [copy.en.tokensStylesheet, copy.en.stylesheet, copy.en.readingStylesheet], copy.en.motionScript, '../assets', 'site/en');
-  assert.throws(() => assertResources(`${zh}<img src="https://image.example.invalid/pic.png">`, cssList, [copy.zh.tokensStylesheet, copy.zh.stylesheet, copy.zh.readingStylesheet], copy.zh.motionScript, 'assets', 'site'));
-  assert.throws(() => assertResources(zh, ['@import "https://style.example.invalid/theme.css";'], [copy.zh.tokensStylesheet, copy.zh.stylesheet, copy.zh.readingStylesheet], copy.zh.motionScript, 'assets', 'site'));
+  assertResources(zh, copy.zh, 'site');
+  assertResources(en, copy.en, 'site/en');
+  assert.throws(() => assertResources(`${zh}<img src="https://image.example.invalid/pic.png">`, copy.zh, 'site'));
+  assert.throws(() => assertResources(`${zh}<script>bad()</script>`, copy.zh, 'site'));
+  assert.throws(() => assertResources(en.replace('../voyage.js', '../other.js'), copy.en, 'site/en'));
+  assert.throws(() => assertResources(zh.replace('voyage.css', 'other.css'), copy.zh, 'site'));
+  assert.throws(() => assertLocalStyles(['@import "https://style.example.invalid/theme.css";']));
+});
+
+test('双语首屏分别绘制海水和海沫，罗盘仍可进入架构总览', () => {
+  for (const file of outputs.slice(0, 2)) {
+    const page = read(file);
+    for (const name of ['flow', 'sea-foam']) {
+      assert.equal(page.split(`<canvas class="${name}"`).length - 1, 1);
+    }
+    assert.doesNotMatch(page, /class="hero__canvas"/u);
+    assert.match(page, /<a class="hero__compass" href="#architecture" title="[^"]+" aria-label="[^"]+">/u);
+    assert.match(page, /href="#install"/u);
+    assert.equal(page.match(/class="swallow swallow--/gu).length, 10);
+  }
 });
 
 test('首页讲清三个名字、迁移和题记', () => {
@@ -166,15 +196,14 @@ test('更换配置可更新三份制品，模板会转义文本', (t) => {
   fs.writeFileSync(path.join(directory, 'site/site.json'), JSON.stringify(renamed));
   const [zh, en, profile] = generate(directory).map((bytes) => bytes.toString('utf8'));
   const copy = JSON.parse(read('site/templates/copy.json'));
-  const cssList = [read('site/tokens.css'), read('site/style.css'), read('site/reading.css')];
-  for (const [page, langCopy, assetsPrefix, pageDir] of [
-    [zh, copy.zh, 'assets', 'site'],
-    [en, copy.en, '../assets', 'site/en'],
+  for (const [page, langCopy, pageDir] of [
+    [zh, copy.zh, 'site'],
+    [en, copy.en, 'site/en'],
   ]) {
     assert.ok(page.includes('Demo &lt;Agent&gt;'));
     assert.ok(page.includes('docker compose up &amp;&amp; echo &quot;&lt;ready&gt;&quot;'));
     assert.ok(links(page).includes(renamed.repositories.agent.url));
-    assertResources(page, cssList, [langCopy.tokensStylesheet, langCopy.stylesheet, langCopy.readingStylesheet], langCopy.motionScript, assetsPrefix, pageDir, externalLinks(renamed.repositories));
+    assertResources(page, langCopy, pageDir, externalLinks(renamed.repositories));
   }
   assert.match(profile, /^# Demo \\\[Project\\\]$/mu);
   assert.ok(profile.includes(`[Demo Agent](${renamed.repositories.agent.url})`));
@@ -193,7 +222,7 @@ test('未知模板变量使生成失败，不写入半套制品', (t) => {
 if (process.env.SENSITIVE_EXTRA_NAMES) {
   test('主页除指定署名外无私密名单命中', () => {
     const rules = loadNameRules(process.env.SENSITIVE_EXTRA_NAMES);
-    const files = [...inputs, ...outputs, 'site/tokens.css', 'site/style.css', 'site/reading.css', 'site/motion.js', 'apps/scripts/site/render-site.cjs', 'test/public/site.test.cjs'];
+    const files = [...inputs, ...outputs, ...localFiles, 'apps/scripts/site/render-site.cjs', 'test/public/site.test.cjs'];
     for (const file of files) {
       const contents = `${file}\n${maskSiteCredits(file, read(file))}`;
       const hits = rules.filter(({ pattern }) => contents.matchAll(pattern).next().done === false)
