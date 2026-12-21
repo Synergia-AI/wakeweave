@@ -86,7 +86,7 @@ function recoverMemoryFoldRounds(client, foldCommitId) {
 //
 // 与下面那个 _correctFoldSummary 的区别：那个拿「已核验断言」当参照，要先跑完
 // 结构化核验流水线（实测每片段 8.1 次请求，一次折叠两百多次）；这个直接拿原文
-// 对摘要，一次就够。主人要的一直是后者。
+// 对摘要，一次就够。人类要的一直是后者。
 function proofreadFoldSummaryWithClient(client, payload) {
   return proofreadFoldSummary(payload, {
     fold: (messages, options) => client._callFoldApi(messages, options), log: message => client.log(message),

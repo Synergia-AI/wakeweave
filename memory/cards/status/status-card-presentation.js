@@ -50,7 +50,7 @@ function fmtDuration(ms) {
 }
 
 // 改版：一段睡眠写成「几点 → 几点，睡了多久」，不贴原话，每段带〔#编号〕可回查。
-// 推算出来的（睡后首次发言、按最后发言估算）明写推算，不冒充主人亲口说的。
+// 推算出来的（睡后首次发言、按最后发言估算）明写推算，不冒充人类亲口说的。
 function describeSleepChain(card, nowMs) {
   const names = requirePersonaSection('names');
   // 相隔不足八分钟（按整分钟计为七分钟）的重复亲口醒来只在展示中归并，原事实和日志保持不变。
@@ -219,7 +219,7 @@ function renderStatusInjection(card, { now = Date.now(), packaging } = {}) {
   ].join('\n');
 }
 
-// /state 与前端的后台版：结论 + 每个编号对应的原话，给主人抽查账本用
+// /state 与前端的后台版：结论 + 每个编号对应的原话，给人类抽查账本用
 function renderStateCommand(card, { now = Date.now() } = {}) {
   const quoteLine = (item, extra = '') => `   · ${item.ref ? `#${item.ref} ` : ''}${fmtBeijing(item.saidAt || item.at)}「${item.quote}」${extra}`;
   const lines = [

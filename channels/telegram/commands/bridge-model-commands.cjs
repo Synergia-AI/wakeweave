@@ -88,7 +88,7 @@ function createModelCommands({ config, privateUsers: PRIVATE_USERS, getEngine, t
     };
   }
 
-  // 菜单正文：当前状态 + 按钮。切换成功后原地改写这条消息，主人看到的永远是最新状态。
+  // 菜单正文：当前状态 + 按钮。切换成功后原地改写这条消息，人类看到的永远是最新状态。
   async function renderModelMenu(requestContext) {
     const info = await getEngine().describeModels(requestContext);
     const lines = [

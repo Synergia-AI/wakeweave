@@ -41,7 +41,7 @@ function createHeartbeatRoundExecutor({
       { id: `${step.runId}:conflict-latest`, at: clock() });
     log(`[heartbeat] 同一处写了两份稿、没选，发最后写的那份 runId=${step.runId} n=${effectIds.length}`);
   };
-  // 给主人的正文变成一封信。同一处（主信）已经有他 send_to_chat 给主人的稿：是同一封信就合成一封，
+  // 给人类的正文变成一封信。同一处（主信）已经有他 send_to_chat 给人类的稿：是同一封信就合成一封，
   // 发写得长的那版（一样长发正文这版），带上那封的附件；不是同一封就把正文另起一封独立的信，两封都发。
   const letterForPublicText = (step, publicText, existing) => {
     const prior = existing.find(e => e.effectId === `${step.runId}:current:primary`);
@@ -147,7 +147,7 @@ function createHeartbeatRoundExecutor({
     let actions;
     try {
       // The map is spoken to him first, in plain words; the state follows as data.
-      // 普通心跳也带最近的用户动态（以前只有连发带），主人最后几句的原文每一拍都在眼前。
+      // 普通心跳也带最近的用户动态（以前只有连发带），人类最后几句的原文每一拍都在眼前。
       // 闹钟与追问回合的开头携带设定理由、追问经过和上一封信，以实际启动时刻计算。
       const lead = step.burst ? step.burst.instruction
         : step.alarm ? `${step.alarm.describe ? step.alarm.describe(clock()) : step.alarm.instruction}\n\n${wakeText}` : wakeText;
@@ -216,7 +216,7 @@ function createHeartbeatRoundExecutor({
       return { stopReason };
     }
     // b：同一处写了两份不一样的稿、他又没选时，原来整拍抛错、所有信一起丢。
-    // 现在发他最后写的那份；给主人的正文和他 send_to_chat 给主人的那封同文就合成一封，不同文就两封都发。
+    // 现在发他最后写的那份；给人类的正文和他 send_to_chat 给人类的那封同文就合成一封，不同文就两封都发。
     resolveConflicts(step, runtime);
     // 只提交 deliveryRefs 点名的稿会静默丢失部分已准备的投递。
     // 所有已准备稿都应提交，显式点名的排在前面。
@@ -251,11 +251,11 @@ function createHeartbeatRoundExecutor({
     const primary = selected.find(e => e.current);
     const intents = selected.map(intent => ({ ...intent,
       // If a current reply exists, every selected group draft waits for all of it.
-      // 心跳里写给群的信不再等给主人的那封；那封被扣下时，这封也跟着永远卡住。
+      // 心跳里写给群的信不再等给人类的那封；那封被扣下时，这封也跟着永远卡住。
       dependsOn: intent.dependsOn,
       drive: intent.drive || (intent.chatRef === 'owner_dm' ? 'attachment' : 'roam') }));
     const stopReason = step.boundary();
-    // 主人在他写的时候说话，他让位给前台，但已经写好的信照常发，不扣。
+    // 人类在他写的时候说话，他让位给前台，但已经写好的信照常发，不扣。
     const held = holdDraft(stopReason);
     if (intents.length) publication.commit(step.runId, intents, { held, heldReason: heldReason(stopReason) });
     // The saved operation is replayed by heartbeat-mind-replay through the same

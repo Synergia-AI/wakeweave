@@ -114,7 +114,7 @@ function createDurableDispatcher({
     const task = (async () => {
       try {
         for (const id of pendingIds) inbox.markProcessing(id, replay);
-        // 连发合并那一批用收件档里最新的原文：主人在排队时改过某一条，改后的字要进这一轮。相册照旧用冻结时的原文。
+        // 连发合并那一批用收件档里最新的原文：人类在排队时改过某一条，改后的字要进这一轮。相册照旧用冻结时的原文。
         const followUp = record.state === 'followup-batch';
         const members = followUp ? record.updates.map((update) => inbox.getState(Number(update.update_id))?.update || update) : record.updates;
         await dispatchUpdate(members[0], {

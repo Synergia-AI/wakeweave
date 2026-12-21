@@ -17,7 +17,7 @@ function heartbeatAddressed(message, botId = '', botUsername = '') {
   return (String(botId) !== '' && String(message?.reply_to_message?.from?.id ?? '') === String(botId))
     || (botUsername !== '' && text.includes('@' + botUsername.toLowerCase())) || mentionsAgent(text);
 }
-// 主人改一条旧消息照样算主人在活动（心跳先别醒），但不算又回了他一句：
+// 人类改一条旧消息照样算人类在活动（心跳先别醒），但不算又回了他一句：
 // 带上 edited，不标 addressed；关闹钟、结束持续跟进、让路都不认它。
 function ownerPayload(update, message, observedAt, botId, botUsername) {
   const edited = !update.message && Boolean(update.edited_message);

@@ -3,7 +3,7 @@
 
 [English](ai-guide.en.md) · [README](../README.md) · [架构说明](guide/architecture.md) · [文档目录](guide/README.md)
 
-这份文档写给正在阅读、接手开发、二次扩展或排查故障的 **AI 编程助手与工程 Agent**。如果你只是要陪主人一步步完成 Docker 安装，请改读 [给 AI 的装机指南](setup-with-ai.md)。
+这份文档写给正在阅读、接手开发、二次扩展或排查故障的 **AI 编程助手与工程 Agent**。如果你只是要陪你的人类一步步完成 Docker 安装，请改读 [给 AI 的装机指南](setup-with-ai.md)。
 
 读完本页，你应当能在三分钟内回答五个问题：**系统由哪些进程组成、某个功能在哪份文件里、一条消息和一条思考链怎么流过全栈、哪些运行时账本和工程红线绝不能破坏、改完后怎么离线验证。**
 
@@ -18,7 +18,7 @@
 | 运行时栈 | 公开默认运行时基于纯 **Node.js 24 / 26 标准库**（无第三方 `node_modules`），部署轻量无构建依赖；你自己的二开分叉可按需扩展。 |
 | 关键边界 | 所有本地状态与凭据文件默认 `0600` / 目录 `0700`；核心模块采用单向分层避免循环初始化；上游仓库另有一套协作风格约定（详见第 8 节，自主二开可按需放宽）。 |
 | 默认时区 | 卡片、心跳与闹钟默认固定按 **东八区（UTC+8）** 计算。 |
-| 作用域 | 一套部署服务一个 Telegram bot 和一位主人（owner）。 |
+| 作用域 | 一套部署服务一个 Telegram bot 和一位人类（owner）。 |
 
 ---
 
@@ -33,7 +33,7 @@ WakeWeave 支持三种运行形态：**单进程内嵌模式**（开发/轻量�
 | `agent-terminal.js` | `apps/terminal/agent-terminal.js` | 本地终端客户端：通过 `.agent-engine.sock` 直接与同一个引擎对话并执行管理命令 |
 | `agent-memory-worker.js` | `apps/workers/agent-memory-worker.js` | 记忆整理常驻工人：消费主历史、执行滚动折叠、生成日卡与周卡 |
 | `agent-event-worker.js` | `apps/workers/agent-event-worker.js` | 事件与语义工人：提取事件卡、执行语义记忆抽取与事实核验 |
-| `agent-status-worker.js` | `apps/workers/agent-status-worker.js` | 状态卡工人：整理主人近况与长期状态卡供每轮上下文编译 |
+| `agent-status-worker.js` | `apps/workers/agent-status-worker.js` | 状态卡工人：整理人类近况与长期状态卡供每轮上下文编译 |
 | `agy-tools-mcp-shim.cjs` | `providers/agy/tools/agy-tools-mcp-shim.cjs` | AGY 工具 MCP 垫片：让 AGY CLI 会话安全调用记忆检索、读文件、日记、搜索与绘图工具 |
 | `apps/console/index.cjs` | `services/console/server/index.cjs` | 网页控制台 HTTP 服务（默认本机 `127.0.0.1:8787`）：首次向导、线路库、人格包、AGY 号池管理 |
 | `apps/supervisor/index.cjs` | `apps/supervisor/processes.cjs` | 容器监督进程：管理子进程生命周期、掩码 `0077` 与控制台重启套接字 |
@@ -102,7 +102,7 @@ WakeWeave 支持三种运行形态：**单进程内嵌模式**（开发/轻量�
 1. **抢跑预译**：AGY 主回复在收到首块正文（`onChunk`）或首个工具停顿（`onTool`）时，`thought-delivery-runtime.js` 立即触发 `thought-translator.js` 后台预翻译，与终稿共享同一个按 `sourceSha256` 去重的在途 Promise。
 2. **加速与抗软拒答**：优先调度显式配置的免密钥本地端点 `thoughtTranslateEndpoint`（如自托管无审查模型）与保序链 `thoughtTranslateModelChain`，未配置时回退至 `foldModelChain` 的非推理快模型（`temperature: 0`，2400 字分块 3 路并发）。内置 `isTranslationRefusal` 拦截上游在 `HTTP 200` 正文里吐出的中英文软拒答并自动切下一站重试，绝不拼入气泡或写入 `.agy-thought-translations.jsonl`（`0600`），读取历史缓存时亦自动跳过脏拒答行。
 3. **终稿隔离推送**：仅在 `afterCommit`（被采纳终稿，作废/重抽草稿绝不外发）且对应车道开关开启（`.agy-thought-delivery.json`，默认 `{ dm: true, heartbeat: true, group: false }`）时，通过引擎独立 `thought_delivery` 实时帧（带内存 20 条/5 分钟重连补发环形缓存，不污染 `.agent-terminal-events.jsonl`）送至桥端。
-4. **安全拆条与呈现**：`thought-bubble-sender.cjs` 硬校验目标只能是主人正数私聊 ID（绝不发群），以 `<blockquote expandable>` + `disable_notification: true` 静音投递，超 3800 UTF-16 时严守**全部译文在前、全部原文在后**并保代理对与 HTML 实体完整，按 `.thought-notice-sent.json`（`0600`）去重；同时完全绕过收件账、历史与心跳发布账，但允许主人在私聊手动引用回复气泡带入下一轮上下文。
+4. **安全拆条与呈现**：`thought-bubble-sender.cjs` 硬校验目标只能是人类正数私聊 ID（绝不发群），以 `<blockquote expandable>` + `disable_notification: true` 静音投递，超 3800 UTF-16 时严守**全部译文在前、全部原文在后**并保代理对与 HTML 实体完整，按 `.thought-notice-sent.json`（`0600`）去重；同时完全绕过收件账、历史与心跳发布账，但允许人类在私聊手动引用回复气泡带入下一轮上下文。
 
 ### 5.3 WakeWeft 连续性记忆流水线
 活跃对话落入 `.agent-conversation-history.json` 与 `.transcript.jsonl` → `agent-memory-worker.js` 超过软水位后触发滚动折叠（`.summary-archive.jsonl`）并按东八区日期生成日卡与周卡 → `agent-event-worker.js` 提取事件卡与语义记忆并做证据核验 → `agent-status-worker.js` 维护状态卡 → 下一轮由 `memory/context/turn-memory-context.js` 按预算装配回提示词。
@@ -146,7 +146,7 @@ WakeWeave 支持三种运行形态：**单进程内嵌模式**（开发/轻量�
 
 ### 8.1 运行时不变量（改错会导致丢消息、泄密或功能损坏）
 
-1. **耐久与隔离不变量**：Telegram 必须先写耐久收件箱再推进 `offset`；通知编号与 `.outbox` 交接文件不可随意清理；思考推送必须走独立帧，绝不塞进 `.agent-terminal-events.jsonl` 挤爆滚动窗口；绝不把作废/重抽草稿或软拒答文案写进译文缓存或推给主人。
+1. **耐久与隔离不变量**：Telegram 必须先写耐久收件箱再推进 `offset`；通知编号与 `.outbox` 交接文件不可随意清理；思考推送必须走独立帧，绝不塞进 `.agent-terminal-events.jsonl` 挤爆滚动窗口；绝不把作废/重抽草稿或软拒答文案写进译文缓存或推给人类。
 2. **凭据与安全边界**：Token、API key、私钥、会话密钥绝不打日志、不进源码、不写死在测试夹具里；新建敏感状态文件保持 `0600` / 私有目录 `0700`；改动工具或命令执行时守住 `tools/shell-policy.cjs` 与 `tools/tool-policy.cjs` 的路径双检（原始路径 + `realpath` 解析路径）。
 3. **路径经由 `deploy-root.js` 解析**：读写运行目录或源码路径尽量经 `core/config/deploy-root.js` 解析，避免硬编码宿主机绝对路径导致换机器或 Docker 部署失效。
 4. **分层依赖方向**：核心 `core/` 不回引 `apps/`、`channels/`、`providers/` 或 `services/`，`core/contracts/` 不引用实现，避免模块循环加载引发运行时未初始化异常。

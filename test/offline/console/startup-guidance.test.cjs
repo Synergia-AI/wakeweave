@@ -136,7 +136,7 @@ test('网页按字段显示双语令牌、编号、验证和配置错误', async
   }
 });
 
-test('已配置的控制台指出损坏的主人字段，仍能用设置页补填', async t => {
+test('已配置的控制台指出损坏的人类字段，仍能用设置页补填', async t => {
   const f = fixture(t);
   const client = await createConsoleClient(t, f.server());
   await authenticate(client, bytes(f.codeFile).trim());

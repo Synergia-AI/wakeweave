@@ -78,9 +78,9 @@ function createGroupReplyGenerator({
       // 这一批用哪一版包装只取一次，请求和事后存不存 look 快照用同一个答案。
       const packaging = groupPackaging();
       const images = batch.flatMap((message) => message.images || []);
-      // agy 路线：图片路径已写在 groupRequest.modelText 主人那一行的「带图×n：路径」里，无需 base64 parts
+      // agy 路线：图片路径已写在 groupRequest.modelText 人类那一行的「带图×n：路径」里，无需 base64 parts
       const batchImageParts = BACKEND_MODE === 'agy' ? [] : imagesToAcpParts(images);
-      // 原物区：上一批留下的原图排在前面，这次的图排最后、紧挨着主人的话（顺序和 group-prompt 里的标号一致）。
+      // 原物区：上一批留下的原图排在前面，这次的图排最后、紧挨着人类的话（顺序和 group-prompt 里的标号一致）。
       // 某张图读不出来就跳过那张，绝不因此挡住回复。
       const imageParts = [];
       const originals = [];

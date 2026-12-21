@@ -184,7 +184,7 @@ function createBridgeDeliveryReview({ directory, inbox, config, DYNAMIC_GROUPS_F
   const OFFER_WINDOW_MS = 24 * 3600_000;
   const DM_NOTICE = { tag: 'dm-unconfirmed', shown: '已把没确认送到的私信原稿推给她' };
   const GROUP_NOTICE = { tag: 'group-held-offer', shown: '已把扣住的群回复原稿推给她' };
-  // 同一封在一个进程里只推一次。推送只发主人私聊，补发与否由主人按按钮决定，这里从不替主人补。
+  // 同一封在一个进程里只推一次。推送只发人类私聊，补发与否由人类按按钮决定，这里从不替人类补。
   function scheduleOwnerOffer(effectId, ownerChatId, notice) {
     rememberOffered(effectId);
     const attempt = (n) => maintenanceTimer(() => {
@@ -209,8 +209,8 @@ function createBridgeDeliveryReview({ directory, inbox, config, DYNAMIC_GROUPS_F
   }
 
   // 群回复送达说不清、整批被扣住（operator-paused）时，桥先自己核实（最多约 30 秒，见 held-group-recheck.cjs）：
-  // 有证据证明那条没进群，就原样补发一次，不打扰主人；核实不了、或补发又说不清，再把原稿和「补发」「已经收到了」
-  // 推到主人私聊，群里不发任何东西。所以卡片最多比扣下晚约 35 秒。
+  // 有证据证明那条没进群，就原样补发一次，不打扰人类；核实不了、或补发又说不清，再把原稿和「补发」「已经收到了」
+  // 推到人类私聊，群里不发任何东西。所以卡片最多比扣下晚约 35 秒。
   // 扣下那一刻先记账，正在停机也照记，重启后从账上补推卡片（不再自己核实）；账上没有的（上线前扣下的旧件）不自动推。
   const heldGroupOffers = createHeldGroupOfferLedger({ directory, clock, log: line => console.error(line) });
   const heldGroupRecheck = groupWitness ? createHeldGroupRecheck({ witness: groupWitness,

@@ -35,8 +35,8 @@ function tool(name, description, properties, required, execute) {
   };
 }
 
-// 能不能干活只看发送者：私聊看这条是不是主人；群里看桥按整批算好的
-// groupOwnerToolRequest（批里有主人数字 ID 发的消息），哪个群都一样。
+// 能不能干活只看发送者：私聊看这条是不是人类；群里看桥按整批算好的
+// groupOwnerToolRequest（批里有人类数字 ID 发的消息），哪个群都一样。
 function isOwnerAgentToolTurn(context, ownerIds) {
   if (context?.trustZone === 'dm') {
     return Boolean(context.senderId) && ownerIds.has(String(context.senderId)) && !context.senderIsBot;

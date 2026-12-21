@@ -245,7 +245,7 @@ class HeartbeatPublication {
       { id: effect.attemptId + ':held-review', at: this.clock() });
       return { status: 'ready', effect: structuredClone(effect), attemptId: effect.attemptId };
     }
-    // 只有主人针对这封信的明确选择，才可以越过已放弃的前序。
+    // 只有人类针对这封信的明确选择，才可以越过已放弃的前序。
     if (review && (effect.source !== 'foreground' || effect.status !== 'dependency_abandoned'
         || effect.contentHash !== review.contentHash || !/^\d+$/.test(review.commandId))) {
       throw new Error('publication_review_claim_invalid');
@@ -327,7 +327,7 @@ class HeartbeatPublication {
         throw new Error('publication_review_receipt_invalid');
       }
       if (beforeClaim) {
-        // 领取前没有投递尝试。主人确认只记复核，不伪造发送编号和远端消息号。
+        // 领取前没有投递尝试。人类确认只记复核，不伪造发送编号和远端消息号。
         const receipt = { status: 'acked', effectId, receiptId: outcome.receiptId, allPartsAcked: true,
           messageIds: [], confirmationMessageId: review.confirmationMessageId };
         const payload = { effectId, status: 'acked', receipt };

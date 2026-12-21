@@ -82,7 +82,7 @@ async function runForegroundTurn({ parts, onChunk, onResultMeta, context, autono
   }
   // 状态卡 spool（纯本地 append，微秒级，零模型调用——判定在独立 status-worker）。
   // 只认 owner 的消息：群批取 semanticMessages 里 senderId∈ownerIds 的逐条原文，
-  // 私聊取本轮文本。terminal/trusted_local 是我们的运维通道，不是主人的生活语句，跳过。
+  // 私聊取本轮文本。terminal/trusted_local 是我们的运维通道，不是人类的生活语句，跳过。
   // 挪到因果重放判断之后，已经生成过的这一批（重放命中、协议失约重生成）不再多记一遍入睡/吃饭。
   if (observations.statusCardDir && !cachedTurn && (context.trustZone === 'dm' || context.isGroup)) {
     observations.recordStatus(context, modelUserText);
@@ -118,7 +118,7 @@ async function runForegroundTurn({ parts, onChunk, onResultMeta, context, autono
     const agyDraft = routing.agy ? await routing.agy.firstDraft({ parts, context, autonomous, cachedContractInvalid, persona,
       bridgeToolRules, dmFormatRule, memoryBlock, memoryManual, uncoveredSummaryBlock, followupBlock, compiledMemory, recalledBlock, statusBlock,
       watchBlock, careSystemBlock, communication, rounds, userTextForHistory, messages, loopContext, onContent, activeTools, groupModeRules,
-      // 心跳走 CLI：心跳的让位信号交给 agy 那一轮（主人来了就发 cancel）；私聊、群聊没有心跳能力，是 null
+      // 心跳走 CLI：心跳的让位信号交给 agy 那一轮（人类来了就发 cancel）；私聊、群聊没有心跳能力，是 null
       contextComponents, providerAttemptTimeline, abortSignal: autonomous?.readSignal || null }) : null;
     // 群聊走 CLI：agy 这一轮经工具通道做过的副作用交给 sameTurn，「说查了却没查」的重写那一趟不会再做一遍；
     // agy 那一稿被重写换掉时不写进历史，按「agy 稿被丢」处理，不再按采用推游标

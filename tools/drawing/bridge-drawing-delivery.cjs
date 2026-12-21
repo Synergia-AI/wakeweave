@@ -24,7 +24,7 @@ function createBridgeDrawingDelivery({ drawingPort, reviewWake, tg, isGroupOpen,
     });
   }
 
-  // 成功时和原来一样（等画图服务落账、再回按钮）；失败或超时只回主人一句实话，由 poll 推进 offset。
+  // 成功时和原来一样（等画图服务落账、再回按钮）；失败或超时只回人类一句实话，由 poll 推进 offset。
   // 连接中途断开或等不到回话，服务那边可能已经记下了，所以说「结果不明」；连接根本没建立或服务明确报错，才说没处理成。
   async function answerDrawingCallback(query, updateId) {
     let text;

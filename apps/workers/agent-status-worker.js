@@ -142,7 +142,7 @@ async function tick(store) {
     }
     // 顺序很要紧：先让判定器把本批里的「入睡」写进链，**再**按时间逐条跑活动——
     // 这样入睡之后的第一条发言才能正确闭合睡眠段（recordActivity 是唯一闭合入口）。
-    // 反过来先跑活动，同批里的「我睡了」+ 后续发言会错过闭合，主人在账本上「长眠」。
+    // 反过来先跑活动，同批里的「我睡了」+ 后续发言会错过闭合，人类在账本上「长眠」。
     // 按实际行边界分批；只有判读及活动计时成功的前缀可推进。
     // durable 重放会重复把消息写进 spool，按 (at, chatId, text) 去重，避免同一事实反复进入提案或履历。
     const guardFile = path.join(store.directory, 'spool.protocol-retries.json');

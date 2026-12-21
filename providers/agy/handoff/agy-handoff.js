@@ -5,7 +5,7 @@ const { diagnosticError } = require('../../../core/contracts/diagnostic-error.cj
 /*
  * agy-handoff.js —— agy 常驻会话的交接包、补课增量、换窗判断、状态落盘
  *
- * 背景：引擎仍是唯一的历史主人；用户的私聊轮可以交给一个常驻的 agy 会话出第一稿。
+ * 背景：引擎仍是唯一的历史持有者；用户的私聊轮可以交给一个常驻的 agy 会话出第一稿。
  * agy 那边的上下文只是引擎历史的缓存：开窗时一次性交接「记忆卡快照 + 最近原文」，
  * 之后每轮只送新长出来的轮（补课）、变了的卡片块和变了的动态块，用量到阈值就换一扇新窗。
  *
@@ -179,7 +179,7 @@ function buildHandoffPackage({
 
 /**
  * 
- *   到 contextSize × hardRatio → 换，不可拖（主人在说话也换）
+ *   到 contextSize × hardRatio → 换，不可拖（人类在说话也换）
  *   脏 → 换，可拖
  *   用量比上一轮明显变小（agy 自己压缩了）→ 换，可拖
  *   到 softLimit → 换，可拖

@@ -138,7 +138,7 @@ async function setModel(ex, modelId) {
   ex._save({ modelId: clear ? null : modelId });
   const target = ex._modelId();
   if (previous !== target && ex.modelGate.modelUnavail && ex.modelGate.modelUnavail.modelId !== target) {
-    // 换了一个模型：旧的「不可用」不再管，退避清零（主人自己换的，不用再通知）
+    // 换了一个模型：旧的「不可用」不再管，退避清零（人类自己换的，不用再通知）
     ex.modelGate.modelUnavail = null;
     ex.reseeder.resetBackoff();
   }
@@ -167,7 +167,7 @@ async function setModel(ex, modelId) {
   const available = ex._modelAvailability(target);
   if (available === false && !applyError) {
     applyError = '此刻在 agy 的可用列表里没有这个模型';
-    // 主人刚在按钮回执里看到了，不再另发通知；照常退避重试，回来时会说一次
+    // 人类刚在按钮回执里看到了，不再另发通知；照常退避重试，回来时会说一次
     if (!ex.modelGate.modelUnavail || ex.modelGate.modelUnavail.modelId !== target) ex._markModelUnavailable(target, null, { silent: true });
   }
   // 还没开窗、手上有开窗材料、模型这一刻没被判为不可用：不等下一句，后台开窗

@@ -77,7 +77,7 @@ function repairStationTextArtifacts(value) {
   const banner = stripGeminiErrorBanners(text);
   if (banner.banners && new RegExp(`[${HAN}]`, 'u').test(banner.text)) { text = banner.text.replace(/^\s+/u, ''); junk += banner.banners; }
   // 同一条线：正文写完、♡ 也收好了，后面又刷出一行「º°¨°º©©」重复九百多遍（6581 字），
-  // 整条变成 8427 字，被拆成好几个气泡发给主人。模型卡在一个花样上停不下来，不是他要说的话：
+  // 整条变成 8427 字，被拆成好几个气泡发给人类。模型卡在一个花样上停不下来，不是他要说的话：
   // 末尾那几行要是一个不带汉字的短花样（12 个字以内）连着重复 20 次以上、整行 120 字以上，整行剥掉；他自己刷一排 ♡ 或～～不会到这个长度。
   // 刷屏那行后面又被续写补了一行 ♡ 的，♡ 留着，把它前面的刷屏行剥掉。
   {

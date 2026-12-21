@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Telegram 相册聚合
 //
-// 病象：主人在 Telegram 里一次选中三张图发出来，机器回了三条——一张图一条。
+// 病象：人类在 Telegram 里一次选中三张图发出来，机器回了三条——一张图一条。
 // 这不是模型的问题，是 Telegram 的投递方式：一个"相册"在 Bot API 里**不是**
 // 一条消息，而是 N 条各带一张图的独立 update，彼此只靠同一个 `media_group_id`
 // 关联。桥如果收到一条就投喂一轮，自然就是一图一答。
@@ -103,7 +103,7 @@ function createAlbumBatcher({
 
 // 私聊逐条回答会让接连发来的输入彼此割裂并长时间排队。开始处理时合并同一聊天中后续排队且尚未动过的消息。
 // 只合干净的：都没开始处理过（没失败过、引擎那边没有它的旧请求）、不是命令、不是相册、同一个聊天；
-// 中间夹着一条不能合的就停在那儿，后面的照旧按顺序来。不等窗口：他闲着时主人发一条，照旧马上答。
+// 中间夹着一条不能合的就停在那儿，后面的照旧按顺序来。不等窗口：他闲着时人类发一条，照旧马上答。
 const { getTelegramMessageText, hasTelegramAttachments } = require('../media/image-utils.cjs');
 const MAX_FOLLOW_UPS = 8;
 function followUpEligible(entry, isRecoveryUpdate) {
@@ -136,8 +136,8 @@ planFollowUps.pendingOptions = update => ({
   limit: MAX_FOLLOW_UPS + 1,
 });
 
-// 主人改了合并那一轮里的一条：在整轮原话里只换这一句。后面那几条从它自己的标签后面找，免得换到前面引用里的同一句；
-// 找不到原句（比如原句只有附件）就在末尾注明主人改成了什么，整轮别的话一个字不动。
+// 人类改了合并那一轮里的一条：在整轮原话里只换这一句。后面那几条从它自己的标签后面找，免得换到前面引用里的同一句；
+// 找不到原句（比如原句只有附件）就在末尾注明人类改成了什么，整轮别的话一个字不动。
 function followUpPiece(message, primary, body = getTelegramMessageText(message)) {
   const quote = message.reply_to_message?.text || message.reply_to_message?.caption || '';
   const from = message.reply_to_message?.from?.first_name || message.reply_to_message?.from?.username || '';

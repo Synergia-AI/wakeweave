@@ -12,7 +12,7 @@ function createHeartbeatActivitySource({ directory, inboxFile = null, ownerIds }
   const cursor = inboxFile === null ? null : createHeartbeatInboxCursor(inboxFile, owners);
   let version = null, observations = Object.freeze([]);
   const observationsByUpdate = new Map();
-  // updateId → 主人那条消息的原文和发出时间（只在收件档模式下有；收件档压缩后太旧的会没有）。
+  // updateId → 人类那条消息的原文和发出时间（只在收件档模式下有；收件档压缩后太旧的会没有）。
   let ownerMessages = new Map(), tailMessage = null;
   function stamp() {
     if (inboxFile !== null) {
@@ -50,7 +50,7 @@ function createHeartbeatActivitySource({ directory, inboxFile = null, ownerIds }
     }
     throw lastError;
   }, recentOwnerMessages(limit = 3) {
-    // 最近几条主人的消息（按收到的先后），带原文；取不到原文的 text 为 null，由调用方明说「没取到」。
+    // 最近几条人类的消息（按收到的先后），带原文；取不到原文的 text 为 null，由调用方明说「没取到」。
     return observations.slice(-limit).map(p => {
       const message = tailMessage?.id === p.updateId ? tailMessage.message : ownerMessages.get(p.updateId);
       return { ...p, ...(message ? readOwnerMessage(message) : { text: null, media: null, sentAt: null, messageId: null }) };

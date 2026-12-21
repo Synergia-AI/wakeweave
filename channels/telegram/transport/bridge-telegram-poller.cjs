@@ -173,7 +173,7 @@ function createTelegramPoller({
             }
             // 群升级检测：普通群升 supergroup 时 chat.id 会变，旧 ID 从此收不到
             // 消息、而白名单还是旧的 —— 表现就是"它突然不理我了"。只记账并通知，
-            // **不自动改配置**：白名单是安全边界，得由主人确认后跑迁移脚本。
+            // **不自动改配置**：白名单是安全边界，得由人类确认后跑迁移脚本。
             // 未取得本地登记凭据或远端确认，异常必须中止本批，不能越过该游标。
             await observeGroupMigration(upd);
             // The intent append is synchronous; model/rewind/TG waits never hold up poll.
@@ -206,7 +206,7 @@ function createTelegramPoller({
             if (upd.callback_query) {
               if (drawingPort && String(upd.callback_query.data || '').startsWith('pic:')) {
                 // The decision is durable before advancing Telegram's offset.
-                // 画图服务出错或不回话时，这一下按钮如实回主人、照样推进 offset，不再卡住后面所有收件。
+                // 画图服务出错或不回话时，这一下按钮如实回人类、照样推进 offset，不再卡住后面所有收件。
                 await answerDrawingCallback(upd.callback_query, upd.update_id);
                 const next=upd.update_id+1; writeState(OFFSET_FILE,next); offset=next; continue;
               }

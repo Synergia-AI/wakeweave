@@ -12,7 +12,7 @@ const { CONNECT_PHASE_CODES } = require('../../core/durable/connect-phase-failur
 //      「晚够久」至少 2 秒，并且不短于那次说不清的请求本身拖了多久：Telegram 当时有多慢，就至少等多久，
 //      免得它在我们放弃以后才把那条落进群、编号排到闭合消息后面。拖得比核实窗口还长（比如 40 秒超时）就直接核实不了。
 // 有证据才原样补发一次：和送达复核里的「补发」按钮同一条路、同一套防重，授权记录写明是桥补的、依据哪种证据。
-// 核实不了、补发又说不清，都交回调用方去推那张让主人自己定的卡片；这里从不重试第二次。
+// 核实不了、补发又说不清，都交回调用方去推那张让人类自己定的卡片；这里从不重试第二次。
 const VERIFY_WINDOW_MS = 30_000;
 const CLOSE_MARGIN_SEC = 2;
 // Telegram 的 date 只有秒精度。允许桥钟比服务器慢 5 秒，旧更新晚到也不能提前闭合。
@@ -58,7 +58,7 @@ function createHeldGroupRecheck({ witness, getCommand, isDraining = () => false,
     return { evidence: { kind: 'message-id-contiguous', detail: `#${verdict.afterId}→#${verdict.closingId}` } };
   }
 
-  // 结果四种：resent（补发每段都拿到回执）、settled（已经没有要补的段，或主人已经自己处理了）、
+  // 结果四种：resent（补发每段都拿到回执）、settled（已经没有要补的段，或人类已经自己处理了）、
   // resend-unconfirmed（补发又说不清、被挡，或核实完记录变了）、unverified（核实不了）。后两种调用方去推卡片。
   async function recheck(effectId, chatId, heldAt = clock()) {
     const heldTick = witness.monotonic?.();

@@ -17,7 +17,7 @@ const { diagnosticError } = require('../../../core/contracts/diagnostic-error.cj
  * · 新号连上后发现没有当前选中的模型（onModelUnavailable，AgyModelGate 调）：后台换到下一个；绝不改角色选的模型。
  * · 登录失效（onAuth，agy-turn-settle.js fallback 调）：这个号标「需要重新登录」并冷却 1 小时，有别的号就后台换过去；
  * · 提前换号（agy-account-usage-policy.js maybeEarlySwitch）：新鲜读数显示当前组快用完了，在两轮之间换；
- *   另有手动换（manualSelect，面板按钮）：冷却中的号也照换，这是主人的决定。
+ *   另有手动换（manualSelect，面板按钮）：冷却中的号也照换，这是人类的决定。
  * 额度读数开着时（accounts.usage.enabled），额度报错先核实一次再决定换不换（agy-account-usage-policy.js verifyQuota）：
  *   读数说还够 → 按拥挤处理（不换号、不冷却账号，整条线短暂缓）；读数说真用完了 → 这个组冷却到桶的重置时刻再换；读不到 → 照旧。
  * 额度报错一来，同步先给 agy 一段短冷却（hold），免得换号期间新的一轮又去连旧号；换好清掉，没号可换或小帮手失败就退回原来的行为
@@ -47,7 +47,7 @@ const REASON_TEXT = Object.freeze({
   stopped: '引擎正在停机',
 });
 const reasonText = (reason) => REASON_TEXT[reason] || String(reason || 'unknown').slice(0, 120);
-/** 给主人看的号名：池外的 _main 就是主人的大号。 */
+/** 给人类看的号名：池外的 _main 就是人类的大号。 */
 const nameOf = (id) => accountName(id) || '当前这个号';
 
 class AgyAccountSwitcher {
@@ -347,7 +347,7 @@ class AgyAccountSwitcher {
 
   // ── 手动 ──
 
-  /** 面板按钮：换到 id 号。冷却中的号也照换（主人的决定），要等回合和换窗结束。返回 { ok, active?, from?, unchanged?, reason? }。 */
+  /** 面板按钮：换到 id 号。冷却中的号也照换（人类的决定），要等回合和换窗结束。返回 { ok, active?, from?, unchanged?, reason? }。 */
   async manualSelect(id) {
     if (!this.pool.has(id)) return { ok: false, reason: 'not-in-pool' };
     if (this.running) return { ok: false, reason: 'switch-in-progress' };
@@ -356,7 +356,7 @@ class AgyAccountSwitcher {
     const before = this.connection.quotaCooldownUntil;
     this.hold();
     const out = await this.runSwitch(id, { reason: 'manual', from: this.pool.active(), manual: true });
-    if (out.ok) this.pool.manualSelect(id); // 主人选的号，之前的冷却记号作废
+    if (out.ok) this.pool.manualSelect(id); // 人类选的号，之前的冷却记号作废
     else this.connection.setQuotaCooldown(before); // 没换成，原来的冷却照旧
     return out;
   }
@@ -428,7 +428,7 @@ class AgyAccountSwitcher {
     return { ok: false, reason: detail };
   }
 
-  /** 换成之后的通知（只发给主人，经执行器的 notify）。resent：这一轮有没有在新号上重发。 */
+  /** 换成之后的通知（只发给人类，经执行器的 notify）。resent：这一轮有没有在新号上重发。 */
   announce({ from, mark, to, reason, modelId, resent }) {
     const who = nameOf(from);
     const cooled = mark ? `（${mark.basis === 'default' ? '估计' : ''}冷却到 ${formatShanghai(mark.until)} 东八区）` : '';
@@ -446,7 +446,7 @@ function createAccountSwitcher(ex) {
 }
 
 /**
- * 引擎的「刷新额度」入口（engine-core.refreshAgyUsage 调）。没开号池或读数没开就抛（文字直接给主人看）；
+ * 引擎的「刷新额度」入口（engine-core.refreshAgyUsage 调）。没开号池或读数没开就抛（文字直接给人类看）；
  * 查询本身失败不抛，返回 { ok:false, error }，面板如实写出来。
  */
 async function refreshUsage(agyMain) {
@@ -456,7 +456,7 @@ async function refreshUsage(agyMain) {
   return accounts.refreshUsage();
 }
 
-/** 引擎的「手动换号」入口（engine-core.setAgyAccount 调）：没成功就抛，错误文字直接给主人看。 */
+/** 引擎的「手动换号」入口（engine-core.setAgyAccount 调）：没成功就抛，错误文字直接给人类看。 */
 async function selectAccount(agyMain, accountId) {
   const accounts = agyMain && agyMain.accounts;
   if (!accounts) throw new Error('没有启用号池（agyMain.accounts）');

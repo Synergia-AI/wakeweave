@@ -14,7 +14,7 @@ module.exports = function telegramUi(locale) {
     CURRENT_CHANNEL_TITLE: '当前渠道',
     HANDOFF_DIARY_PROGRESS: '正在生成交接记录。生成后会先展示记录，再切换会话。',
     handoffDiary: diaryText => `交接记录：\n\n${diaryText}`,
-    GROUP_GATE_OWNER_ONLY: english ? 'Only the configured owner can change this setting.' : '仅配置的主人可以修改此设置。',
+    GROUP_GATE_OWNER_ONLY: english ? 'Only the configured owner can change this setting.' : '仅配置的人类可以修改此设置。',
     GROUP_GATE_QUIET: english
       ? 'Quiet mode is on. To wake the bot, address it by name (for example, agent), @mention it, or reply to one of its messages.'
       : '已启用安静模式。点名（例如 agent）、@ 机器人或回复它的消息可以唤醒它。',

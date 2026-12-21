@@ -20,7 +20,7 @@ Remove tokens, keys, chat IDs and chat content first. If a credential has leaked
 
 ## 哪些算安全问题 / What counts
 
-- 没登录就能读写控制台，或绕过主人身份让 bot 执行命令。 / Reading or changing the console without signing in, or making the bot run commands as someone other than the owner.
+- 没登录就能读写控制台，或绕过人类身份让 bot 执行命令。 / Reading or changing the console without signing in, or making the bot run commands as someone other than the owner.
 - 令牌、密钥或聊天内容出现在日志、页面或发出的消息里。 / Tokens, keys or chat content appearing in logs, pages or sent messages.
 - 私聊内容被带进群聊，或群成员读到不该看的内容。 / Private chat content reaching a group, or group members seeing what they should not.
 - 安装器装上了没通过核对的文件。 / The installer accepting files that failed verification.

@@ -173,7 +173,7 @@ function createInboxRuntime({ config, inbox, failedGroupChats, dispatchExactGrou
           `群消息 update ${updateId} 处理失败，已进入 ${state?.state || 'failed'}`
           + `${state?.nextRetryAt ? `，将在 ${new Date(state.nextRetryAt).toISOString()} 后重试` : ''}：${diagnosticError(error)}`,
         );
-        // 快路径进死信时原来不通知主人（dispatcher.failOne 那条路才通知）。
+        // 快路径进死信时原来不通知人类（dispatcher.failOne 那条路才通知）。
         if (state?.state === 'dead-letter') {
           void updateStorage.run({}, () => sendMessage(
             [...PRIVATE_USERS][0],

@@ -66,14 +66,14 @@ function selectTurnTools({ context, ownerIds, ownerToolTurn, isGroupRequest, aut
     if (!context.toolsAllowed) activeTools.push(tools.find((tool) => tool.definition.function.name === 'read_file'));
     activeTools.push(...agentTools);
   }
-  // search_code：只在用户私聊和终端的工具轮（群聊里主人那批也不给，心跳不给）
+  // search_code：只在用户私聊和终端的工具轮（群聊里人类那批也不给，心跳不给）
   if (searchCodeTool && !autonomous && !isGroupRequest && context.toolsAllowed
       && (context.trustZone === 'terminal' || (context.trustZone === 'dm' && ownerToolTurn))) {
     activeTools.push(searchCodeTool);
   }
   // 群聊开放只读 web_search 和 web_fetch，让角色能核对群里可查的事实。
-  // 免得他只能拿 2024 年的旧印象去顶别人手里的证据。写盘、命令、Hub 仍只在主人那一轮
-  //（lookup_tool_result 靠主人那一轮才记的工具回执，别人的轮次用不上，不给）。
+  // 免得他只能拿 2024 年的旧印象去顶别人手里的证据。写盘、命令、Hub 仍只在人类那一轮
+  //（lookup_tool_result 靠人类那一轮才记的工具回执，别人的轮次用不上，不给）。
   if (isGroupRequest && !autonomous) {
     for (const tool of agentTools) {
       if (['web_search', 'web_fetch'].includes(tool.definition.function.name) && !activeTools.includes(tool)) activeTools.push(tool);

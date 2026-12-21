@@ -196,7 +196,7 @@ class StatusCardStore {
     return result;
   }
 
-  // 主人的任意消息（不经粗筛）都更新静默计时。不进履历 log（量大且可由下一条消息恢复）。
+  // 人类的任意消息（不经粗筛）都更新静默计时。不进履历 log（量大且可由下一条消息恢复）。
   // 这里是睡眠段唯一的闭合入口。出现可证实的用户活动时自动闭合前一段睡眠，避免还在聊天却仍显示入睡。
   // 只保存真实发言时间，供亲口醒来后的注明估算；不新增入睡事实。
   rememberActivityTimes(entries, { persist = false } = {}) {
@@ -246,7 +246,7 @@ class StatusCardStore {
       .sort((a, b) => effective(a) - effective(b) || (SLEEP_TYPE_ORDER[a.type] ?? 2) - (SLEEP_TYPE_ORDER[b.type] ?? 2))
       .at(-1);
     if (!last || last.type !== 'fell_asleep') return false;
-    // 这条消息本身就是主人亲口的「我醒了」（同批已入链）：段已闭合，不再叠一条推导
+    // 这条消息本身就是人类亲口的「我醒了」（同批已入链）：段已闭合，不再叠一条推导
     if (this.card.sleepEvents.some((e) => e.type !== 'fell_asleep' && Date.parse(e.at) === atMs)) return false;
     const asleepMs = Date.parse(last.at);
     const prevMs = Date.parse(this.card.lastActiveAt || last.at);

@@ -32,7 +32,7 @@ function emptyCard() {
     activity: null,
     // 吃：24h 滚动列表
     meals: [],
-    // 静默：最后活跃时刻（主人任意一条消息，与粗筛无关）
+    // 静默：最后活跃时刻（人类任意一条消息，与粗筛无关）
     lastActiveAt: null,
     ownerActivityTimes: [],
     updatedAt: null,

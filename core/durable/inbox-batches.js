@@ -158,7 +158,7 @@ class InboxBatches {
     for (const id of frozen.updateIds.map(Number)) if (!this.journal.isDone(id)) this.journal.markDone(id);
   }
 
-  // 主人改了合并那一轮里的某一条：找到它属于哪一批（编辑重答要按整批的原话换掉这一句）。
+  // 人类改了合并那一轮里的某一条：找到它属于哪一批（编辑重答要按整批的原话换掉这一句）。
   latestFollowUpEdits(batchId) {
     let latest = null;
     for (const state of this.journal.headers()) {

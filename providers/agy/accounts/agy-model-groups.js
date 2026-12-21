@@ -14,7 +14,7 @@
 
 const MODEL_GROUPS = Object.freeze(['gemini', 'gemini-argon', 'third-party']);
 
-// 面板上给主人看的组名
+// 面板上给人类看的组名
 const GROUP_LABELS = Object.freeze({ gemini: 'Gemini', 'gemini-argon': 'Argon', 'third-party': 'Claude/GPT' });
 
 /** 模型 id → 模型组。认不出来的（含空）算 gemini：agy 上绝大多数模型在这一组。 */

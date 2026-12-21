@@ -5,7 +5,7 @@ const { runtimeName } = require('../core/contracts/runtime-identity.cjs');
  * tool-policy.cjs —— 角色本机工具（read_file / write_file / run_command / move_to_trash / search_code）的权限规则
  *
  * 本机工具按读、写和执行分别判断权限。
- *   读全放开（密钥类文件除外，开关 secretReadGuard，默认开，主人已同意定为正式规则）；
+ *   读全放开（密钥类文件除外，开关 secretReadGuard，默认开，人类已同意定为正式规则）；
  *   新建文件放开，改已有文件先自动备份，备份失败就不写；受保护的路径不写；
  *   删一律不行，要「删」就挪进回收目录（不自动清）；
  * 作品目录（默认作品目录）里随便建、随便改（改也留备份）。

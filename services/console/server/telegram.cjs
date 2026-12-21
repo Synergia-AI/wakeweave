@@ -27,7 +27,7 @@ function checkedOwnerId(ownerId) {
 
 function readConfig(file, options) {
   const before = readText(file, null);
-  // 初装时由向导首次写入主人编号。
+  // 初装时由向导首次写入人类编号。
   const config = require('../../../core/config/deployment-json.cjs').parseDeploymentJson(before ?? '{}', options);
   return { before, config };
 }

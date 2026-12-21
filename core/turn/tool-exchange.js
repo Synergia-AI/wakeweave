@@ -44,7 +44,7 @@ function createToolExchange(toolsByName, requestContext, sameTurn, causalHash, t
         if (name === 'record_heartbeat_experience') key = name;
         else if (name === 'send_to_chat') {
           const args = JSON.parse(call.function.arguments || '{}');
-          // 带不同 intentId 的是主人明确分开的意图，不算重复。
+          // 带不同 intentId 的是人类明确分开的意图，不算重复。
           key = `${name}:${String(args?.target ?? '')}:${String(args?.intentId ?? '')}`;
         }
       } catch (_) { /* 参数解析失败交给正常路径报错 */ }

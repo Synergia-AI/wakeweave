@@ -129,7 +129,7 @@ async function reviewProviderCandidate(messages, candidate, context, state, phas
     if (filterCut) {
       port.log(`[candidate] FILTER_CUT_RETRY phase=${phase} finish_reason=${current.finishReason} chars=${String(current.text || '').length} 换站重抽`);
       // 心跳：被切的这一稿也是他写的。记成候选稿，后面「保住第一稿正文」「出错时捞正文」才看得见它
-      //（换站重抽发生在合约检查之前，不记的话他这一稿里给主人的话就无处可保）。
+      //（换站重抽发生在合约检查之前，不记的话他这一稿里给人类的话就无处可保）。
       heartbeatRuntime(context)?.recordContractCandidate?.({
         phase: context?.contractRepairAttempt ? 'repair' : 'initial',
         attempt: context?.contractRepairAttempt || (state.filterCutRecorded ? state.safetyRerolls + 1 : 0),

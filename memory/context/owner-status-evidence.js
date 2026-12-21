@@ -27,9 +27,9 @@ function precedingContext(sorted, position, compare, searchable) {
   return rows.map(({ who, text }) => ({ who, text }));
 }
 
-// 状态卡 spool 的 owner 消息（主人、非 bot、非引用目标）及仅供消歧的上下文。
+// 状态卡 spool 的 owner 消息（人类、非 bot、非引用目标）及仅供消歧的上下文。
 // 单条群消息里的简称可能被误认成现实活动。附上紧邻的前文供消歧，并且只对本条用户消息提案。
-// ring 只在内存里按群留最近 6 句；重启后清空，退回只看主人本句，不影响别的。
+// ring 只在内存里按群留最近 6 句；重启后清空，退回只看人类本句，不影响别的。
 function statusOwnerMessages(context, { ownerIds, ring = new Map(), modelUserText = '', nowIso = new Date().toISOString() } = {}) {
   const recentBefore = new Map();
   if (context.isGroup && context.semanticMessages?.length) {

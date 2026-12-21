@@ -6,7 +6,7 @@ const { diagnosticError } = require('../../../core/contracts/diagnostic-error.cj
 /*
  * agy-account-pool.js —— agy 的小号池：池里有哪些号、现役是哪个、每个号在每个模型组冷却到什么时候、要不要重新登录、
  * 每个号看到过哪些模型、最近一次额度读数、最近一次换号
- * （多个 Gemini 小号自动换号；主人的大号不进池。 冷却改成按「号 × 模型组」记，加登录失效标记和额度读数）
+ * （多个 Gemini 小号自动换号；人类的大号不进池。 冷却改成按「号 × 模型组」记，加登录失效标记和额度读数）
  *
  * 状态归这里，落盘到引擎数据目录下的 .agy-account-pool.json（0600，临时文件加 rename 原子写）。格式（v2）：
  *   { v: 2, active: "acct1" | null,
@@ -23,7 +23,7 @@ const { diagnosticError } = require('../../../core/contracts/diagnostic-error.cj
  *
  * 规矩：粘住——当前号没出事就不换，冷却结束也不往回跳（只有出事之后才会 pickNext）；
  *   下一个号 = 现役之后按配置顺序轮着找（到头回到开头），跳过「当前模型所在组」冷却中的、跳过「已知没有当前模型」的；模型列表没见过的号不排除。
- * 给主人看的号名一律是 id（_main 是「大号」），配置里的 label 不显示（里面可能有邮箱）。
+ * 给人类看的号名一律是 id（_main 是「大号」），配置里的 label 不显示（里面可能有邮箱）。
  * 依赖：fs 和 path；时钟和日志由调用方注入。没有别的依赖，不碰网络、不碰执行器。
  */
 
@@ -37,10 +37,10 @@ const POOL_FILE_NAME = '.agy-account-pool.json';
 const POOL_VERSION = 2;
 const ACCOUNT_ID_RE = /^[a-z0-9_-]{1,32}$/;
 const GROUP_KEY_RE = /^[a-z0-9-]{1,32}$/;
-// 登录失效的号冷却多久（之后照常可选；「需要重新登录」的标记留着，直到读数成功或主人手动选它）
+// 登录失效的号冷却多久（之后照常可选；「需要重新登录」的标记留着，直到读数成功或人类手动选它）
 const AUTH_COOLDOWN_MS = 3600 * 1000;
 
-/** 给主人看的号名：池外的 _main 就是主人的大号，其余就是 id。 */
+/** 给人类看的号名：池外的 _main 就是人类的大号，其余就是 id。 */
 const accountName = (id) => (id === '_main' ? '大号' : id || null);
 
 const blankAccount = () => ({ cooldowns: {}, needsLogin: null, models: null, modelsAt: null, usage: null });
@@ -321,7 +321,7 @@ class AgyAccountPool {
     return best;
   }
 
-  /** 主人手动选了这个号：这是主人的决定，冷却照换，同时清掉它所有组的冷却和「需要重新登录」。不在池里返回 { ok: false }。 */
+  /** 人类手动选了这个号：这是人类的决定，冷却照换，同时清掉它所有组的冷却和「需要重新登录」。不在池里返回 { ok: false }。 */
   manualSelect(id) {
     if (!this.has(id)) return { ok: false, reason: 'not-in-pool' };
     const a = this.state.accounts[id];

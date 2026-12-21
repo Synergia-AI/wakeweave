@@ -31,7 +31,7 @@ function parseDeploymentJson(source, { requireOwner = false } = {}) {
     }
   }
   if (requireOwner && !config.privateUserIds?.length) {
-    throw new DeploymentConfigError('privateUserIds', '需填写至少一个主人编号');
+    throw new DeploymentConfigError('privateUserIds', '需填写至少一个人类编号');
   }
   if (config.allowedGroups != null && (typeof config.allowedGroups !== 'object' || Array.isArray(config.allowedGroups))) {
     throw new DeploymentConfigError('allowedGroups', '应为对象');

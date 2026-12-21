@@ -68,7 +68,7 @@ function createGroupDelivery({ tg, inbox, confirmGroupContextCursor, acknowledge
     confirmGroupContextCursor(String(chatId), batch);
     if (failedGroupChats.get(String(chatId)) === record?.batchId) failedGroupChats.delete(String(chatId));
     batchPublicationPlans.delete(batch);
-    // 扣住以后告诉主人：原稿和按钮只进主人私聊，群里不发任何东西，补不补由主人定。
+    // 扣住以后告诉人类：原稿和按钮只进人类私聊，群里不发任何东西，补不补由人类定。
     // 旧发信路径没有发布编号，送达复核里查不到原稿，不推。
     if (typeof error.publicationEffectId === 'string' && error.publicationEffectId) {
       try { offerHeldGroupReply(error.publicationEffectId, String(chatId)); }

@@ -96,9 +96,9 @@ class ActiveHistoryStore {
     }
   }
 
-  // 回收要排队。原来两个等待者同时判「主人已死」时，后到的会把先到的刚建好的新锁删掉，变成两人同时持锁。
+  // 回收要排队。原来两个等待者同时判「持有者已死」时，后到的会把先到的刚建好的新锁删掉，变成两人同时持锁。
   // 现在先拿一把旁边的 .reclaim 小锁，拿到后再看一眼锁目录还是不是刚才判死的那一个（inode 和 mtime 都没变），是才删。
-  // 返回 true＝锁目录已经不在了，可以马上重试；false＝别人在回收或锁已经换了主人，照常等。
+  // 返回 true＝锁目录已经不在了，可以马上重试；false＝别人在回收或锁已经换了持有者，照常等。
   _reclaimStaleStateLock(observed) {
     const STATE_LOCK_RECLAIM_STALE_MS = 60 * 1000;
     const reclaimDir = `${this.options.stateLockDir}.reclaim`;

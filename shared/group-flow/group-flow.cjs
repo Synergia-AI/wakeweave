@@ -26,7 +26,7 @@ const FLOW_FILE = path.join(FLOW_DIR, 'group-flow.json');
 const FLOW_COMMAND = /^\/flow(?:@\w+)?(?:\s+(off|stop|end|\d{1,6}))?\s*$/i;
 // 用户设定全体共用的轮数上限为 20。
 // 数字往小了取是有意的：这道闸是一次多 bot 刷屏事件换来的，抬高只该是
-// 临时通行证，不该变成把闸门整个拆掉。真不够用，主人再发一次 /flow 就是了。
+// 临时通行证，不该变成把闸门整个拆掉。真不够用，人类再发一次 /flow 就是了。
 const MAX_LIMIT = 20;
 
 /** 解析 /flow 命令。返回 null 表示这条不是 flow 命令。 */

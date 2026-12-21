@@ -14,7 +14,7 @@ function historyLine(message) {
     ? ` [图片×${message.images.length}：${message.images.map((image) => image.mimeType || 'image').join(',')}]`
     : '';
   // 折叠要按来源辨认发言者。群友可以改显示名冒用用户身份，因此显示名不足以证明是本人。
-  // 只有 owner:true（按 fromId 判）的才多写「本人」。旧历史里没有这个标记，没标记的一律原样，不能反过来把主人标成冒名。
+  // 只有 owner:true（按 fromId 判）的才多写「本人」。旧历史里没有这个标记，没标记的一律原样，不能反过来把人类标成冒名。
   const shown = message.senderName || message.senderUsername || message.senderId || 'unknown';
   const who = message.owner === true ? `${shown}（本人）` : shown;
   return `[${sentAt}] ${who}`
@@ -24,10 +24,10 @@ function historyLine(message) {
 function renderLegacyGroupUserForContext(userText) {
   const text = String(userText || '');
   // 协议头必须出现在开头几行。这段重构会丢弃所有不以 `{` 开头的行，而用户
-  // 本人是这座桥的开发者，主人在私聊里粘一段旧协议样本来讨论时也能凑齐下面三个
-  // 标记——原先只要全文任意位置命中就触发，主人自己的提问正文会被整段剪掉，
+  // 本人是这座桥的开发者，人类在私聊里粘一段旧协议样本来讨论时也能凑齐下面三个
+  // 标记——原先只要全文任意位置命中就触发，人类自己的提问正文会被整段剪掉，
   // 角色只看到几行 JSON，答非所问。真实 legacy prompt 里协议头固定在最前面
-  // （群聊规则之后的第二行），讨论时前面通常还有主人自己的话。
+  // （群聊规则之后的第二行），讨论时前面通常还有人类自己的话。
   const headerIndex = text
     .split('\n')
     .findIndex((line) => line.trimStart().startsWith('这是 Telegram 群“'));

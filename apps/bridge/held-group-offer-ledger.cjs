@@ -5,7 +5,7 @@ const { diagnosticError } = require('../../core/contracts/diagnostic-error.cjs')
 const fs = require('node:fs');
 const path = require('node:path');
 
-// 群回复送达说不清、整批被扣住以后，「已经推给主人」的小账：哪封、哪个群、几点扣下。
+// 群回复送达说不清、整批被扣住以后，「已经推给人类」的小账：哪封、哪个群、几点扣下。
 // 只有推送功能上线以后扣下的才会记进来，所以上线前的旧扣件永远不会被自动推；桥重启后
 // 只从这本账里找一天内的扣件补推。账只留最近 7 天，先写临时文件再改名；读坏了当空账：
 // 宁可重启后少推一次，也不猜着多推。

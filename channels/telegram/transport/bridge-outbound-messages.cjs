@@ -19,7 +19,7 @@ function splitTelegramText(text) {
 }
 
 // 如果角色在回复时记录了心跳感受，等普通回复送达后再把该笔记录折叠发给用户。
-// 只读展示：发不出去只记日志，不影响回复、不重试；按 turnId 去重。群里改的也只发主人私聊，不进群。
+// 只读展示：发不出去只记日志，不影响回复、不重试；按 turnId 去重。群里改的也只发人类私聊，不进群。
 function createOutboundMessages({ identity: { relatedUpdateIds, makeDeliveryKey, recordOutboundAck },
   inbox, NO_REPLY_GROUPS, RATE_LIMITED_GROUPS, RATE_LIMIT_STATE_DIR, stickerMarker, resolveSticker, tg,
   sendWithGroupRateLimit }) {

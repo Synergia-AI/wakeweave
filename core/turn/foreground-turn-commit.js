@@ -31,7 +31,7 @@ async function commitForegroundTurn({
   // 候选事务只允许最终稳定版本落盘/重放，所以任何改写都改存单一 final chunk。
   const candidateRewrote = stabilizedCandidate.changed || finalCandidate.changed;
   // 模型可以一边写字一边调工具，带 tool_calls 那一轮的字也进了 emittedChunks，
-  // 发给主人的比历史里存的（只有 finalText）多出一段：同一段长话发两遍，或者他自己不记得说过的话。
+  // 发给人类的比历史里存的（只有 finalText）多出一段：同一段长话发两遍，或者他自己不记得说过的话。
   // 发出去的分段一律从 finalText 重新切，和历史、合同检查过的那份逐字一致。
   const chunksOfFinal = () => {
     const chunks = [];

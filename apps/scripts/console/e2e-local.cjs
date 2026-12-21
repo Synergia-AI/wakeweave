@@ -32,12 +32,12 @@ async function verifyPrivateTurns({ model, telegram, tier, step, waitFor, startB
     await waitFor(() => telegram.messages.some(item => item.chat_id == owner && item.text === expected), 45_000);
     const request = model.requests.slice(firstRequest).find(item => JSON.stringify(item.messages).includes(input));
     assert.equal(request?.model, tier.model);
-    assert(JSON.stringify(request.messages).includes('测试主人'), '引擎未读到向导激活的人格');
+    assert(JSON.stringify(request.messages).includes('测试人类'), '引擎未读到向导激活的人格');
   }
   telegram.deliver(owner, message);
   await startBridge();
   await step('首启积压消息收到模型回复', () => verify(message, reply, 0));
-  await step('主人发消息并收到模型回复', async () => {
+  await step('人类发消息并收到模型回复', async () => {
     const firstRequest = model.requests.length;
     telegram.deliver(owner, freshMessage);
     await verify(freshMessage, freshReply, firstRequest);
@@ -187,7 +187,7 @@ async function runWizard({ api, step, root, modelUrl, secretValues }) {
     assert.deepEqual([saved.main[0], saved.group.primary, saved.background[0]], [tier, tier, tier]);
   });
   await step('复制人格并完成向导', async () => {
-    await api('POST', '/persona', { id: 'offline-demo', fromPack: 'example', names: { owner: '测试主人' } });
+    await api('POST', '/persona', { id: 'offline-demo', fromPack: 'example', names: { owner: '测试人类' } });
     await api('PUT', '/persona/active', { id: 'offline-demo' });
     assert.equal((await api('GET', '/persona')).active, 'offline-demo');
     // AGY 是可选步，必须明确跳过或加号后才能完成。

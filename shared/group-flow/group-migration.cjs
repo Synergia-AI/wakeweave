@@ -5,7 +5,7 @@ const { runtimeName } = require('../../core/contracts/runtime-identity.cjs');
 // 旧 ID 从此收不到消息，而各桥白名单还是旧的 —— 表现就是"它突然不理我了"。
 //
 // 为了让桥收得到 message_reaction，用户把 bot 设成家里几个私群的
-// 管理员，触发批量升级。当时四座桥都不认识迁移事件，只能靠主人发现异常、再人工比对。
+// 管理员，触发批量升级。当时四座桥都不认识迁移事件，只能靠人类发现异常、再人工比对。
 //
 // Telegram 给了两个信号，这里两个都认：
 //   · 旧群最后一条消息带 migrate_to_chat_id（明确告诉你搬去哪）

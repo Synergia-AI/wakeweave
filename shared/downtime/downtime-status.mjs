@@ -79,7 +79,7 @@ export function validateTruth(truth, profiles) {
         if (typeof r[key] !== 'string' || !TZ_RE.test(r[key]) || Number.isNaN(Date.parse(r[key]))) throw new DowntimeError(`resumed 记录 ${r.id} 的 ${key} 必须是带时区的时间`);
       }
       // 允许 until === since：误发一条 pause 想立刻撤回是合法操作，
-      // 卡在「必须晚于」上会让主人撤不掉自己刚下的命令。
+      // 卡在「必须晚于」上会让人类撤不掉自己刚下的命令。
       if (Date.parse(r.until) < Date.parse(r.since)) throw new DowntimeError(`resumed 记录 ${r.id} 的 until 不能早于 since`);
     }
   }

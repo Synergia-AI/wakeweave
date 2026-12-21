@@ -27,7 +27,7 @@ const { toolEffectOutcome } = require('../../../core/contracts/tool-effects-cont
  *     有副作用时不给 API 任何工具（走引擎现成的「工具往来转成资料、仅正文」那一套），副作用绝不再做一遍；
  *     API 也写不出来时，照 _runToolLoop 收口失败的老办法回一句如实的未完成回执。
  *     （这份候选交回 ask() 后还要过 _stabilizeCandidate / _repairResponseContract，那里再抛错的话
- *     ask() 只标 manualRetryOnly 并发 bridge-status，这一轮主人收不到回复——和 API 路径的老行为一样，不是保证。）
+ *     ask() 只标 manualRetryOnly 并发 bridge-status，这一轮人类收不到回复——和 API 路径的老行为一样，不是保证。）
  *   tools.enabled 为假：和 v2 完全一样（规则文字说「没接上」、mcpServers 为空、权限一律拒绝、不起监听）。
  *
  */

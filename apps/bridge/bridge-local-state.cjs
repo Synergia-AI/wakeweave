@@ -109,7 +109,7 @@ function createBridgeLocalState({ directory, config, TOKEN, PRIVATE_USERS, WORKD
   if (!TOKEN || !PRIVATE_USERS.size || !WORKDIR) {
     const missing = [!TOKEN && 'BOT_TOKEN', !WORKDIR && 'WORKDIR'].filter(Boolean);
     if (missing.length) console.error(`请在部署根 .env 补齐 ${missing.join('、')} 后重启桥。`);
-    if (!PRIVATE_USERS.size) console.error('请在 config.json 的 privateUserIds 填写主人编号。');
+    if (!PRIVATE_USERS.size) console.error('请在 config.json 的 privateUserIds 填写人类编号。');
     releaseSingleInstanceLock();
     process.exit(1);
   }

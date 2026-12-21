@@ -28,7 +28,7 @@ function isDeniedPath(resolvedPath) {
 }
 
 // ---------- 工具：read_file（五.2：广泛只读 + denylist + 大小上限 + realpath 防 symlink + 出站脱敏） ----------
-// 读整机放开；只有密钥类文件不读（开关 toolPolicy.secretReadGuard，默认开，主人已同意定为规则）。
+// 读整机放开；只有密钥类文件不读（开关 toolPolicy.secretReadGuard，默认开，人类已同意定为规则）。
 // 判定用 tool-policy.cjs 的 isSecretPath，与 run_command、search_code 同一把尺子。不传 policy 时保持旧行为（只读 roots）。
 function buildReadFileTool(allowedRoots = [], policy = null) {
   const readAnywhere = Boolean(policy?.readAnywhere);

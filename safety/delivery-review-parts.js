@@ -19,7 +19,7 @@ function createReviewParts(receipts, normalizeText, splitText) {
       }));
     });
     for (const [index, descriptor] of (claim.artifacts || []).entries()) parts.push({ key: `artifact-${index}`, artifact: descriptor });
-    // 正常发送和延迟发送都要先 prepare，再发第一段。只在主人明确选择后才补建计划。
+    // 正常发送和延迟发送都要先 prepare，再发第一段。只在人类明确选择后才补建计划。
     const { effectId, attemptId, contentHash } = effect;
     const sameParts = frozen && frozen.contentHash === contentHash
       && JSON.stringify(parts.map(p => p.key)) === JSON.stringify(frozen.partKeys);

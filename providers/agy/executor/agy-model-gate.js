@@ -75,7 +75,7 @@ class AgyModelGate {
     return this.availableModels.includes(modelId);
   }
 
-  /** 选中的模型此刻在 agy 上不可用：这期间不试，过 retryAt 再试；从「可用」变成「不可用」时通知用户一次。不替主人换模型。 */
+  /** 选中的模型此刻在 agy 上不可用：这期间不试，过 retryAt 再试；从「可用」变成「不可用」时通知用户一次。不替人类换模型。 */
   markUnavailable(modelId, error, { silent = false } = {}) {
     const now = this.now();
     if (error && Array.isArray(error.availableModelIds)) this.noteAvailable(error.availableModelIds);

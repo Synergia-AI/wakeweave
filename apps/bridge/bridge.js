@@ -188,12 +188,12 @@ const agyModelHandlers = createAgyModelHandlers({
     setAgyModel: (...args) => engine.setAgyModel(...args),
     setMainBackend: (...args) => engine.setMainBackend(...args),
     setAgyAccount: (...args) => engine.setAgyAccount(...args), // 号池：面板「号」那一行手动换号
-    // 号池：面板「刷新额度」；旧引擎没有就报错给主人看
+    // 号池：面板「刷新额度」；旧引擎没有就报错给人类看
     refreshAgyUsage: (...args) => {
       if (typeof engine.refreshAgyUsage !== 'function') throw new Error('当前引擎不支持查额度');
       return engine.refreshAgyUsage(...args);
     },
-    // 心跳 / 群聊车道各自选 API 或 CLI：setLaneBackend(lane, owner, requestContext)；旧引擎没有就报错给主人看
+    // 心跳 / 群聊车道各自选 API 或 CLI：setLaneBackend(lane, owner, requestContext)；旧引擎没有就报错给人类看
     setLaneBackend: (...args) => {
       if (typeof engine.setLaneBackend !== 'function') throw new Error('当前引擎不支持分车道切换');
       return engine.setLaneBackend(...args);

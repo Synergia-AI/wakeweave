@@ -138,7 +138,7 @@ test('回环验收先核对积压，等收信后再发送独特消息并核对�
   const events = [];
   const telegram = { messages: [], deliver(id, text) {
     events.push(text);
-    const body = JSON.stringify({ model: 'demo', messages: [{ role: 'system', content: '测试主人' },
+    const body = JSON.stringify({ model: 'demo', messages: [{ role: 'system', content: '测试人类' },
       { role: 'user', content: text }] });
     const [, data] = model.response({ method: 'POST', url: '/models/v1/chat/completions',
       authorization: 'Bearer ' + fixtureCredential, body });

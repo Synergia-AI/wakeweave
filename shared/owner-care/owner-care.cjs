@@ -140,7 +140,7 @@ function words(cfg = loadConfig()) {
   }
 }
 
-// 整份「主人要的」，外面套好壳。没配置或没正文就给空串。
+// 整份「人类要的」，外面套好壳。没配置或没正文就给空串。
 function careBlock(cfg = loadConfig()) {
   const text = words(cfg);
   if (!cfg || !text) return '';

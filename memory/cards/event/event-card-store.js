@@ -334,7 +334,7 @@ class EventCardStore {
 
   // 把一个事件标记为 superseded（被重拆批替换）：append 一条 status='superseded'
   // 的 revision——履历全保留，只退出 effectiveEvents 当前视图。物化 md 同步更新
-  // 卡头，正文原样保留（主人随时能翻到旧卡说了什么）。
+  // 卡头，正文原样保留（人类随时能翻到旧卡说了什么）。
   markSuperseded(eventId, options) {
     return this._withIndexLock(() => this._markSuperseded(eventId, options));
   }

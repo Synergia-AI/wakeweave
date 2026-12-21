@@ -43,11 +43,11 @@ function windowFingerprint(append, { toolsEnabled, catalog, isExcluded }) {
   return sha256(JSON.stringify({ v: WINDOW_FINGERPRINT_VERSION, prompt: sha256(append), toolsEnabled, tools }));
 }
 
-/** 主人最后一轮私聊或终端的时刻（毫秒）；找不到或时间读不出是 NaN。 */
+/** 人类最后一轮私聊或终端的时刻（毫秒）；找不到或时间读不出是 NaN。 */
 function ownerLastActiveAt(rounds) {
   for (let i = rounds.length - 1; i >= 0; i -= 1) {
     const zones = rounds[i]?.provenance?.trustZones;
-    // 阶段 2：终端里聊天也算「主人正在聊」（原来只数私聊），换窗同样为它往后拖
+    // 阶段 2：终端里聊天也算「人类正在聊」（原来只数私聊），换窗同样为它往后拖
     if (Array.isArray(zones) && zones.length && zones.every((z) => z === 'dm' || z === 'terminal')) {
       return Date.parse(rounds[i].ts);
     }
@@ -55,13 +55,13 @@ function ownerLastActiveAt(rounds) {
   return NaN;
 }
 
-/** 主人最近在不在聊（私聊或终端的最后一轮离现在不到 ownerActiveWindowMs）：在聊就把可拖的换窗往后拖。 */
+/** 人类最近在不在聊（私聊或终端的最后一轮离现在不到 ownerActiveWindowMs）：在聊就把可拖的换窗往后拖。 */
 function ownerActiveRecently(rounds, now, ownerActiveWindowMs) {
   const at = ownerLastActiveAt(rounds);
   return Number.isFinite(at) && now - at < ownerActiveWindowMs;
 }
 
-// 往后拖的换窗：主人停够 ownerActiveWindowMs 之后再多等这么久才判，免得卡在边界上又判成「正聊着」
+// 往后拖的换窗：人类停够 ownerActiveWindowMs 之后再多等这么久才判，免得卡在边界上又判成「正聊着」
 const DEFER_SLACK_MS = 1000;
 
 /** 换窗用的历史视图：引擎里活的 active 轮优先，没有就用 input 带来的。 */
@@ -81,7 +81,7 @@ class AgyReseeder {
     this.lastDone = null;
     // 阶段 2：选中的模型不可用时留着的探测会话（只放内存）
     this.probeSessionId = null;
-    // 主人正聊着、可拖的换窗往后拖时，等主人停够了再在两轮之间换的定时器（只放内存）
+    // 人类正聊着、可拖的换窗往后拖时，等人类停够了再在两轮之间换的定时器（只放内存）
     this.deferTimer = null;
   }
 
@@ -109,7 +109,7 @@ class AgyReseeder {
 
   /**
    * 这一轮开始时要不要换窗。返回 { why, deferred, blocked, catchUp, windowSha, append }：
-   *   why 非空 = 必须先换窗（这一轮走 API，后台换）；deferred = 该换但可拖、主人正聊着，先用旧窗；
+   *   why 非空 = 必须先换窗（这一轮走 API，后台换）；deferred = 该换但可拖、人类正聊着，先用旧窗；
    *   blocked = 人设加规则超过单条上限，根本开不了窗。
    */
   plan(input, rounds) {
@@ -120,16 +120,16 @@ class AgyReseeder {
     }
     const windowSha = ex._windowFingerprint(append);
     if (!ex.state.sessionId || !ex.state.cursor) return { why: 'no-session', deferred: false, blocked: null, append, windowSha, catchUp: null };
-    // 游标里记的是「这扇窗实际装着的那份」的指纹，没换窗之前不更新；变了就一直算可拖的脏，等主人停下来换
+    // 游标里记的是「这扇窗实际装着的那份」的指纹，没换窗之前不更新；变了就一直算可拖的脏，等人类停下来换
     const windowChanged = ex.state.cursor.windowSha256 !== windowSha;
     // 脏分两种：agy 那边多了一份没进历史的东西（第一稿被打回、出错、被中止、写历史前崩了）→ 下一轮必换；
-    // 只是窗旧了（版本变、自己压缩、人设规则工具清单变）→ 按 shouldReseed 的规矩，主人正聊着就往后拖。
+    // 只是窗旧了（版本变、自己压缩、人设规则工具清单变）→ 按 shouldReseed 的规矩，人类正聊着就往后拖。
     const forced = ex.state.dirty && !DEFERRABLE_DIRTY.has(ex.state.dirtyReason);
-    // 软线、硬线按当前选中模型的压缩线算（换了模型就按新模型的），硬线到了主人正聊着也换
+    // 软线、硬线按当前选中模型的压缩线算（换了模型就按新模型的），硬线到了人类正聊着也换
     const limits = ex._windowLimits();
     // 手上只有重启后从盘上读回的开窗材料时本来就开不了新窗（start 会回 needs-live-input），
-    // 可拖的换窗（软线、窗旧了）就跟主人正聊着一样先拖着、接着用旧窗，等下一句私聊再换；硬线和必换的脏照旧不拖。
-    // 读回的材料够开窗（v2 完整读回）时它和在线那份一样，只看主人是不是正聊着；
+    // 可拖的换窗（软线、窗旧了）就跟人类正聊着一样先拖着、接着用旧窗，等下一句私聊再换；硬线和必换的脏照旧不拖。
+    // 读回的材料够开窗（v2 完整读回）时它和在线那份一样，只看人类是不是正聊着；
     // 只有「开不了窗」的那份（v1、开关关掉……，见 agy-window-input.js fingerprintOnly）才额外往后拖。
     const ownerActive = ex._ownerActiveRecently(rounds);
     const diskOnly = fingerprintOnly(input);
@@ -218,7 +218,7 @@ class AgyReseeder {
         return;
       }
       if (ex._isModelUnavailableError(error)) {
-        // 阶段 2：不是 agy 坏了，是选中的模型此刻没有。不算连续失败、不切回 api、不替主人换模型；
+        // 阶段 2：不是 agy 坏了，是选中的模型此刻没有。不算连续失败、不切回 api、不替人类换模型；
         // 按 60 秒起翻倍、最长 10 分钟退避，从可用变不可用时通知一次
         const u = ex._markModelUnavailable(ex._modelId(), error);
         this.retryAt = u.retryAt;
@@ -289,7 +289,7 @@ class AgyReseeder {
 
   /**
    * 一轮写完历史之后（afterCommit），或往后拖的定时器到点时调：
-   * 窗该换了就当场在后台换，不占下一轮；主人正聊着（可拖的换窗被往后拖）就记一个定时器，等主人停够了再判一次。
+   * 窗该换了就当场在后台换，不占下一轮；人类正聊着（可拖的换窗被往后拖）就记一个定时器，等人类停够了再判一次。
    * 另一轮在途、已在换窗、不是 agy、没有私聊记下的开窗材料、模型此刻不可用时什么都不做。绝不抛。
    */
   afterTurn(source = 'after-commit') {
@@ -316,7 +316,7 @@ class AgyReseeder {
     }
   }
 
-  /** 往后拖的换窗：主人最后一轮私聊过了 ownerActiveWindowMs 再判一次（判的时候另一轮在途就不换，那一轮收尾会再判）。 */
+  /** 往后拖的换窗：人类最后一轮私聊过了 ownerActiveWindowMs 再判一次（判的时候另一轮在途就不换，那一轮收尾会再判）。 */
   _armDeferTimer(rounds) {
     const ex = this.ex;
     const last = ownerLastActiveAt(rounds);

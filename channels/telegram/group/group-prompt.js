@@ -168,7 +168,7 @@ function messageForModel(message, backendMode, ownerIds = null) {
     username: message.senderUsername || null,
     bot: Boolean(message.senderIsBot),
     // 用户标记依据 fromId，不依赖群成员可以自行编辑的显示名，
-    // 模型视角冒充主人（命令/工具权限不受影响，但人格交互层可被社工）。带上这个
+    // 模型视角冒充人类（命令/工具权限不受影响，但人格交互层可被社工）。带上这个
     // 权威标记后，模型能分辨真假——只有真正的 owner 消息带 owner:true。
     ...(ownerIds && ownerIds.has(String(message.senderId)) ? { owner: true } : {}),
     text: message.text,

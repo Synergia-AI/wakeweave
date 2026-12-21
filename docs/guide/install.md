@@ -18,7 +18,7 @@ deploy/install-profile --units-dir deploy/local/units
 node apps/scripts/console/e2e-local.cjs
 ```
 
-看到「主人发消息并收到模型回复」这一步通过即成功。环境禁止本机监听时，改用下列命令分别验证内存向导和合成私聊。它们不覆盖 TCP 通信。
+看到「人类发消息并收到模型回复」这一步通过即成功。环境禁止本机监听时，改用下列命令分别验证内存向导和合成私聊。它们不覆盖 TCP 通信。
 
 ```sh
 node --test --test-concurrency=1 test/offline/console/e2e-fixtures.test.cjs test/public/engine-assembly.test.cjs
@@ -157,7 +157,7 @@ sh ./install.sh --domain console.example.com
 ## 完成向导
 
 1. 在控制台输入领取码并设置至少 12 字符的口令。领取码有效期 15 分钟。在交互终端运行时安装器会打印它。非交互安装请按提示从私有文件读取，自动化也可显式加 `--print-claim-code`。如果过期且尚未设口令，在安装目录运行 `docker compose restart app`。等领取页面恢复后，用 `docker compose exec -T app sh -c 'cat "$AGENT_DEPLOY_ROOT/console/setup-code"'` 读取 0600 文件中的新码。
-2. 接入已有 bot 时，先停止旧轮询器并记下旧菜单。首次启动会处理 Telegram 仍保留的待收消息，提前发的消息也可能收到回复。保留原菜单只影响菜单同步。同步会覆盖默认、群聊和私聊范围的自定义命令菜单，完成向导前可选「保留原菜单，跳过同步」。从 BotFather 获取并输入 Telegram bot token 和你自己的数字编号。控制台验证机器人，主人编号以未验证状态保存。 可在 Telegram Desktop 的「设置 → 高级 → 导出 Telegram 数据」勾选个人信息，选择机器可读 JSON，在本地 `result.json` 查 `personal_information.user_id`。填写这个正整数，导出文件留在本机。
+2. 接入已有 bot 时，先停止旧轮询器并记下旧菜单。首次启动会处理 Telegram 仍保留的待收消息，提前发的消息也可能收到回复。保留原菜单只影响菜单同步。同步会覆盖默认、群聊和私聊范围的自定义命令菜单，完成向导前可选「保留原菜单，跳过同步」。从 BotFather 获取并输入 Telegram bot token 和你自己的数字编号。控制台验证机器人，人类编号以未验证状态保存。 可在 Telegram Desktop 的「设置 → 高级 → 导出 Telegram 数据」勾选个人信息，选择机器可读 JSON，在本地 `result.json` 查 `personal_information.user_id`。填写这个正整数，导出文件留在本机。
 3. 在线路库添加上游地址和密钥并验证。若模型清单缺失、为空、无法读取或权限受限，按提示填写该站支持的模型，重新验证时会做单 token 探测。从验证通过的站点选择主链、群聊链和后台链。
 4. 复制示例人格，填写称呼并激活副本。在 AGY 步点「下一步」，按向导完成安装。刷新状态页，等引擎运行且显示「Telegram 已开始收信」。首次长轮询成功后，桥会记录 `[telegram] 已开始收信`，空闲时可能要等 30 秒。如果尚未确认收信，约 30 秒后刷新状态页，仍未确认就查看最近的桥日志，无需重启。
 5. 开始收信时可能还在处理积压，提前发的消息也可能收到回复。此时再用登记的账号发一条内容独特的新私聊，确认回复对应这条消息。
@@ -176,7 +176,7 @@ sh ./install.sh --domain console.example.com
 
 ### 收不到首条私聊回复时
 
-先在安装目录运行 `docker compose logs app`，查看最近一次启动和收信日志。getMe 失败时检查网络。401 或 404 时核对 `BOT_TOKEN`，从 BotFather 复制包括冒号和两侧内容的完整令牌。404 还要核对 Bot API 基址 `TELEGRAM_API_BASE` 及可能的 `CONSOLE_TELEGRAM_API_BASE` 覆盖。409 时停掉其他轮询器。Telegram 设置页只能改主人编号。
+先在安装目录运行 `docker compose logs app`，查看最近一次启动和收信日志。getMe 失败时检查网络。401 或 404 时核对 `BOT_TOKEN`，从 BotFather 复制包括冒号和两侧内容的完整令牌。404 还要核对 Bot API 基址 `TELEGRAM_API_BASE` 及可能的 `CONSOLE_TELEGRAM_API_BASE` 覆盖。409 时停掉其他轮询器。Telegram 设置页只能改人类编号。
 
 **Docker** 从应用卷的 **`/data` 目录**读取 **`.env`**（`$AGENT_DEPLOY_ROOT/.env`）中的令牌。宿主安装目录的 `.env` 管 Compose。应用运行时，用私密终端进入原安装目录，沿用原 Compose 参数，运行下方命令替换已有令牌行。提示出现后再粘贴令牌并回车，输入不回显。命令只检查格式，保留其他配置，写入成功后重启应用。
 
@@ -201,7 +201,7 @@ docker compose exec -T app node -e '
 
 ## 在群里验收
 
-在 BotFather 的 `/setjoingroups` 允许加入群。需要接收普通群消息时，在 `/setprivacy` 关闭隐私模式。如果机器人已经在群里，移出后重新加入以应用更改。把机器人加入测试群，用刚在向导登记的主人账号在群里发 `/agent_on@YourBot`（换成实际用户名），等它确认。要启用安静模式，让它只在被点名、被 @ 或有人回复它的消息时回应，发 `/agent_quiet@YourBot`。在群里发一条带机器人 @用户名的问题，确认回复出现在同一个群。完成向导时会保存当前控制台语言，示例人格的群设置确认和拒绝回执会使用它。之后可在「状态」保存语言，再重启桥以应用。
+在 BotFather 的 `/setjoingroups` 允许加入群。需要接收普通群消息时，在 `/setprivacy` 关闭隐私模式。如果机器人已经在群里，移出后重新加入以应用更改。把机器人加入测试群，用刚在向导登记的人类账号在群里发 `/agent_on@YourBot`（换成实际用户名），等它确认。要启用安静模式，让它只在被点名、被 @ 或有人回复它的消息时回应，发 `/agent_quiet@YourBot`。在群里发一条带机器人 @用户名的问题，确认回复出现在同一个群。完成向导时会保存当前控制台语言，示例人格的群设置确认和拒绝回执会使用它。之后可在「状态」保存语言，再重启桥以应用。
 
 在主仓部署目录查看刚才测试时段的模型请求。按时间找到该轮的 `attempts`，查看 `outcome=accepted` 的请求及其 `station`、`model` 和 `callKind`。配置了群首选时，`candidate` 对应首选尝试，`group-fallback` 对应群备用，`group-main-fallback` 或 `group-main-cooldown` 表示走主链。先失败再成功时，以实际成功的模型为准。
 
@@ -211,9 +211,9 @@ docker compose logs --since 10m app | grep -F '[provider-timeline]'
 
 ## 启用并验收主动心跳
 
-**开启前请注意**，闹钟回合的主人私信送达后，若 5 分钟内没有符合条件的回复，可能开始持续跟进，夜间也会发生。间隔分阶段为 5、15、30、60 分钟，实际执行取决于就绪条件。发一条新的私聊回复即可结束跟进。取消待响闹钟的工具无法停止已响的闹钟。见[回复条件和计时](modules/heartbeat.md#闹钟跟进)。
+**开启前请注意**，闹钟回合的人类私信送达后，若 5 分钟内没有符合条件的回复，可能开始持续跟进，夜间也会发生。间隔分阶段为 5、15、30、60 分钟，实际执行取决于就绪条件。发一条新的私聊回复即可结束跟进。取消待响闹钟的工具无法停止已响的闹钟。见[回复条件和计时](modules/heartbeat.md#闹钟跟进)。
 
-新安装的 `heartbeatEnabled` 为 `false`。私聊验收后，从主仓部署目录运行下列命令。它保留已有配置，准备引擎可写的日记目录并重启容器，让桥和引擎都读到新设置。主人私聊目标取 `privateUserIds` 的第一项。
+新安装的 `heartbeatEnabled` 为 `false`。私聊验收后，从主仓部署目录运行下列命令。它保留已有配置，准备引擎可写的日记目录并重启容器，让桥和引擎都读到新设置。人类私聊目标取 `privateUserIds` 的第一项。
 
 ```sh
 docker compose exec -T app node <<'JS'
@@ -231,7 +231,7 @@ JS
 docker compose restart app
 ```
 
-保持服务运行，等一次自主回合选择向主人私聊发信。调度受活动和回合决定影响，没有固定的首次发信时间。在 Telegram 查看这条主动消息；需要核对回执时，在部署卷的 `.heartbeat/events.*.jsonl` 找到 `publication_commit` 中 `source=heartbeat`、`chatRef=owner_dm` 的 intent，再按同一 `effectId` 找 `publication_result` 或 `publication_reconcile` 的 `status=acked` 和 `receipt.messageIds`。仅有回合记录表示调度已运行。启动失败时先核对主人编号和容器内日记目录的写权限。
+保持服务运行，等一次自主回合选择向人类私聊发信。调度受活动和回合决定影响，没有固定的首次发信时间。在 Telegram 查看这条主动消息；需要核对回执时，在部署卷的 `.heartbeat/events.*.jsonl` 找到 `publication_commit` 中 `source=heartbeat`、`chatRef=owner_dm` 的 intent，再按同一 `effectId` 找 `publication_result` 或 `publication_reconcile` 的 `status=acked` 和 `receipt.messageIds`。仅有回合记录表示调度已运行。启动失败时先核对人类编号和容器内日记目录的写权限。
 
 **恢复关闭**时，把部署根 `config.json` 中的 `heartbeatEnabled` 改回 `false`。Docker 可仅将上方命令里的 `config.heartbeatEnabled = true;` 换成 `config.heartbeatEnabled = false;` 后重跑整段。原生部署改完后重启引擎和桥。关闭会暂停调度并保留账本。要结束正在进行的跟进，请先回复。
 

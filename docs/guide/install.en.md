@@ -16,7 +16,7 @@ deploy/install-profile --units-dir deploy/local/units
 node apps/scripts/console/e2e-local.cjs
 ```
 
-Look for a successful “主人发消息并收到模型回复” step. If the sandbox blocks local listening, run the wizard and private chat tests separately. They cover the in-memory handlers and model turn without exercising TCP.
+Look for a successful “人类发消息并收到模型回复” step. If the sandbox blocks local listening, run the wizard and private chat tests separately. They cover the in-memory handlers and model turn without exercising TCP.
 
 ```sh
 node --test --test-concurrency=1 test/offline/console/e2e-fixtures.test.cjs test/public/engine-assembly.test.cjs

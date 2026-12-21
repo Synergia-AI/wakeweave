@@ -98,7 +98,7 @@ function formatAgyModelText(agy, statusLine) {
 function formatApplyStatus(result) {
   const name = describeAgyModel(result && result.modelId);
   const applied = result && result.applied;
-  // 选中的模型此刻在 agy 上不可用——如实说已记下、这期间走 API、可用后自动生效（不会替主人换别的）
+  // 选中的模型此刻在 agy 上不可用——如实说已记下、这期间走 API、可用后自动生效（不会替人类换别的）
   if (result && result.available === false) {
     return `已记下 ${name}，但它此刻在 agy 上不可用。这期间私聊照常走 API，等它可用了自动生效，不会替你换成别的模型。`;
   }

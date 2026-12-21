@@ -24,7 +24,7 @@ function applyMessage(messages, { id, message }) {
 
 function projectInboxActivity(lines, owners, previous) {
   const sealed = previous?.inbox ?? new InboxActivityIndex();
-  // 只留主人那几条的原文，别的消息不带出去。
+  // 只留人类那几条的原文，别的消息不带出去。
   const messages = previous?.messages ?? new Map();
   const changes = previous ? new Map() : null;
   let offset = previous?.offset ?? 0;

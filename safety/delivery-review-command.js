@@ -181,7 +181,7 @@ function createDeliveryReviewCommand({ ownerIds, request, receipts, sendReply, s
   let chain = Promise.resolve();
   const exclusive = fn => { const run = chain.then(fn, fn); chain = run.catch(() => {}); return run; };
 
-  // 桥自己核实没进群后补发的那条授权记录：谁补的、依据哪种证据，清单和原稿页都给主人看。
+  // 桥自己核实没进群后补发的那条授权记录：谁补的、依据哪种证据，清单和原稿页都给人类看。
   const autoRecordOf = effectId => receipts.operatorRecords('effectId', effectId)
     .find(r => r.payload.action === 'resend' && r.payload.by === 'bridge') || null;
   const EVIDENCE_WORDS = {
@@ -283,7 +283,7 @@ function createDeliveryReviewCommand({ ownerIds, request, receipts, sendReply, s
   }
   // 桥自己核实没进群后补发一次。和「补发」按钮同一条路（resendParts）、同一套防重；
   // 授权编号按这封固定成 auto:<编号>，整本账里只可能有一次，重启也不会再补。
-  // 主人已经点过「补发」或「已经收到了」、或者核实以后记录又变了，就不动。
+  // 人类已经点过「补发」或「已经收到了」、或者核实以后记录又变了，就不动。
   async function autoResend(effectId, evidence, expectedRev) {
     const loaded = await loadClaim(token(effectId), (await request('heartbeat_delivery_review', {})).effects || []);
     if (touched(effectId)) return { status: 'handled', allAcked: false, parts: [] };
@@ -465,11 +465,11 @@ function createDeliveryReviewCommand({ ownerIds, request, receipts, sendReply, s
   const command = input => exclusive(() => handle(input));
   command.callback = handleCallback;
   command.snapshot = () => exclusive(snapshot);
-  // 私信重发后仍没确认送到，桥主动把这一封的原稿和补发按钮推给主人（不用主人自己敲投递管理命令）。
+  // 私信重发后仍没确认送到，桥主动把这一封的原稿和补发按钮推给人类（不用人类自己敲投递管理命令）。
   command.show = (chatId, effectId) => exclusive(() => sendShow(chatId, token(effectId)));
   // 桥启动后补推最近还没确认送到的私信，用的就是清单这一套「待核对」判断。
   command.visibleEffects = () => exclusive(async () => visibleOf((await request('heartbeat_delivery_review', {})).effects || []));
-  // 群回复扣下后桥自己核实、核实到没进群就补发一次（见 apps/bridge/held-group-recheck.cjs）；和按钮同一条队，不会和主人的点击撞车。
+  // 群回复扣下后桥自己核实、核实到没进群就补发一次（见 apps/bridge/held-group-recheck.cjs）；和按钮同一条队，不会和人类的点击撞车。
   command.inspect = effectId => exclusive(() => inspect(effectId));
   command.autoResend = (effectId, evidence, expectedRev) => exclusive(() => autoResend(effectId, evidence, expectedRev));
   return command;

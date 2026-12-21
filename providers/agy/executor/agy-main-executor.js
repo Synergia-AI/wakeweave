@@ -4,7 +4,7 @@ const { diagnosticError } = require('../../../core/contracts/diagnostic-error.cj
 
 /*
  * agy-main-executor.js —— 主回复后端开关：用户的私聊轮交给 agy 常驻会话出第一稿。
- * 引擎仍是唯一的历史主人：firstDraft 出第一稿并经试跑替身预检，afterCommit 写完历史后推游标落盘。
+ * 引擎仍是唯一的历史持有者：firstDraft 出第一稿并经试跑替身预检，afterCommit 写完历史后推游标落盘。
  * 失败一律落 lastFallback、标脏、返回 null 走 API；唯一往外抛的是停机中止。日志不写 prompt 正文。
  * 各子模块职责见同目录与相邻子目录文件头注释；这里保留执行器装配、对外接口、测试钩子与薄委托。
  */

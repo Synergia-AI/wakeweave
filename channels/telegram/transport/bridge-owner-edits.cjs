@@ -40,8 +40,8 @@ function createOwnerEditHandlers({ inbox, PRIVATE_USERS, TOKEN, IMAGE_CACHE_DIR,
 
     const logChatId = redactTelegramId(chatId);
     console.log(`收到编辑消息 chat=${logChatId} messageId=${msg.message_id}`);
-    // 连发合并：主人改的这条要是跟别的几条合成了一轮，那一轮记的是第一条的编号；
-    // 撤回按第一条认，重答时用整轮原话、只把主人改的这一句换掉，同一轮里主人别的话一句都不丢。
+    // 连发合并：人类改的这条要是跟别的几条合成了一轮，那一轮记的是第一条的编号；
+    // 撤回按第一条认，重答时用整轮原话、只把人类改的这一句换掉，同一轮里人类别的话一句都不丢。
     const pendingOriginal = inbox.pendingMessage(chatId, msg.message_id, { includeInflight: true });
     if (pendingOriginal?.state === 'received' && !pendingOriginal.attempts && !pendingOriginal.engineAcks?.length &&
         !pendingOriginal.engineRecovery && !pendingOriginal.preparedMessage &&
@@ -120,7 +120,7 @@ function createOwnerEditHandlers({ inbox, PRIVATE_USERS, TOKEN, IMAGE_CACHE_DIR,
         : processPrivateMessage(msg, editContext, editedText, []);
     if (!result.found) {
       // 被拦下（安全模板 roll 光、等重试或人工暂停）的那条没进历史，所以不是「最后一轮」；
-      // 它还在收件箱里没答出来时，编辑就等于主人想用新文字重答。
+      // 它还在收件箱里没答出来时，编辑就等于人类想用新文字重答。
       // 先就地替换收件档的文字并保留任务，成功后再销账，避免重答失败又无法恢复。
       const unanswered = inbox.pendingMessage(chatId, msg.message_id, { numeric: true, headerOnly: true });
       if (!unanswered || !inbox.adoptOwnerEdit(unanswered.updateId, msg)) {
@@ -131,7 +131,7 @@ function createOwnerEditHandlers({ inbox, PRIVATE_USERS, TOKEN, IMAGE_CACHE_DIR,
       console.log(`[rewind] 编辑接管未答出的原消息 chat=${logChatId} messageId=${msg.message_id} update=${unanswered.updateId} from=${unanswered.state}`);
       await sendMessage(chatId, '收到修改，重新想一下…').catch(error => console.warn(`[rewind] 编辑提示未确认 update=${upd.update_id}：${diagnosticError(error)}`));
       // 带图/文件的这条一直在 updateStorage 里按原 update 号记原请求，而它此刻停在 operator-paused，
-      // markEngineRecovery 必然拒绝，第一次必定失败、主人先收到两条错误提示，之后才由 retry loop 答出来。
+      // markEngineRecovery 必然拒绝，第一次必定失败、人类先收到两条错误提示，之后才由 retry loop 答出来。
       // 这里直接放回队列交给 retry loop（就是原来失败后才走到的那条路），不再先撞一次墙。纯文字这条不经过它，照旧直接答。
       if (hasMedia) {
         let requeued = false;

@@ -184,7 +184,7 @@ async function runToolLoop(messages, onContent, activeTools, requestContext, sam
         }, requestFollowup, transport));
       }
 
-      // （见 text-tool-calls.js）：私聊里模型把调用写进正文，桥原来当普通字发给主人，工具一次没执行。
+      // （见 text-tool-calls.js）：私聊里模型把调用写进正文，桥原来当普通字发给人类，工具一次没执行。
       if (requestContext?.trustZone === 'dm' && !autonomous && !isFinalRound && !textOnlyEmptyRecovery
           && toolDefs.length && !(Array.isArray(message.tool_calls) && message.tool_calls.length)
           && typeof message.content === 'string' && message.content.trim()) {

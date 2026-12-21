@@ -176,7 +176,7 @@ function lookupRows(fd, state, ranges, wanted) {
 
 function replay(rows) {
   // 按 transcript 顺序重放「有效轮次」。以前只认 type==='turn'：
-  // 被 turn_rewind 撤回（含主人编辑私聊触发的撤回）的话仍会被当成原话通过校验，
+  // 被 turn_rewind 撤回（含人类编辑私聊触发的撤回）的话仍会被当成原话通过校验，
   // turn_correction 纠正后的正确回应反而校验失败。现在纠正覆盖回应正文，撤回移出证据。
   const kept = new Map();
   const rawByKey = new Map();

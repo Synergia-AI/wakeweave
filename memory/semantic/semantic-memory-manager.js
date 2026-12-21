@@ -259,7 +259,7 @@ class SemanticMemoryManager {
   // 一个待处理记录属于哪些时段（日 key 与所在周的周一 key）。
   _recordPeriods(record) { return this.schedule.periodsFor(record); }
 
-  // 点名一个时段去整理。'all' = 把全部积压补跑（主人想清历史欠账时用）。
+  // 点名一个时段去整理。'all' = 把全部积压补跑（人类想清历史欠账时用）。
   // 返回该时段当前有多少个待处理片段。只登记，不在这里开工——
   // 真正的消化仍由后台 scheduler 在下一次唤醒时按原路径进行，
   // 卡片与核验共用后台队列。若同步处理，长任务会占住队列，推迟群聊回复。

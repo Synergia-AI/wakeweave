@@ -94,7 +94,7 @@ class FoldReview {
   }
 
   // 补验通过后按已核验事实修正那条摘要。任何一步不确定就放弃修正——
-  // 宁可留着一条没改的摘要，也不能拿一次不可靠的改写覆盖主人的记忆。
+  // 宁可留着一条没改的摘要，也不能拿一次不可靠的改写覆盖人类的记忆。
   async _correctSummaryFromVerification(index, packetIds) {
     if (!this.options.foldCorrection || !this.options.semanticVerifiedText) return { status: 'disabled' };
     const entry = (this.operations.getData().summaryHistory || [])[index];

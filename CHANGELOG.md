@@ -53,9 +53,9 @@ AGY 思考链私聊折叠气泡推送、提速并行中译与三路开关控制�
 
 ### 变更 / Changed
 
-- **AGY 思考链私聊折叠气泡推送**：AGY 采纳终稿的思考链支持以 Telegram 可折叠引用块（`<blockquote expandable>`）静音发往主人私聊，仅在终稿落账后推送，作废/重抽草稿绝不外发；支持私聊、心跳、群聊三路独立开关（默认私聊开、心跳开、群聊关），并新增私聊管理命令 `/agent_thought`（按部署前缀匹配）与引擎 RPC `get_thought_delivery` / `set_thought_delivery`。 / Emits adopted AGY thought chains as silent Telegram `<blockquote expandable>` bubbles in the owner's DM after commit (never for discarded or redrawn drafts), with independent DM/heartbeat/group toggles (default: DM & heartbeat ON, group OFF), owner DM command `/agent_thought` (using the deployment prefix), and `get_thought_delivery` / `set_thought_delivery` engine RPCs.
+- **AGY 思考链私聊折叠气泡推送**：AGY 采纳终稿的思考链支持以 Telegram 可折叠引用块（`<blockquote expandable>`）静音发往人类私聊，仅在终稿落账后推送，作废/重抽草稿绝不外发；支持私聊、心跳、群聊三路独立开关（默认私聊开、心跳开、群聊关），并新增私聊管理命令 `/agent_thought`（按部署前缀匹配）与引擎 RPC `get_thought_delivery` / `set_thought_delivery`。 / Emits adopted AGY thought chains as silent Telegram `<blockquote expandable>` bubbles in the owner's DM after commit (never for discarded or redrawn drafts), with independent DM/heartbeat/group toggles (default: DM & heartbeat ON, group OFF), owner DM command `/agent_thought` (using the deployment prefix), and `get_thought_delivery` / `set_thought_delivery` engine RPCs.
 - **提速并行中译与共享缓存**：优先调用非推理快模型（`temperature=0`）、1400 字小块 3 路并发翻译，在正文流起步或工具停顿时抢跑预翻译并与终稿复用同一次在途任务；译文脱敏后按内容哈希写入共享缓存 `.agy-thought-translations.jsonl`（`0600`），避免重复计费。 / Accelerates Chinese translation via fast non-reasoning model preference (`temperature: 0`), 3-way parallel 1400-char chunking, head-start pre-translation on first body chunk or tool pause, and a redacted content-addressed shared cache (`.agy-thought-translations.jsonl`, `0600`).
-- **译文在前原文在后与私聊安全边界**：译文与原文同发；超出 Telegram 单条 UTF-16 长度上限时严格按「全部译文在前、全部原文在后」安全拆分，严保代理对与 HTML 实体完整；强校验仅投递主人私聊正数 ID，绝不发进任何群聊；允许主人在私聊手动引用回复思考气泡带入上下文。 / Sends translation and original together, splits oversized messages with all translation parts strictly before original parts while preserving UTF-16 surrogate pairs and HTML escaping, enforces owner-DM-only positive chat ID delivery (never groups), and lets owner manual replies carry quoted thought context.
+- **译文在前原文在后与私聊安全边界**：译文与原文同发；超出 Telegram 单条 UTF-16 长度上限时严格按「全部译文在前、全部原文在后」安全拆分，严保代理对与 HTML 实体完整；强校验仅投递人类私聊正数 ID，绝不发进任何群聊；允许人类在私聊手动引用回复思考气泡带入上下文。 / Sends translation and original together, splits oversized messages with all translation parts strictly before original parts while preserving UTF-16 surrogate pairs and HTML escaping, enforces owner-DM-only positive chat ID delivery (never groups), and lets owner manual replies carry quoted thought context.
 
 ## v0.1.2（2026-12-20）
 
@@ -103,7 +103,7 @@ AGY 思考链私聊折叠气泡推送、提速并行中译与三路开关控制�
 
 - 时间固定按东八区（UTC+8）。 / Times always use UTC+8.
 - 示例人格、提示词、多数菜单和日志只有中文。 / The example persona, prompts, most menus and logs are in Chinese only.
-- 内置提示词用「她」称呼主人，人格包改不到这一部分。 / Built-in prompts call the owner “她” (she). Persona packs cannot change this part.
+- 内置提示词用「她」称呼人类，人格包改不到这一部分。 / Built-in prompts call the owner “她” (she). Persona packs cannot change this part.
 - 没有现成的官方镜像，首次安装在本机构建。 / No prebuilt official image. The first installation builds locally.
 
 ### 升级须知 / Upgrade notes

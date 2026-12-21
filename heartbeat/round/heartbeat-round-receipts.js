@@ -6,7 +6,7 @@ const toolEvidenceModule = require('../../tools/heartbeat-tool-evidence');
 function attachRoundReceiptJournal({ step, runtime, store, clock, redactAuthored, redactSensitiveText, settleTool }) {
   let providerResponses = 0;
   let providerTransportCount = 0, contractCandidateCount = 0, firstCandidateText = null;
-  // 每一份候选的原文按先后留着：回合出错或让路时，从里面捞出他写给主人的正文照发（salvagePublicText）。
+  // 每一份候选的原文按先后留着：回合出错或让路时，从里面捞出他写给人类的正文照发（salvagePublicText）。
   runtime.contractCandidateTexts = [];
   runtime.recordContractCandidate = candidate => {
     runtime.contractCandidateTexts.push(String(candidate.text || ''));

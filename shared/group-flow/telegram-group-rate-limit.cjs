@@ -54,7 +54,7 @@ function readLockOwner(lockPath) {
   }
 }
 
-// 主人条里的 pid 是否已经不存在。读不到 / 认不出 / 判不准一律按活着处理，
+// 持有者条里的 pid 是否已经不存在。读不到 / 认不出 / 判不准一律按活着处理，
 // 再交给租约期限判断。只认 ESRCH；EPERM 和 PID 复用都保守等待。
 function isOwnerGone(owner) {
   const match = /^(\d+)-/.exec(String(owner?.token || ''));
@@ -85,7 +85,7 @@ function startLockHeartbeat(lockPath, token, heartbeatMs) {
       fs.utimesSync(heartbeatPath, now, now);
     } catch (error) {
       // 路径已被抢占/清理时，这个旧租约再也不能碰新锁；唯一文件名保证
-      // heartbeat 不会误续新主人的租约。
+      // heartbeat 不会误续新持有者的租约。
       if (error.code === 'ENOENT') {
         clearInterval(timer);
         activeLockLeases.delete(token);
@@ -212,8 +212,8 @@ async function sendWithFamilyGroupRateLimit(chatId, send, options = {}) {
     try {
       const outcome = releaseLock(lockPath, lockToken);
       if (!outcome.released && log) {
-        // 此时绝不能再删——那会删掉现任主人的锁，让两个人同时以为自己持锁。
-        log(`${runtimeName('collectiveLabel')} 群 rate-limit lock lease 已失效，不删新主人的锁`);
+        // 此时绝不能再删——那会删掉现任持有者的锁，让两个人同时以为自己持锁。
+        log(`${runtimeName('collectiveLabel')} 群 rate-limit lock lease 已失效，不删新持有者的锁`);
       }
     } catch (error) {
       // Same post-send rule: lock cleanup is maintenance, not delivery status.

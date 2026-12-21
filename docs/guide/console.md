@@ -44,7 +44,7 @@ ssh -N -L 8787:127.0.0.1:8787 operator@example-host
 
 ## 向导和文件
 
-1. 输入 Telegram bot token 和主人的数字编号。机器人验证通过后，控制台以未验证状态保存主人编号，并更新部署根 `.env` 的 `BOT_TOKEN` 和 `config.json` 的 `privateUserIds`。其他配置项保留。
+1. 输入 Telegram bot token 和人类的数字编号。机器人验证通过后，控制台以未验证状态保存人类编号，并更新部署根 `.env` 的 `BOT_TOKEN` 和 `config.json` 的 `privateUserIds`。其他配置项保留。
 2. 在线路库添加站点。线路表在 `stations.json`，密钥在 `secrets/stations.json`。这些文件由线路库管理。 [线路库与三条模型链](station-library.md)
 3. 选择主链、群聊链和后台链。链设置保存在部署根 `config.json`。
 4. 选择示例人格或复制一份，填写称呼后启用。Docker 的部署根是应用卷挂载点 `/data`。选择保存在 `$AGENT_DEPLOY_ROOT/selection.json`，编辑卷内的 `$AGENT_DEPLOY_ROOT/console/persona/<id>/` 副本。原生安装默认用源码根的 `deploy/local/selection.json`，编辑控制台保存在 `$AGENT_DEPLOY_ROOT/console/persona/<id>/` 的副本。修改后按[人格指南](persona-pack.md#选择和验证)重载进程，核对当前包并试一轮对话。
@@ -52,7 +52,7 @@ ssh -N -L 8787:127.0.0.1:8787 operator@example-host
 
 保留菜单时，部署根 `config.json` 保存 `"syncCommandMenu": false`，启动和定期检查都会跳过菜单同步。文字命令仍然可用。改回 `true` 后，桥将在下次检查或重启时同步。
 
-完成向导后可从[「Telegram 设置」更正主人编号并重新加载](install.md#收不到首条私聊回复时)。
+完成向导后可从[「Telegram 设置」更正人类编号并重新加载](install.md#收不到首条私聊回复时)。
 
 部署根 `console/` 使用 0700 权限。口令散列与会话在 `auth.json`，进度在 `wizard.json`，语言在 `preferences.json`。这些文件、领取码、生成的人格文件和 Telegram 更新的两个文件均以 0600 写入。
 
@@ -74,7 +74,7 @@ export AGENT_DEPLOY_ROOT="$HOME/.agent-data"
 node bridge.js
 ```
 
-看到 `[telegram] 已开始收信` 后，用主人账号私聊一条独特内容，确认回复针对这条消息。示例命令 `/agent_status` 也会报告收信状态。停机先停桥，再停引擎。Docker 完整部署还会管理后台工作进程。
+看到 `[telegram] 已开始收信` 后，用人类账号私聊一条独特内容，确认回复针对这条消息。示例命令 `/agent_status` 也会报告收信状态。停机先停桥，再停引擎。Docker 完整部署还会管理后台工作进程。
 
 ### 原生停机、换包和退役
 

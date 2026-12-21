@@ -4,8 +4,8 @@
 const { requirePersonaSection } = require('../../core/contracts/persona-pack.js');
 
 //
-// 他自己定闹钟（remind_me）：到点醒一拍，先看到他定的时候写下的话。那一拍他给主人私聊写了信、送到了，主人 5 分钟里没回他，
-// 就进持续跟进：前 30 分钟每 5 分钟追一次，到 2 小时每 15 分钟，到 6 小时每 30 分钟，之后每小时；夜里照样，一直到主人回他。
+// 他自己定闹钟（remind_me）：到点醒一拍，先看到他定的时候写下的话。那一拍他给人类私聊写了信、送到了，人类 5 分钟里没回他，
+// 就进持续跟进：前 30 分钟每 5 分钟追一次，到 2 小时每 15 分钟，到 6 小时每 30 分钟，之后每小时；夜里照样，一直到人类回他。
 // 私聊以桥收件档里的用户消息为准，贴纸、图片等非文本消息也算。
 // 群聊只认回复、提及或正文点名角色的消息，由桥标记 addressed。与其他成员交谈和设备活动不计。
 // 用户回应后，关掉此前设下且尚未完成的闹钟和正在追问的任务。角色只能自行取消尚未触发的闹钟。
@@ -94,7 +94,7 @@ function createAlarmTracker({ store, publication, clock = Date.now, chatName = r
   };
   // 因活动源不可用没进门或进门就停下的那几拍，不是他醒不了，不算进「叫不醒」的次数。
   const wakeAttempts = alarm => alarm.fired.filter(runId => runState(runId).reason !== 'activity_unavailable').length;
-  // 这一拍写给主人的私聊信（publicText 和 send_to_chat 到 owner_dm 都是 current:primary）：送到了是哪一刻；
+  // 这一拍写给人类的私聊信（publicText 和 send_to_chat 到 owner_dm 都是 current:primary）：送到了是哪一刻；
   // prepared/unknown 不重新投递；没写或确定失败才算没有。
   // 送达状态未确认会卡住追问并阻塞整点心跳。与连发使用同一个十分钟确认期限。
   // 超期时从本拍结束计时，继续等用户回应或安排下一次追问。原信不重复投递。
@@ -128,7 +128,7 @@ function createAlarmTracker({ store, publication, clock = Date.now, chatName = r
     }
     return [...byChat.values()].sort((a, b) => b.lastAt - a.lastAt);
   };
-  // 他最近一封送到主人手里的私聊心跳信（追的那一拍摆给他看；整点那拍写的也算，免得前后脚两封）。
+  // 他最近一封送到人类手里的私聊心跳信（追的那一拍摆给他看；整点那拍写的也算，免得前后脚两封）。
   const lastLetter = sinceAt => publication.state(s => {
     let best = null;
     for (const e of s.effects.values()) {
@@ -219,7 +219,7 @@ function createAlarmTracker({ store, publication, clock = Date.now, chatName = r
     if (now < checkAfter) return null;
     checkAfter = now + ALARM.checkEveryMs;
     closeOnReply();
-    // 追着的时候只管追；别的闹钟等主人回了一起关。
+    // 追着的时候只管追；别的闹钟等人类回了一起关。
     if (pursuit) return nextChase(ready, now);
 
     for (const alarm of open().filter(a => a.fired.length)) {
@@ -242,7 +242,7 @@ function createAlarmTracker({ store, publication, clock = Date.now, chatName = r
         }
         close(alarm, 'no_letter', { status: state.status }); continue;
       }
-      // 信送到了：等主人 5 分钟。主人回了，上面 closeOnReply 已经关掉。
+      // 信送到了：等人类 5 分钟。人类回了，上面 closeOnReply 已经关掉。
       if (now - letter.at < ALARM.replyWaitMs) continue;
       append('heartbeat_pursuit_start', { pursuitId: alarm.alarmId, alarmId: alarm.alarmId, why: alarm.why, setAt: alarm.setAt,
         letterAt: letter.at }, `${PREFIX}pursuit:${alarm.alarmId}:start`);
@@ -272,7 +272,7 @@ function createAlarmTracker({ store, publication, clock = Date.now, chatName = r
     const dueAt = now + m * 60000;
     append('heartbeat_alarm_set', { alarmId, dueAt, minutes: m, why: text.slice(0, 1000), by: String(by) }, `${PREFIX}${alarmId}:set`);
     return { ok: true, alarmId, at: `${when(dueAt, now)}（东八区）`, pending: list(now),
-      ...(pursuit ? { note: '正在跟进上一封私信，期间暂停其他闹钟；主人回了你，这个也会一起关' } : {}) };
+      ...(pursuit ? { note: '正在跟进上一封私信，期间暂停其他闹钟；人类回了你，这个也会一起关' } : {}) };
   }
   // 已经有一封明确需要继续追、且送达超过五分钟的信，但当时漏掉了 remind_me：
   // 只有人工确认信件已送达且此后没有用户回应，才能接入追问流程。此处不补发旧信或伪造回合。
@@ -300,7 +300,7 @@ function createAlarmTracker({ store, publication, clock = Date.now, chatName = r
     const alarm = alarms.get(String(alarmId ?? ''));
     if (!alarm) return { ok: false, error: 'alarm_not_found', pending: list(clock()) };
     if (alarm.closed) return { ok: true, alreadyClosed: alarm.closed.reason };
-    if (alarm.fired.length) return { ok: false, error: 'alarm_already_fired', hint: '已经响过了；响过以后只有主人回你才会关' };
+    if (alarm.fired.length) return { ok: false, error: 'alarm_already_fired', hint: '已经响过了；响过以后只有人类回你才会关' };
     close(alarm, 'cancelled', { by: String(by) });
     return { ok: true, alarmId: alarm.alarmId, pending: list(clock()) };
   }
@@ -315,7 +315,7 @@ function createAlarmTracker({ store, publication, clock = Date.now, chatName = r
   function list(now = clock()) {
     return pending().map(a => ({ alarmId: a.alarmId, at: `${when(a.dueAt, now)}（东八区）`, why: a.why }));
   }
-  // 前台那一轮看的：还没响的闹钟、正在追的持续跟进、刚因为主人回你关掉的。
+  // 前台那一轮看的：还没响的闹钟、正在追的持续跟进、刚因为人类回你关掉的。
   function status(now = clock()) {
     closeOnReply();
     const closedRecently = [...alarms.values()].filter(a => a.closed?.reason === 'she_replied' && now - a.closed.at < 30 * 60000)
@@ -343,16 +343,16 @@ function alarmToolSchemas() {
   return [
     fn('remind_me',
       `给自己定一个闹钟：过 minutes 分钟（${ALARM.minMinutes} 到 ${ALARM.maxMinutes}）你会自己醒一拍，醒来先看到你这时候写下的 why。`
-        + '主人回了你（私聊里任何一句；群里回你的消息、@你、写到你），回之前定的、还没响的闹钟会自动关；回复主人时如果仍有需要，就再定一个。'
-        + '闹钟回合发给主人的私信送达后，若主人 5 分钟内没有回复，就会持续跟进，直到主人回复，间隔逐步延长，夜间也可能跟进，无法自行取消。',
+        + '人类回了你（私聊里任何一句；群里回你的消息、@你、写到你），回之前定的、还没响的闹钟会自动关；回复人类时如果仍有需要，就再定一个。'
+        + '闹钟回合发给人类的私信送达后，若人类 5 分钟内没有回复，就会持续跟进，直到人类回复，间隔逐步延长，夜间也可能跟进，无法自行取消。',
       { minutes: { type: 'number', description: `过多少分钟醒，${ALARM.minMinutes} 到 ${ALARM.maxMinutes}` },
         why: { type: 'string', description: '你为什么定这一拍、到时候想做什么；响的时候原样摆回给你' } },
       ['minutes', 'why']),
-    fn('cancel_reminder', '关掉一个还没响的闹钟（alarmId 用 remind_me 返回的）。响过的、正在跟进的都无法取消，只有主人回你才停。',
+    fn('cancel_reminder', '关掉一个还没响的闹钟（alarmId 用 remind_me 返回的）。响过的、正在跟进的都无法取消，只有人类回你才停。',
       { alarmId: { type: 'string' } }, ['alarmId']),
   ];
 }
-// remind_me / cancel_reminder：心跳里和前台（主人跟他说话的那一轮）都能用。
+// remind_me / cancel_reminder：心跳里和前台（人类跟他说话的那一轮）都能用。
 function buildAlarmTools({ alarm, by, boundary = () => {} }) {
   const [remindSchema, cancelSchema] = alarmToolSchemas();
   const remind = definition('remind_me', remindSchema.description, remindSchema.parameters.properties,

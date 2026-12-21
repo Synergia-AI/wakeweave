@@ -15,7 +15,7 @@ const { reduceControllerRecord, initialControllerState,
   controllerState, findControllerRun } = require('./heartbeat-controller-projection');
 
 const controllerSnapshotVersion = 'controller-v2-clock-frame';
-// 驱动力连发那一拍从开写算起，写了这么久还没完、主人又说话了，就让主人先。
+// 驱动力连发那一拍从开写算起，写了这么久还没完、人类又说话了，就让人类先。
 const BURST_STUCK_YIELD_MS = 2 * 60 * 1000;
 
 class HeartbeatController {
@@ -328,7 +328,7 @@ class HeartbeatController {
           activeRunId: checked.admitted ? manualId : state.schedule.activeRunId } };
       })();
       if (!slot.due) return slot;
-      // 持续跟进追着的时候，整点那一拍让给追的那拍（追的那拍本身就是完整的一拍），免得前后脚给主人两封。
+      // 持续跟进追着的时候，整点那一拍让给追的那拍（追的那拍本身就是完整的一拍），免得前后脚给人类两封。
       if (manualId === null && slot.admitted && this.alarm?.pursuit?.()) {
         slot = { ...slot, admitted: false, reason: 'pursuit_active', schedule: { ...slot.schedule, activeRunId: state.schedule.activeRunId } };
       }
@@ -431,7 +431,7 @@ class HeartbeatController {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     // 一拍最长 900 秒，停机只给 120 秒，原来干等这一拍跑完、到点被 SIGKILL，
-    // 正在写的信跟着没了。现在像给主人让路一样把这一拍停下：已经写好的信和合约里的正文照常提交（不扣），
+    // 正在写的信跟着没了。现在像给人类让路一样把这一拍停下：已经写好的信和合约里的正文照常提交（不扣），
     // 重启以后照常发出；没写完的念头和数值这一拍不记。
     if (this.runtime && !this.runtime.maintenanceRequested) {
       this.runtime.maintenanceRequested = true;

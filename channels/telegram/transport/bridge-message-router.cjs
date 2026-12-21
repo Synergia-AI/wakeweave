@@ -78,7 +78,7 @@ function createTelegramRouter({
     let groupConfig = null;
 
     // 用户状态记录只接收该用户的消息和媒体说明。放在提前返回前，避免失去有效证据。
-    // 用 sourceRawText，不用拼了引用的 rawText，免得被引用的别人的话算成主人的。
+    // 用 sourceRawText，不用拼了引用的 rawText，免得被引用的别人的话算成人类的。
     // 超过 30 分钟的旧消息（重启后重放）不记，免得把早就过去的疼重新推出 30 分钟。
     if (!senderIsBot && care.isOwner(fromId)) {
       try {

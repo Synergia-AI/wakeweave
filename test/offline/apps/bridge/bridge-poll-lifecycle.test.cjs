@@ -113,7 +113,7 @@ test('状态命令区分引擎模式和收信进度', async () => {
   assert.match(replies[1], /daemon/);
 });
 
-test('关闭心跳后重开收件账，按主人只读列出未确认的私聊分片', async t => {
+test('关闭心跳后重开收件账，按人类只读列出未确认的私聊分片', async t => {
   const { agentCommand } = require('../../../../core/contracts/runtime-identity.cjs');
   const { freezeDurableChunks } = require('../../../../core/durable/durable-outbound.js');
   const { createBridgeDeliveryReview } = require('../../../../apps/bridge/bridge-delivery-review.cjs');

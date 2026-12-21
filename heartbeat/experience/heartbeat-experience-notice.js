@@ -6,7 +6,7 @@ const { requirePersonaSection } = require('../../core/contracts/persona-pack.js'
 // 将角色主动调整的心跳状态随回复通过桥通知用户，让变动可见。显式关闭时不推。
 //
 // 他在聊天里调用 record_heartbeat_experience 记下的那份账（经历、九维变化、念头），等这一轮的回复
-// 送达后，桥另发一条到主人私聊：标题一行露在外面，账本身收进 Telegram 可折叠引用块。只读展示，不改账；
+// 送达后，桥另发一条到人类私聊：标题一行露在外面，账本身收进 Telegram 可折叠引用块。只读展示，不改账；
 // 发不出去只记日志，不重试、不影响正常回复。按 turnId 去重，重放不重发。
 const fs = require('node:fs');
 
@@ -60,7 +60,7 @@ function createExperienceNotifier({ file, send, log = () => {}, keep = 300 }) {
     if (!actions || typeof turnId !== 'string' || sent.includes(turnId)) return false;
     const html = formatExperienceNotice(actions, where, redact);
     if (!html) return false;
-    remember(turnId);  // 先记再发：宁可漏一条展示，也不重复刷主人私聊
+    remember(turnId);  // 先记再发：宁可漏一条展示，也不重复刷人类私聊
     try { await send(html); return true; }
     catch (error) { log(`[experience-notice] 心跳账没发出去（只是展示，不影响回复）：${diagnosticError(error)}`); return false; }
   };

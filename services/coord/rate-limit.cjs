@@ -85,7 +85,7 @@ async function sendWithCoordRateLimit(chatId, send, options = {}) {
       return result;
     } finally {
       clearInterval(heartbeat);
-      try { const rel = await client.rateRelease(id, token); if (!rel.released && log) log('受限群 rate-limit lock lease 已失效，不删新主人的锁'); }
+      try { const rel = await client.rateRelease(id, token); if (!rel.released && log) log('受限群 rate-limit lock lease 已失效，不删新持有者的锁'); }
       catch (error) { if (log) log(`受限群 rate-limit lock 清理失败: 协调操作失败`); }
     }
   });

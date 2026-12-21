@@ -81,8 +81,8 @@ function buildHeartbeatWriteTool({ roots, runtime, store, clock = Date.now }) {
 const DIARY_ATTACH_CHATS = new Set(['owner_dm', 'group4']);
 
 // 群聊回合顺手往用户私聊捎话时，同一段话可能随相邻群批连续发出，甚至与正在进行的私聊重叠。只对这条跨聊私信做下列检查：
-//   · 十分钟内主人私聊里已经有一条几乎一样的话（相似度 ≥ 0.45），这条先扣下；
-//   · 他五分钟内刚在私聊里回过主人，主人正在私聊跟他说话，这条也先扣下，话留到私聊那边说。
+//   · 十分钟内人类私聊里已经有一条几乎一样的话（相似度 ≥ 0.45），这条先扣下；
+//   · 他五分钟内刚在私聊里回过人类，人类正在私聊跟他说话，这条也先扣下，话留到私聊那边说。
 // 扣下不丢：正文留在工具账里，他拿 confirmRef 原样再调一次就照发。心跳自己写的信、私聊里的回复、群回复都不管，
 // 阈值按离线样本中的重复信和新意图区分，兼容只有少量字词变化的重复内容。
 const OWNER_DM_REPEAT_WINDOW_MS = 10 * 60 * 1000;
@@ -121,7 +121,7 @@ function buildCommunicationTools({ publication, policy, turnId, source, currentC
   const chatLabel = chatRef => chatRef === 'owner_dm' ? '私聊'
     : policy.roster.targetCatalog.find(t => t.chatRef === chatRef)?.displayName ?? chatRef;
   const dmConfirmRefOf = (chatRef, text) => `dm-ok:${crypto.createHash('sha256').update(JSON.stringify({ turnId, chatRef, text })).digest('hex').slice(0, 24)}`;
-  // 群里的回合往主人私聊捎话前看一眼私聊最近十分钟：同一句刚说过，或主人正在私聊跟他说话，就先扣下。
+  // 群里的回合往人类私聊捎话前看一眼私聊最近十分钟：同一句刚说过，或人类正在私聊跟他说话，就先扣下。
   const ownerDmGate = (chatRef, current, text) => {
     // 只检查群回合的跨聊投递。私聊回合用 intentId 发给用户的信属于当前对话。
     if (source !== 'foreground' || currentChatRef === 'owner_dm' || chatRef !== 'owner_dm' || current

@@ -65,7 +65,7 @@ function renderTurnHistory(rounds, isGroupRequest, renderAssistant) {
 function appendTurnUser(messages, { userContent, trustZone, autonomous, isGroupRequest }) {
   // 用户：他回私聊时常常忘了私聊的样子——丢【运行日志】、写成群聊短句挂角色表情、
   // 把历史里那坨心跳账（经历指标/驱动/角色的念头）照抄进回复。system 里的格式规则离这一轮隔着
-  // 十几万字记忆，压不住；这句贴在主人这条消息后面，只给本轮看，不进历史。
+  // 十几万字记忆，压不住；这句贴在人类这条消息后面，只给本轮看，不进历史。
   const turnUserContent = (!autonomous && !isGroupRequest && trustZone === 'dm')
     ? [...userContent, { type: 'text', text: requirePersonaSection('dm').DM_TURN_FORMAT_REMINDER }]
     : userContent;

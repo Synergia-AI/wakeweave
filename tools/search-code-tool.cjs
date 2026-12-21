@@ -5,7 +5,7 @@ const { runtimeName } = require('../core/contracts/runtime-identity.cjs');
  * search-code-tool.cjs —— search_code：在本部署的代码树里全文搜索（只读）
  *
  * 复用记忆检索的子进程协议，代码检索使用独立的根目录和队列。
- * 不并进 search_memory（那个开进了内部群，代码混进去会污染记忆搜索结果）。只在主人的私聊和终端的工具轮给，
+ * 不并进 search_memory（那个开进了内部群，代码混进去会污染记忆搜索结果）。只在人类的私聊和终端的工具轮给，
  * 群聊、心跳不给（资格在 openrouter-client.js ask() 里判）。没配根目录就不注册。
  * 密钥类文件：搜索请求带 exclude 不让它进候选；结果再按路径形状过滤一遍；输出再按值脱敏。
  */

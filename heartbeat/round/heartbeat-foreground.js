@@ -38,7 +38,7 @@ function sameChatDraftLetter(draft, takenEffectIds) {
   return { ...draft, current: false, intentId, reason };
 }
 
-// 前台每轮摆给他看的心境：推进到此刻再摆，数值和主人此刻在心跳页看到的一致（页面也是按当前时刻算的衰减）。
+// 前台每轮摆给他看的心境：推进到此刻再摆，数值和人类此刻在心跳页看到的一致（页面也是按当前时刻算的衰减）。
 // 新版前台不带九维数字（withDrives=false），旧版照旧。
 function foregroundMindView(mind, now, { packaging } = {}) {
   return mindForModel(C.advanceMind(mind, Math.max(mind.updatedAt, now)),
@@ -98,7 +98,7 @@ function createForegroundCommunication({ context, ownerIds, policy, publication,
         replyToMessageId: null, replyTargetIsHuman: false }));
     }
     // 草稿冲突只影响冲突稿，避免因此丢失整轮回复。
-    // 冲突的草稿两份都不投递（不替模型挑一份，附件也不顺手挂到回复上，更不丢它写给主人的正文），
+    // 冲突的草稿两份都不投递（不替模型挑一份，附件也不顺手挂到回复上，更不丢它写给人类的正文），
     // 回复照常发出；被丢的草稿完整原文仍在工具账本里，可查。
     const unresolved = new Set(runtime.publicationConflicts.map(conflict => conflict.effectId));
     const everything = [...runtime.preparedIntents.values()];

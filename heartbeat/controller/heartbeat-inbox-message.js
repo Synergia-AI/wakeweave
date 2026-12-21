@@ -3,7 +3,7 @@
 
 const { deflateRawSync, inflateRawSync } = require('node:zlib');
 
-// 主人的一条消息在收件档里的原文和发出时间。图片、文件只带说明文字；什么字都没有就记成发了东西。
+// 人类的一条消息在收件档里的原文和发出时间。图片、文件只带说明文字；什么字都没有就记成发了东西。
 function ownerMessageOf(update, owners) {
   const msg = update?.message || update?.edited_message;
   if (msg?.from?.id == null || !owners.has(String(msg.from.id))) return null;

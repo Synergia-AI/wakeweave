@@ -201,7 +201,7 @@ function publicTextAcceptable(text, context) {
   return true;
 }
 // 返工只该修格式。第一稿的 publicText 本身合格、错在别的栏时，返工稿里的 publicText 换回第一稿：
-// 返工那一问会把整段正文连同「上一候选不符合」重新交给上游，安全模板最容易在这一步顶替他写给主人的信。
+// 返工那一问会把整段正文连同「上一候选不符合」重新交给上游，安全模板最容易在这一步顶替他写给人类的信。
 // 第一稿错在 publicText 本身（连发格式、射没射）时，返工改正文是应该的，不换。
 function keepFirstPublicText(firstRaw, finalRaw, context) {
   const first = looseHeartbeatObject(firstRaw);
@@ -212,7 +212,7 @@ function keepFirstPublicText(firstRaw, finalRaw, context) {
     if (!cut || !cut.text.trim()) return null;
     let text = cut.text;
     if (!cut.complete) {
-      // 没写完：后来那一稿自己给主人写了话，就用后来那一稿；后来那一稿没说话，才发他写到最后一句完整的话为止的那段
+      // 没写完：后来那一稿自己给人类写了话，就用后来那一稿；后来那一稿没说话，才发他写到最后一句完整的话为止的那段
       if (typeof final.publicText === 'string' && final.publicText.trim()) return null;
       text = lastWholeSentence(text);
       if (!text) return null;
@@ -306,7 +306,7 @@ function heartbeatRepairPrompt({ repair = false } = {}) {
 
 // 心跳合约按 core/contracts/response-contract.js 的形状登记到核心，
 // core/turn 不再 require 本文件。四个方法的正文就是原来写在 core/turn 里的那几处（response-contracts.js 的诊断和纠正提示、
-// turn-message-view.js 的输出合同、foreground-turn-commit.js 的历史元数据），只是挪到合约的主人这里。
+// turn-message-view.js 的输出合同、foreground-turn-commit.js 的历史元数据），只是挪到合约这边。
 const heartbeatActionsContract = Object.freeze({
   id: HEARTBEAT_ACTIONS_V1,
   diagnose(raw, options) {

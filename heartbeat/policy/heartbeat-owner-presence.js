@@ -6,8 +6,8 @@ const { requirePersonaSection } = require('../../core/contracts/persona-pack.js'
 function createOwnerPresence({ redactSensitiveText, policy, activitySource, publication, controller }) {
   const names = requirePersonaSection('names');
   // 连发开始时需要用户的当前聊天活动作为上下文，即使用户没有处于静默状态，
-  // 刚说了什么，从这一刻直接来。主人每条真实消息都经过 observeMessage，这里只在内存里留主人最近三句（前 60 个字，去掉密钥），
-  // 不写账本；引擎重启后清空，主人再说话就有了，没有时只给「最后一次说话的时间和地点」。
+  // 刚说了什么，从这一刻直接来。人类每条真实消息都经过 observeMessage，这里只在内存里留人类最近三句（前 60 个字，去掉密钥），
+  // 不写账本；引擎重启后清空，人类再说话就有了，没有时只给「最后一次说话的时间和地点」。
   const ownerRecent = [];
   const rememberOwnerMessage = (messageKey, chatRef, text, at) => {
     const excerpt = redactSensitiveText(String(text || '').replace(/\s+/g, ' ').trim());
@@ -27,7 +27,7 @@ function createOwnerPresence({ redactSensitiveText, policy, activitySource, publ
   const dayOf = ms => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(ms);
   const whenText = (ms, now) => dayOf(ms) === dayOf(now) ? hhmm(ms) : `${dayOf(ms).slice(5)} ${hhmm(ms)}`;
   // 用户状态只能以本人消息为证据。最近消息从桥的收件档读取，重启后仍可用，
-  // 每句给到 300 字，长的标出后面还有多少；取不到原文就明说没取到，不当成主人没说。收件档读不到时才退回内存里那三句。
+  // 每句给到 300 字，长的标出后面还有多少；取不到原文就明说没取到，不当成人类没说。收件档读不到时才退回内存里那三句。
   const OWNER_QUOTE_CHARS = 300;
   const ownerRecentMessages = () => {
     const durable = activitySource?.recentOwnerMessages?.(12);
@@ -51,7 +51,7 @@ function createOwnerPresence({ redactSensitiveText, policy, activitySource, publ
     if (!last || !Number.isFinite(at) || now - at > OWNER_RECALL_WINDOW_MS) return null;
     return [...redactSensitiveText(last.text.replace(/\s+/g, ' ').trim())].slice(0, 500).join('');
   };
-  // 从主人最后一次说话以后，他往私聊给主人发了几封、送达几封。草稿不算发出，结果不明的单说。
+  // 从人类最后一次说话以后，他往私聊给人类发了几封、送达几封。草稿不算发出，结果不明的单说。
   const lettersSinceOwnerText = lastAt => {
     // 只统计角色主动写给用户的信。普通私聊回复已有对应用户消息，不计入等待回应的信件。
     const sent = publication.state(s => [...s.effects.values()].filter(e => e.chatRef === 'owner_dm' && e.source !== 'foreground'

@@ -38,13 +38,13 @@ async function groupReceipts() {
 if (process.argv[2] === '--fixture') {
   groupReceipts().catch(error => { console.error(error); process.exitCode = 1; });
 } else {
-  test('示例人格按控制台语言给出群设置确认和主人权限拒绝', t => {
+  test('示例人格按控制台语言给出群设置确认和人类权限拒绝', t => {
     const root = fs.mkdtempDisposableSync(path.join(os.tmpdir(), 'example-receipts-'));
     t.after(() => root.remove());
     const consoleDir = path.join(root.path, 'console');
     fs.mkdirSync(consoleDir);
     for (const [locale, quiet, rejection, all, offline] of [
-      ['zh-CN', /点名（例如 agent）、@ 机器人或回复它的消息/u, /仅配置的主人/u, /全部消息接收/u, /下线/u],
+      ['zh-CN', /点名（例如 agent）、@ 机器人或回复它的消息/u, /仅配置的人类/u, /全部消息接收/u, /下线/u],
       ['en', /address it by name \(for example, agent\), @mention it, or reply to one of its messages/u, /Only the configured owner/u,
         /receives all messages/u, /is now offline/u],
     ]) {

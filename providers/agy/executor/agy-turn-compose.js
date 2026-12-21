@@ -46,7 +46,7 @@ function composeTurn(ex, { input, plan, hb, grp, userTextEarly, reminderEarly, r
   const snapshotDelta = handoff.diffSnapshotBlocks(input.compiledMemory || null, catchUp.newCursor);
   const dynamicBlocks = ex._dynamicBlocks(input);
   if (hb) {
-    // 心跳拍：「可用通信」本来就是空的（心跳不走前台通信），「Hub 召回」在主人一天没说私聊时也是空的。
+    // 心跳拍：「可用通信」本来就是空的（心跳不走前台通信），「Hub 召回」在人类一天没说私聊时也是空的。
     // 这两块心跳拍不比、不更新 hash，免得和私聊来回抖（这一块现在是空的 ↔ 再发回来）
     delete dynamicBlocks['可用通信'];
     if (!String(dynamicBlocks['Hub 召回'] || '').trim()) delete dynamicBlocks['Hub 召回'];

@@ -110,7 +110,7 @@ const providerStations = Object.freeze([
     model: (config) => config.modelPresets?.wanwanzhou?.main || 'gemini-3.8-flash',
     foldModel: (config) => config.modelPresets?.wanwanzhou?.main || 'gemini-3.8-flash',
   },
-  // 用户给的 jiuzhan 站：只登记成配电室可选站，不进主链；用哪个模型主人在配电室里挑。
+  // 用户给的 jiuzhan 站：只登记成配电室可选站，不进主链；用哪个模型人类在配电室里挑。
   {
     name: 'jiuzhan',
     stationKey: 'jiuzhan',

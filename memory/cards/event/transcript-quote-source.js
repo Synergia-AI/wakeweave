@@ -50,7 +50,7 @@ async function collectQuoteEvidence({
 }
 
 // 把取回的轮次渲染成写卡材料里的「逐字证据段」。msgRef 用 at+chatId+messageId
-// 三元组——主人要查任何一句都能顺着回到 transcript 原行。
+// 三元组——人类要查任何一句都能顺着回到 transcript 原行。
 function renderQuoteEvidence(turns, { maxChars = 60_000 } = {}) {
   const parts = [];
   let used = 0;

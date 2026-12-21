@@ -146,7 +146,7 @@ class AgyTurnRun {
     const turnNo = ++ex.turnCounter;
     const timeline = input.providerAttemptTimeline;
     Object.assign(this, { lane, hb, grp, seedInput, startedAt, turnNo, timeline });
-    // 用户的原话（连同标签和提醒）本身就超过单条上限：拆了就不是主人一条话了，这一轮不交给 agy。
+    // 用户的原话（连同标签和提醒）本身就超过单条上限：拆了就不是人类一条话了，这一轮不交给 agy。
     // 还什么都没送，会话不脏，也不算 agy 失败，只记一笔 lastFallback。
     const toolNamesEarly = (input.activeTools || []).map((t) => t?.definition?.function?.name).filter(Boolean);
     // 心跳拍：原话位放醒来说明 +最近的用户动态+【此刻的状态（数据）】（两块之间空一行）
